@@ -177,6 +177,7 @@ body.mapping #ui,body.mapping .panel,body.mapping #hint{display:none!important}
 .ytSec>summary::after{content:'▾';margin-left:auto;opacity:.7}.ytSec:not([open])>summary::after{content:'▸'}
 .ytSec .ytBody{padding:0 0 12px}.ytSec .ytRow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .ytSec .ytRow .chip{min-height:44px}.ytSec .ytNowT{margin:4px 0 2px;color:#fff;font-weight:600}
+.ytSeek{display:flex;align-items:center;gap:6px;margin:8px 0 2px}.ytSeek .ytTime{flex:1;min-width:0}.ytSeek .chip{flex:none}
 .ytPlBox{margin:8px 0 4px}.ytPlTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:0 0 6px}.ytPlTop .note{margin:0}
 .ytJump{display:inline-flex;gap:4px;align-items:center}.ytNum{width:72px;min-height:44px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font:600 16px system-ui,sans-serif;text-align:center}
 .ytList{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px;max-height:min(50vh,430px);overflow:auto;overscroll-behavior:contain;padding:2px}
@@ -217,6 +218,8 @@ body.mapping #ui,body.mapping .panel,body.mapping #hint{display:none!important}
       <button class="chip" data-ytact="prev" aria-label="Videoclipul anterior">⏮</button><button class="chip" data-ytact="play">▶️ Redă</button><button class="chip" data-ytact="next" aria-label="Videoclipul următor">⏭</button>
       <button class="chip" data-ytact="shuf" aria-pressed="false">🔀 Amestecă</button>
     </div>
+    <div class="ytSeek" role="group" aria-label="Derulare"><button class="chip" data-yseek="-10" aria-label="Înapoi 10 secunde">⏪ 10s</button><input class="ytTime" type="range" min="0" max="1" step="1" value="0" aria-label="Poziția în clip" disabled><button class="chip" data-yseek="10" aria-label="Înainte 10 secunde">10s ⏩</button><button class="chip" data-yseek="60" aria-label="Înainte un minut">+1 min</button></div>
+    <p class="note ytTimeOut" style="margin:0 0 6px;text-align:center">—</p>
     <div class="ytPlBox" hidden>
       <div class="ytPlTop"><p class="note ytPlHead"></p>
         <span class="ytJump" role="group" aria-label="Sari la un clip"><button class="chip" data-ystep="-5" aria-label="Înapoi 5 clipuri">−5</button><input class="ytNum" type="number" inputmode="numeric" min="1" placeholder="nr." aria-label="Numărul clipului"><button class="chip ytNumGo">Sari</button><button class="chip" data-ystep="5" aria-label="Înainte 5 clipuri">+5</button></span></div>
@@ -229,6 +232,14 @@ body.mapping #ui,body.mapping .panel,body.mapping #hint{display:none!important}
       <button class="chip" data-ytfit="cover">Umple peretele</button><button class="chip" data-ytfit="contain">Întreg, cu margini</button>
       <button class="chip" data-ytact="reload">🔄 Reîncarcă lista</button><button class="chip" data-ytact="open">↗️ Deschide în YouTube</button>
     </div>
+    <div class="wowL">Calitatea video</div>
+    <div class="ytRow" role="group" aria-label="Calitatea video"><button class="chip" data-ytq="auto">Auto</button><button class="chip" data-ytq="hd">HD 1080 · recomandat</button><button class="chip" data-ytq="max">Maxim 1440</button></div>
+    <p class="note ytQOut" aria-live="polite">Calitate acum: se vede după ce pornește clipul.</p>
+    <div class="wowL">Stil pe video</div>
+    <div class="ytRow" role="group" aria-label="Stil pe video"><button class="chip" data-ylook="natural">Natural</button><button class="chip" data-ylook="cinema">🎬 Cinema</button><button class="chip" data-ylook="vii">🌈 Culori vii</button><button class="chip" data-ylook="noir">🖤 Noir</button><button class="chip" data-ylook="vintage">📽️ Film vechi</button><button class="chip" data-ylook="vhs">📼 VHS</button><button class="chip" data-ylook="vis">🔮 Vis</button><button class="chip" data-ylook="discret">🌙 Fundal discret</button></div>
+    <div class="wowL">Redare</div>
+    <div class="ytRow" role="group" aria-label="Viteză și repetare"><button class="chip" data-yrate="0.75">0,75×</button><button class="chip" data-yrate="1">1×</button><button class="chip" data-yrate="1.25">1,25×</button><button class="chip" data-yrate="1.5">1,5×</button><button class="chip" data-yrep="1">🔂 Repetă clipul</button></div>
+    <p class="note">Stilurile desenate ale aplicației (pixel, bloom, desen) nu pot intra în video: YouTube nu lasă nicio aplicație să-i citească pixelii. Aici ai stiluri făcute de browser direct pe video, plus straturi peste el. Contrastul și culorile din Aspect → Calitate imagine se aplică și pe video.</p>
     <p class="note" style="margin:10px 0 0"><b>Lista ta</b> · atinge ca să pornești</p>
     <div class="ytSaved"></div>
     <div class="ytRow"><button class="chip preset" data-ysrc="v:jfKfPfyJRdk" onclick="ytStart('v:jfKfPfyJRdk')">📻 Exemplu: radio lofi live<small>ca să vezi cum arată</small></button></div>
@@ -995,7 +1006,7 @@ function themeDef(){
 /* ---------------- stare ---------------- */
 const DEFAULTS={scene:'cer',theme:'lactee',density:1,starSize:1,brightness:1,warm:0,twinkle:reduced?.25:.7,clouds:1,
   speed:reduced?.35:1,depth:reduced?0:.6,bloom:.45,dither:true,ultra:false,grain:0,chroma:0,calBlack:0,calGamma:1,calCon:1,calSat:1,calSharp:0,calWall:'#ffffff',mix:{},mixName:'',reverb:.35,touchWater:true,touchLight:false,day:0,hd:true,vFlow:true,evolve:true,flashOn:true,reverse:false,meteors:.35,constellations:false,moon:false,snow:false,
-  paused:false,ytCur:'',ytSaved:[],ytVol:70,ytFit:'cover',ytShuf:false,ytMute:false,cycle:false,colA:'#5a7bff',colB:'#ff5aa8',decCol:'tema',bkShape:'cerc',bkPal:'pastel',tvHole:'off',tvShape:'tv',tvBreath:false,cut:'off',cutShape:'stea',cutInv:false,tvRect:[.28,.5,.72,1.05],
+  paused:false,ytCur:'',ytSaved:[],ytVol:70,ytFit:'cover',ytQ:'hd',ytLook:'natural',ytRate:1,ytRep1:false,ytShuf:false,ytMute:false,cycle:false,colA:'#5a7bff',colB:'#ff5aa8',decCol:'tema',bkShape:'cerc',bkPal:'pastel',tvHole:'off',tvShape:'tv',tvBreath:false,cut:'off',cutShape:'stea',cutInv:false,tvRect:[.28,.5,.72,1.05],
   gl:true,sound:'off',volume:.5,breath:'off',breathDur:6,breathStyle:'inel',breathCue:true,react:.6,
   style:'none',videoId:'',vPack:'',vOverlay:'none',vFit:'cover',vXfade:1.5,vSmooth:true,
   umbre:'off',umbreN:'putine',umbreAuto:true,umbreSet:[],umbSz:'normale',umbSurp:true,penOn:true,penBrush:'neon',penCol:'curcubeu',penSym:'off',penLife:'stinge',penLantern:true,chCast:'mix',chSync:'coregrafie',rama:'off',ramaPos:'auto',ramaK:1,ramaFit:true,ramaMat:'',ramaDrap:'rosu',ramaDet:true,ramaLum:.8,ramaSoft:.5,ramaXY:[.5,.35],dj:false,djPulse:'subtil',djPhrase:64,djChange:'tema',djDrop:true,amb:'off',ambK:.8,ambCam:[.3,.3,.7,.7],trans:'cerneala',brPulse:false,dayPal:false,depthFx:false,peaks:false,
@@ -10003,7 +10014,7 @@ document.querySelectorAll('[data-bdur]').forEach(b=>b.onclick=()=>{S.breathDur=+
 $('micBtn').onclick=()=>{if(MIC.on)stopMic();else startMic();wake();};
 
 /* momente (preseturi) */
-const KEEP=['calCon','calSat','calSharp','ytCur','ytSaved','ytVol','ytFit','ytShuf','ytMute','chCast','chSync','penOn','penBrush','penCol','penSym','penLife','penLantern','umbre','umbreN','umbreAuto','umbreSet','umbSz','umbSurp','dj','djPulse','djPhrase','djChange','djDrop','amb','ambK','ambCam','trans','brPulse','dayPal','depthFx','peaks','colA','colB','volume','reverb','mix','mixName','evolve','flashOn','react','breathDur','bloom','dither','ultra','calBlack','calGamma','calWall','day','hd','vFlow','touchWater','touchLight','vSmooth','breathStyle','breathCue','decCol','bkShape','bkPal','tvHole','tvShape','tvBreath','tvRect'];
+const KEEP=['calCon','calSat','calSharp','ytCur','ytSaved','ytVol','ytQ','ytLook','ytRate','ytRep1','ytFit','ytShuf','ytMute','chCast','chSync','penOn','penBrush','penCol','penSym','penLife','penLantern','umbre','umbreN','umbreAuto','umbreSet','umbSz','umbSurp','dj','djPulse','djPhrase','djChange','djDrop','amb','ambK','ambCam','trans','brPulse','dayPal','depthFx','peaks','colA','colB','volume','reverb','mix','mixName','evolve','flashOn','react','breathDur','bloom','dither','ultra','calBlack','calGamma','calWall','day','hd','vFlow','touchWater','touchLight','vSmooth','breathStyle','breathCue','decCol','bkShape','bkPal','tvHole','tvShape','tvBreath','tvRect'];
 const PRESETS={
   adormire:{scene:'ploaie',brightness:.5,warm:.6,clouds:.8,density:.9,speed:.6,sound:'auto',breath:'478',breathDur:6,timer:30},
   linistire:{scene:'video',videoId:'mk4038',theme:'aurora',brightness:.8,warm:.2,twinkle:.4,meteors:.1,speed:.45,clouds:1.1,sound:'ocean',breath:'coerenta',breathDur:6},
@@ -12725,7 +12736,7 @@ function ytTick(){const z=ytZone();
   if(b.style.width!==w||b.style.height!==h||b.style.transform!==t||b.style.display!=='block'){b.style.width=w;b.style.height=h;b.style.transform=t;b.style.display='block';ytFit();}
   const zs=zoneState(z),sh=zs.fOn?zs.fShape:'rect',clip=sh==='oval'?'ellipse(50% 50% at 50% 50%)':sh==='circle'?'circle(closest-side)':sh==='round'?'inset(0 round 14%)':'none';
   if(clip!==YT_.clip){YT_.clip=clip;b.style.clipPath=clip;}
-  const filt=(document.body.classList.contains('cal')?'url(#calib) ':'')+'brightness('+(+zs.brightness||1).toFixed(2)+') sepia('+((+zs.warm||0)*.55).toFixed(2)+')';if(filt!==YT_.filt){YT_.filt=filt;b.style.filter=filt;}
+  const filt=ytFilter(zs);if(filt!==YT_.filt){YT_.filt=filt;b.style.filter=filt;}
   if(!S.ytCur||YT_FILE)return;
   if(YT_.src!==S.ytCur){ytLoad(S.ytCur);return;}
   if(!YT_.ready)return;
@@ -12865,6 +12876,85 @@ function ytTitlePump(){while(YTN.pend<3&&YTN.q.length){const id=YTN.q.shift();YT
 function ytTitleSet(id){document.querySelectorAll('.ytClip[data-id="'+id+'"]').forEach(b=>{const n=+b.dataset.i+1;b.querySelector('.t').textContent=YTN.titles[id];b.setAttribute('aria-label',n+'. '+YTN.titles[id]);});ytListMark(false);}
 function ytTitleSave(){try{const k=Object.keys(YTN.titles);if(k.length>500)for(const a of k.slice(0,k.length-500))delete YTN.titles[a];localStorage.setItem('ytTitles',JSON.stringify(YTN.titles));}catch(e){}}
 {const _a=document.querySelector('[data-ytact="shuf"]');if(_a)_a.addEventListener('click',()=>{YTN.sig='';});}
+
+
+/* ================= v48.2: derulare, calitate video, stiluri pe video, viteză ================= */
+const YT_LOOK={
+  natural:{f:''},
+  cinema:{f:'contrast(1.12) saturate(.9) sepia(.12)',vig:.45},
+  vii:{f:'saturate(1.45) contrast(1.06)'},
+  noir:{f:'grayscale(1) contrast(1.35) brightness(.95)',vig:.55,gr:.07},
+  vintage:{f:'sepia(.5) saturate(.85) contrast(1.08) brightness(1.02)',vig:.5,gr:.09,dust:1},
+  vhs:{f:'saturate(1.35) contrast(1.1) blur(.4px)',scan:1,gr:.05},
+  vis:{f:t=>'saturate(1.3) brightness(1.04) hue-rotate('+Math.round(Math.sin(t*.08)*28)+'deg)',vig:.35},
+  discret:{f:'brightness(.72) saturate(.85) contrast(1.05)',vig:.5}};
+const YT_LOOK_T={natural:'Video natural',cinema:'🎬 Cinema: contrast de film, vignetă',vii:'🌈 Culori vii',noir:'🖤 Noir: alb-negru cu granulație',vintage:'📽️ Film vechi: sepia, granulație, praf',
+  vhs:'📼 Casetă VHS: linii și culori de televizor vechi',vis:'🔮 Vis: culorile alunecă încet',discret:'🌙 Fundal discret: mai stins, ca ambianță'};
+const YT_QV={auto:0,hd:1920,max:2560},YT_QN={tiny:'144p',small:'240p',medium:'360p',large:'480p',hd720:'720p',hd1080:'1080p',hd1440:'1440p',hd2160:'4K',highres:'8K'};
+const YTS={drag:false,tu:0,rate:0,q:''};
+function ytCalOn(){const w=hexRgb(S.calWall||'#ffffff');return +S.calBlack>0||Math.abs((+S.calGamma||1)-1)>.001||!w.every(v=>v===w[0])||!$('calTest').hidden;}
+/* pe video folosim filtrele rapide ale browserului (placa video); filtrul SVG (lent pe video) doar dacă e calibrare de proiector */
+function ytFilter(zs){const svg=ytCalOn()&&document.body.classList.contains('cal');let f=svg?'url(#calib) ':'';
+  const br=+zs.brightness||1,wm=(+zs.warm||0)*.55;if(Math.abs(br-1)>.005)f+='brightness('+br.toFixed(2)+') ';if(wm>.005)f+='sepia('+wm.toFixed(2)+') ';
+  if(!svg){const c=+S.calCon||1,s=S.calSat==null?1:+S.calSat;if(Math.abs(c-1)>.001)f+=' contrast('+c.toFixed(2)+')';if(Math.abs(s-1)>.001)f+=' saturate('+s.toFixed(2)+')';}
+  const L=YT_LOOK[S.ytLook];if(L&&L.f)f+=' '+(typeof L.f==='function'?L.f(performance.now()/1000):L.f);f=f.replace(/\s+/g,' ').trim();return f||'none';}
+/* calitate: YouTube alege rezoluția după mărimea playerului, așa că îl facem mare (1920 sau 2560) și îl micșorăm vizual */
+ytFit=function(){const b=YT_.box,f=YT_.ifr;if(!b||!f)return;const w=b.clientWidth||innerWidth,h=b.clientHeight||innerHeight;let fw=w,fh=h;
+  if(S.ytFit!=='contain'){if(w/h>16/9){fh=w*9/16;}else{fw=h*16/9;}}
+  const V=YT_QV[S.ytQ]||0,big=Math.max(fw,fh*16/9),k=V&&big<V?big/V:1;
+  f.style.cssText='position:absolute;border:0;left:'+((w-fw)/2)+'px;top:'+((h-fh)/2)+'px;width:'+(fw/k).toFixed(1)+'px;height:'+(fh/k).toFixed(1)+'px;transform:scale('+k.toFixed(5)+');transform-origin:0 0;pointer-events:none';};
+{const _u=ytURL;ytURL=function(src){const u=_u(src);return S.ytQ==='max'?u+'&vq=hd1440':S.ytQ==='hd'?u+'&vq=hd1080':u;};}
+/* straturi desenate peste video (pânza e transparentă și stă deasupra) */
+let ytGrainC=null,ytScanC=null,ytVigK='',ytVigG=null;
+function ytGrain(){if(ytGrainC)return ytGrainC;ytGrainC=[0,1].map(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),im=g.createImageData(128,128);
+  for(let i=0;i<im.data.length;i+=4){const v=Math.random()<.5?0:255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=Math.random()*255|0;}g.putImageData(im,0,0);return c;});return ytGrainC;}
+function ytScan(){if(ytScanC)return ytScanC;const c=document.createElement('canvas'),s=Math.max(3,Math.round(R*2));c.width=4;c.height=s;const g=c.getContext('2d');g.fillStyle='rgba(0,0,0,.32)';g.fillRect(0,0,4,Math.max(1,Math.round(s*.4)));return ytScanC=c;}
+function ytOverlay(t){const L=YT_LOOK[S.ytLook];if(!L)return;x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';
+  const cw=x.canvas.width,ch=x.canvas.height;
+  if(L.vig){const k=cw+'x'+ch+L.vig;if(k!==ytVigK){ytVigK=k;ytVigG=x.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.38,cw/2,ch/2,Math.hypot(cw,ch)*.6);ytVigG.addColorStop(0,'rgba(0,0,0,0)');ytVigG.addColorStop(1,'rgba(0,0,0,'+L.vig+')');}
+    x.fillStyle=ytVigG;x.fillRect(0,0,cw,ch);}
+  if(L.scan){x.fillStyle=x.createPattern(ytScan(),'repeat');x.fillRect(0,0,cw,ch);
+    const by=((t*.09)%1.4-.2)*ch,bh=ch*.035;x.fillStyle='rgba(255,255,255,.07)';x.fillRect(0,by,cw,bh);x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,by+bh,cw,bh*.4);}
+  const gr=Math.max(L.gr||0,(+S.grain||0)*.12);
+  if(gr>0){const G=ytGrain()[(t*24|0)%2];x.globalAlpha=gr;x.translate(Math.random()*128|0,Math.random()*128|0);x.fillStyle=x.createPattern(G,'repeat');x.fillRect(-128,-128,cw+128,ch+128);x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;}
+  if(L.dust&&Math.random()<.35){x.fillStyle='rgba(20,14,8,.55)';x.strokeStyle='rgba(20,14,8,.45)';x.lineWidth=Math.max(1,R);
+    for(let i=0;i<3;i++){const px=Math.random()*cw,py=Math.random()*ch;if(Math.random()<.7){x.beginPath();x.arc(px,py,Math.random()*2.2*R+.5,0,TAU);x.fill();}
+      else{x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+(Math.random()-.5)*30*R,py+12*R,px+(Math.random()-.5)*20*R,py+(10+Math.random()*30)*R);x.stroke();}}}
+  x.restore();}
+{const _ff=finishFrame;finishFrame=function(t){const r=_ff.apply(this,arguments);if(S.scene==='yt'&&S.ytLook&&S.ytLook!=='natural'){try{ytOverlay(t);}catch(e){}}return r;};}
+/* derulare, timp, viteză, repetare */
+function ytFmt(s){s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0');}
+function ytIsLive(){if(/^live:/.test(YT_.src))return true;const d=ytCmd('getVideoData')||{};return !!d.isLive;}
+function ytSeekTo(v){try{YT_.player.seekTo(Math.max(0,v),true);}catch(e){}}
+function ytSeekBy(d){if(S.scene!=='yt'||!YT_.ready){toast('Pornește întâi un video.',1600);return;}if(ytIsLive()){toast('E un live: nu se poate derula.',1800);return;}
+  const now=performance.now(),c=YTS.sk&&now-YTS.sk.at<2500?YTS.sk.v:+ytCmd('getCurrentTime')||0,D=+ytCmd('getDuration')||0;let v=c+d;if(D>0)v=Math.min(v,D-1.5);v=Math.max(0,v);ytSeekTo(v);YTS.sk={v,at:now};
+  if(YT_.autoMuted&&!S.ytMute)ytUnmuteNow();toast((d>0?'⏩ ':'⏪ ')+ytFmt(v)+(D>0?' / '+ytFmt(D):''),1200);YTS.tu=0;wake();}
+function ytTimeUI(now){if(now-YTS.tu<400)return;YTS.tu=now;const box=document.querySelector('.ytSeek');if(!box)return;
+  const on=S.scene==='yt'&&YT_.ready,live=on&&ytIsLive(),D=on?+ytCmd('getDuration')||0:0,c=on?+ytCmd('getCurrentTime')||0:0,r=box.querySelector('.ytTime');
+  r.disabled=!on||live||!(D>0);if(!YTS.drag){r.max=Math.max(1,Math.floor(D));r.value=Math.floor(c);}
+  document.querySelectorAll('.ytTimeOut').forEach(e=>e.textContent=!on?'—':live?'🔴 Live':ytFmt(YTS.drag?+r.value:c)+' / '+ytFmt(D));
+  const q=on?ytCmd('getPlaybackQuality')||'':'';if(q!==YTS.q){YTS.q=q;const n=YT_QN[q];
+    document.querySelectorAll('.ytQOut').forEach(e=>e.textContent=!n?'Calitate acum: se vede după ce pornește clipul.':'Calitate acum: '+n+(/^(tiny|small|medium|large)$/.test(q)?' · e mică: ori clipul nu are mai mult, ori internetul e lent acum (YouTube urcă singur când poate).':' ✓'));}
+  if(on&&YT_.state===1&&!live){const pr=+ytCmd('getPlaybackRate')||1,want=+S.ytRate||1;if(Math.abs(pr-want)>.01&&now-YTS.rate>1500){YTS.rate=now;ytCmd('setPlaybackRate',want);}
+    if(S.ytRep1&&D>0&&D-c<.9)ytSeekTo(0);}}
+{const _t=ytTick;ytTick=function(){_t.apply(this,arguments);try{ytTimeUI(performance.now());}catch(e){}};}
+function ytQSync(){document.querySelectorAll('[data-ytq]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ytq===(S.ytQ||'hd'))));
+  document.querySelectorAll('[data-ylook]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ylook===(S.ytLook||'natural'))));
+  document.querySelectorAll('[data-yrate]').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(+b.dataset.yrate-(+S.ytRate||1))<.01)));
+  document.querySelectorAll('[data-yrep]').forEach(b=>b.setAttribute('aria-pressed',String(!!S.ytRep1)));}
+document.querySelectorAll('[data-yseek]').forEach(b=>b.onclick=()=>ytSeekBy(+b.dataset.yseek));
+document.querySelectorAll('.ytTime').forEach(r=>{const up=()=>{YTS.drag=false;};
+  r.addEventListener('pointerdown',()=>{YTS.drag=true;});r.addEventListener('input',()=>{YTS.drag=true;YTS.tu=0;});
+  r.addEventListener('change',()=>{ytSeekTo(+r.value);if(YT_.autoMuted&&!S.ytMute)ytUnmuteNow();setTimeout(up,300);wake();});
+  r.addEventListener('pointerup',()=>setTimeout(up,600));r.addEventListener('keydown',ev=>ev.stopPropagation());});
+document.querySelectorAll('[data-ytq]').forEach(b=>b.onclick=()=>{const v=b.dataset.ytq,old=S.ytQ;S.ytQ=v;ytFit();ytQSync();saveSoon();wake();YTS.q='';
+  toast(v==='auto'?'Calitate: o alege YouTube după ecran.':v==='hd'?'HD 1080: YouTube urcă în câteva secunde, dacă clipul și internetul permit.':'Maxim 1440: cea mai clară, dar poate sacada pe tabletă. Dacă sacadează, pune HD.',3200);
+  if(old!==v&&S.scene==='yt'&&YT_.ready&&S.ytCur){const tt=+ytCmd('getCurrentTime')||0;YTS.resume=tt;}});
+document.querySelectorAll('[data-ylook]').forEach(b=>b.onclick=()=>{S.ytLook=b.dataset.ylook;ytQSync();saveSoon();wake();toast(YT_LOOK_T[S.ytLook]||'',1800);});
+document.querySelectorAll('[data-yrate]').forEach(b=>b.onclick=()=>{S.ytRate=+b.dataset.yrate;YTS.rate=0;ytCmd('setPlaybackRate',S.ytRate);ytQSync();saveSoon();wake();toast('Viteză '+String(S.ytRate).replace('.',',')+'×',1200);});
+document.querySelectorAll('[data-yrep]').forEach(b=>b.onclick=()=>{S.ytRep1=!S.ytRep1;ytQSync();saveSoon();wake();toast(S.ytRep1?'🔂 Repet clipul ăsta până schimbi tu':'Playlistul merge mai departe',1800);});
+{const _s=syncToggles;syncToggles=function(){_s.apply(this,arguments);try{ytQSync();}catch(e){}};}
+ytQSync();
 
 </script>
 </body>
