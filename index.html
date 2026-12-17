@@ -643,6 +643,10 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
   <h3 id="jcSet">⚙️ Reglaje</h3>
   <div class="wowL">Cu rama pornită</div>
   <div class="toggles"><button class="chip" id="umbOutBtn" aria-pressed="false">🚪 Pot ieși din ramă</button></div>
+  <div class="wowL">Muzica</div>
+  <div class="toggles"><button class="chip" id="umbReactBtn" aria-pressed="true">🎵 Personajele ascultă muzica</button><button class="chip" id="umbEchoBtn" aria-pressed="true">👻 Ecou în urma duhurilor</button></div>
+  <div class="toggles" style="margin-top:6px"><button class="chip" data-umbk="0.5">Subtil</button><button class="chip" data-umbk="1">Mediu</button><button class="chip" data-umbk="1.8">Puternic</button><button class="chip" data-umbk="3">Extrem</button></div>
+  <p class="note">Fiecare personaj ascultă de altă bandă: unii de kick, alții de snare, voce sau hi-hat. Spiritele reacționează fiecare în felul lui (dragonul se unduiește, mantaua bate din aripi pe beat, ochiul își dilată pupila), iar la drop toți se împrăștie și revin.</p>
   <p class="note">Când proiecția e într-o ramă, personajele de obicei dispar la margine. Cu opțiunea asta ies din ramă și se plimbă pe perete, în aceeași perspectivă.</p>
   <div class="wowL">Mărime</div>
   <div class="toggles"><button class="chip" data-umbsz="mici">Mici</button><button class="chip" data-umbsz="normale">Normale</button><button class="chip" data-umbsz="mari">Mari</button></div>
@@ -1213,7 +1217,7 @@ const DEFAULTS={scene:'cer',theme:'lactee',density:1,starSize:1,brightness:1,war
   style:'none',videoId:'',vPack:'',vOverlay:'none',vFit:'cover',vXfade:1.5,vSmooth:true,
   umbre:'off',umbreN:'putine',umbreAuto:true,umbreSet:[],umbSz:'normale',umbSurp:true,penOn:true,penBrush:'neon',penCol:'curcubeu',penSym:'off',penLife:'stinge',penLantern:true,chCast:'mix',chSync:'coregrafie',rama:'off',ramaPos:'auto',ramaK:1,ramaFit:true,ramaMat:'',ramaDrap:'rosu',ramaDet:true,ramaLum:.8,ramaSoft:.5,ramaXY:[.5,.35],dj:false,djPulse:'subtil',djPhrase:64,djChange:'tema',djDrop:true,amb:'off',ambK:.8,ambCam:[.3,.3,.7,.7],trans:'cerneala',brPulse:false,dayPal:false,depthFx:false,peaks:false,
   fOn:false,fW:1,fH:1,fX:.5,fY:.5,fRot:0,fZoom:1,fShape:'rect',fFeather:0,fFlip:false,fOff:[0,0,0,0,0,0,0,0],fLive:'off',fDeco:'off',fDeco2:'off',
-  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,mdFavOnly:false,mdOver:0,fReact:true,fReactK:1,fMove:'off',avOff:0,umbOut:false,fRx:{},genStyle:'house',genVol:.7};
+  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,mdFavOnly:false,mdOver:0,fReact:true,fReactK:1,fMove:'off',avOff:0,umbOut:false,fRx:{},umbReact:true,umbK:1,umbEcho:true,genStyle:'house',genVol:.7};
 const FRAME_KEYS=['fOn','fW','fH','fX','fY','fRot','fZoom','fShape','fFeather','fFlip','fOff','fLive','fDeco','fDeco2'];
 /* ce ține de o zonă (imagine + încadrare); restul (sunet, respirație, stingere…) e comun */
 const ZONE_KEYS=['scene','theme','density','starSize','brightness','warm','twinkle','clouds','speed','depth','reverse',
@@ -12873,6 +12877,16 @@ function umbSync(){
   document.querySelectorAll('.umbMore').forEach(e=>e.classList.toggle('hide',!umbOn()));
   umbNowLabel();
 }
+/* ---- spirite zburătoare noi (v52) ---- */
+Object.assign(UMB_CAT,{dragon_l:{e:'🐲',n:'Dragon de lumină',t:'wander',h:.05},manta:{e:'🌌',n:'Manta cosmică',t:'wander',h:.085},ochi:{e:'👁️',n:'Ochiul care plutește',t:'wander',h:.07},molie_r:{e:'🦋',n:'Molia Rorschach',t:'wander',h:.095},fum:{e:'🌫️',n:'Spirit de fum',t:'wander',h:.08}});
+['dragon_l','manta','ochi','molie_r','fum'].forEach(i=>{if(!UMB_IDS.includes(i))UMB_IDS.push(i);});
+Object.assign(UMB_DESC,{dragon_l:'un dragon lung din lumină care șerpuiește; corpul se unduiește pe voce, un val îi trece prin corp pe kick, la drop face o buclă',
+  manta:'o manta care plutește prin cameră și bate din aripi pe beat; pe hi-hat lasă praf de stele, la drop se dă peste cap',
+  ochi:'un ochi care plutește și se uită la ceilalți sau la deget; pupila se dilată pe bas, clipește pe snare',
+  molie_r:'o molie cu aripi de pată Rorschach care se schimbă pe frază; bate din aripi pe ritm și caută lumina',
+  fum:'un duh de fum cu o coadă lungă care se încolăcește; pe voce se lungește, la drop se desparte în trei'});
+UMB_GRP.unshift(['🌌 Spirite zburătoare',['dragon_l','manta','ochi','molie_r','fum','duh','zana']]);
+UMB_PACKS.unshift({id:'spirite',n:'🌌 Spirite zburătoare',l:['dragon_l','manta','ochi','molie_r','fum','duh']});
 function umbGroups(){const seen=new Set(),out=UMB_GRP.map(([g,l])=>[g,l.filter(i=>UMB_CAT[i]&&!seen.has(i)&&seen.add(i))]);const rest=UMB_IDS.filter(i=>!seen.has(i));if(rest.length)out.push(['Alții',rest]);return out;}
 document.querySelectorAll('.umbCast').forEach(box=>{umbGroups().forEach(([g,l])=>{
   const t=document.createElement('div');t.className='wowL';t.style.cssText='flex-basis:100%;margin:8px 0 0';t.textContent=g;box.appendChild(t);
@@ -14747,6 +14761,157 @@ function umbOutDraw(zn,t,dt,sp){
 }
 
 function fRxOn(k){return S.fReact!==false&&!(S.fRx&&S.fRx[k]===false);}
+
+/* ================= v52: spirite zburătoare + personaje care ascultă muzica ================= */
+/* fiecare personaj ascultă de o bandă (kick, snare, voce, hi-hat); intensitatea și oprirea se aleg în Personaje → Reglaje */
+function umbMusOn(){return S.umbReact!==false&&MIC.on&&!!MIC.an;}
+function umbM(o){
+  if(o.band==null)o.band=(Math.random()*4)|0;
+  const on=umbMusOn(),K=S.umbK||1;
+  return{on,K,p:on?BD.p[o.band]*K:0,lv:on?BD.lv[o.band]:0,kick:on?lmKick()*K:0,mid:on?BD.lv[2]*K:0,hi:on?BD.p[3]*K:0,snare:on?BD.p[1]:0,
+    en:on?LM.energy:0,drop:on&&LM.drop<2?Math.exp(-LM.drop*2.5)*K:0,beats:on&&LM.beats!=null?LM.beats:null,dropNow:on&&LM.drop<.06};
+}
+/* zbor lin: țintă (lumină din scenă sau un punct liber), accelerație, viteză maximă; la drop toți se împrăștie din centru și revin */
+function sprFly(U,o,dt,T,sp,agil,m){
+  o.next-=dt;if(o.next<0){const q=umbPickBright(U);o.tx=clamp(q[0]+UMB_RND(-.22,.22)*W,W*.05,W*.95);o.ty=clamp(q[1]+UMB_RND(-.15,.15)*H,H*.06,H*.82);o.next=UMB_RND(4,9);}
+  let gx=o.tx,gy=o.ty;if(T){const a=o.tt*.9;gx=T.x+Math.cos(a)*H*.12;gy=T.y-H*.05+Math.sin(a)*H*.07;}
+  if(m.dropNow&&o.lastDrop!==LM.dropAt){o.lastDrop=LM.dropAt;const dx=o.x-W/2,dy=o.y-H/2,d=Math.hypot(dx,dy)||1;o.vx+=dx/d*H*.9;o.vy+=dy/d*H*.9;}
+  const slow=m.on&&m.en<.1?.55:1,vmax=sp*slow*(1+.8*m.en+.6*m.drop);
+  o.vx+=((gx-o.x)*.9-o.vx)*dt*agil;o.vy+=((gy-o.y)*.9-o.vy)*dt*agil;
+  const v=Math.hypot(o.vx,o.vy);if(v>vmax*(m.drop>.2?2.2:1)){const f=vmax*(m.drop>.2?2.2:1)/v;o.vx*=f;o.vy*=f;}
+  o.x+=o.vx*dt;o.y+=o.vy*dt;if(Math.abs(o.vx)>H*.01)o.dir=o.vx>0?1:-1;
+  const lt=T?[T.x-o.x,T.y-o.y]:[o.vx,o.vy+H*.02],ll=Math.hypot(lt[0],lt[1])||1;o.lx+=(lt[0]/ll-o.lx)*Math.min(1,dt*3);o.ly+=(lt[1]/ll-o.ly)*Math.min(1,dt*3);
+}
+function sprHist(o,n,step){const P=o.hp||(o.hp=[]);const l=P[P.length-1];if(!l||Math.hypot(o.x-l[0],o.y-l[1])>step)P.push([o.x,o.y,o.tt]);if(P.length>n)P.splice(0,P.length-n);return P;}
+function sprCol(light,c,a){return light?'rgba('+c+','+a+')':'rgba(3,3,8,'+a+')';}
+
+Object.assign(UBX_INIT,{
+  dragon_l(o){o.next=0;o.kw=[];o.loop=0;o.hue=Math.random()*360;},
+  manta(o){o.next=0;o.roll=0;o.fp=Math.random()*6;},
+  ochi(o){o.next=0;o.lid=0;o.lidT=0;o.stare=0;o.iris=Math.random()*360;},
+  molie_r(o){o.next=0;o.fp=Math.random()*6;o.pn=(Math.random()*1000)|0;o.pf=0;},
+  fum(o){o.next=0;o.split=0;}
+});
+
+Object.assign(UMBX,{
+  dragon_l(U,o,dt,L,T){const m=umbM(o);o.ph+=dt;
+    if(m.dropNow&&o.lastDrop!==LM.dropAt){o.loop=1.8;}
+    if(o.loop>0){o.loop-=dt;const a=o.tt*4.2;o.vx=Math.cos(a)*H*.42;o.vy=Math.sin(a)*H*.42;o.x+=o.vx*dt;o.y+=o.vy*dt;o.dir=o.vx>0?1:-1;o.lastDrop=LM.dropAt;}
+    else{sprFly(U,o,dt,T,H*.2,1.1,m);
+      /* șerpuire: o forță laterală pe direcția de mers */
+      const v=Math.hypot(o.vx,o.vy)||1,w=Math.sin(o.tt*2.2)*H*.25*(1+m.mid*.6);o.x+=-o.vy/v*w*dt*.4;o.y+=o.vx/v*w*dt*.4;}
+    if(m.kick>.6&&(!o.kw.length||o.tt-o.kw[o.kw.length-1]>.25))o.kw.push(o.tt);o.kw=o.kw.filter(t=>o.tt-t<1.4);
+    sprHist(o,90,o.h*.07);if(m.hi>.5&&Math.random()<.5&&o.hp.length>8){const q=o.hp[(Math.random()*o.hp.length)|0];U.sparks.push({x:q[0],y:q[1],vx:UMB_RND(-1,1)*H*.02,vy:UMB_RND(-1,1)*H*.02,a:1});}},
+  manta(U,o,dt,L,T){const m=umbM(o);
+    sprFly(U,o,dt,T,H*.13,.7,m);
+    /* bătaia aripilor: una pe beat când știm grila; altfel lent, ca în apă */
+    o.fp=m.beats!=null?m.beats*Math.PI:o.fp+dt*2.6*(1+m.en);
+    o.y-=Math.max(0,Math.sin(o.fp))*H*.02*dt*(1+m.kick);
+    if(m.dropNow&&o.lastDrop!==LM.dropAt){o.lastDrop=LM.dropAt;o.roll=1;}
+    if(o.roll>0){o.roll=Math.max(0,o.roll-dt*.9);o.rot=(1-o.roll)*Math.PI*2*o.dir;}else o.rot=Math.atan2(o.vy,Math.abs(o.vx)+H*.05)*.35*o.dir;
+    if(m.hi>.45&&Math.random()<.7)U.sparks.push({x:o.x-o.dir*o.h*.6,y:o.y+UMB_RND(-.1,.1)*o.h,vx:-o.dir*H*.02,vy:H*.01,a:1});},
+  ochi(U,o,dt,L,T){const m=umbM(o);
+    sprFly(U,o,dt,T,H*.07,.5,m);o.y+=Math.sin(o.tt*1.3)*H*.006*dt*60*.1;
+    /* se uită la cel mai apropiat personaj, la deget sau, din când în când, la tine */
+    let tx=null,ty=null;if(T){tx=T.x;ty=T.y;}
+    else{o.stare-=dt;if(o.stare<-9)o.stare=UMB_RND(1.5,3);if(o.stare<=0){let b=null,bd=1e9;for(const q of U.list){if(q===o||q.fo)continue;const d=Math.hypot(q.x-o.x,q.y-o.y);if(d<bd){bd=d;b=q;}}if(b){tx=b.x;ty=b.y;}}}
+    if(tx!=null){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy)||1;o.gx=dx/d;o.gy=dy/d;}else{o.gx=0;o.gy=0;}
+    o.ex=(o.ex||0)+((o.gx||0)-(o.ex||0))*Math.min(1,dt*6);o.ey=(o.ey||0)+((o.gy||0)-(o.ey||0))*Math.min(1,dt*6);
+    o.lidT-=dt;if((m.on&&m.snare>.65&&o.lidT<-.35)||(!m.on&&o.lidT<-UMB_RND(3,6))){o.lidT=.16;}
+    o.lid=o.lidT>0?1:Math.max(0,o.lid-dt*8);
+    o.iris=(o.iris+dt*(12+m.mid*90))%360;o.pup=(o.pup||1)+((1+m.kick*.9+m.drop*.6)-(o.pup||1))*Math.min(1,dt*14);},
+  molie_r(U,o,dt,L,T){const m=umbM(o);
+    sprFly(U,o,dt,T,H*.16,1.6,m);o.vx+=UMB_RND(-1,1)*H*2.2*dt;o.vy+=UMB_RND(-1,1)*H*2.2*dt;
+    o.fp=m.beats!=null?m.beats*Math.PI*2:o.fp+dt*14;
+    /* modelul aripilor se schimbă pe frază (sau la 12 s) */
+    const ph=m.beats!=null?m.beats/32:o.tt/12;o.pn=Math.floor(ph)+o.band*1000+7000;o.pf=leSm((ph-Math.floor(ph)-.7)/.3);
+    if(m.p>.6&&Math.random()<.4)U.sparks.push({x:o.x,y:o.y,vx:UMB_RND(-1,1)*H*.03,vy:UMB_RND(-1,1)*H*.03,a:.8});},
+  fum(U,o,dt,L,T){const m=umbM(o);
+    sprFly(U,o,dt,T,H*.15,.9,m);o.x+=Math.sin(o.tt*1.7)*H*.03*dt;o.y+=Math.cos(o.tt*1.3)*H*.03*dt;
+    if(m.dropNow&&o.lastDrop!==LM.dropAt){o.lastDrop=LM.dropAt;o.split=1;}o.split=Math.max(0,o.split-dt*.45);
+    o.tl=(o.tl||1)+((1+m.mid*.9+m.en*.6)-(o.tl||1))*Math.min(1,dt*3);
+    sprHist(o,70,o.h*.06);
+    if(m.hi>.5&&Math.random()<.5)U.sparks.push({x:o.x+UMB_RND(-1,1)*o.h*.3,y:o.y,vx:UMB_RND(-1,1)*H*.015,vy:-H*.02,a:.9});}
+});
+
+Object.assign(UMB_SHAPE,{
+  dragon_l(o,h){/* capul: bot, coarne, mustăți; corpul e desenat în lume, ca o panglică */
+    uE(0,0,h*.38,h*.26,0);uE(h*.34,h*.05,h*.24,h*.14,.15);
+    uTri([-h*.18,-h*.18],[-h*.42,-h*.55],[-h*.02,-h*.22]);uTri([h*.02,-h*.2],[-h*.12,-h*.6],[h*.16,-h*.22]);
+    uCurve([[h*.5,h*.1],[h*.8,h*.3+Math.sin(o.tt*3)*h*.1],[h*1.05,h*.15+Math.sin(o.tt*2.3)*h*.15]],h*.03,h*.008);
+    uCurve([[h*.5,h*.02],[h*.85,-h*.2+Math.sin(o.tt*2.6)*h*.1],[h*1.1,-h*.1+Math.cos(o.tt*2)*h*.12]],h*.03,h*.008);
+    return[[h*.12,-h*.06]];},
+  manta(o,h){const f=Math.sin(o.fp||0),tip=f*h*.3;
+    x.moveTo(h*.55,0);x.quadraticCurveTo(h*.2,-h*.18,-h*.05,-h*.08);x.quadraticCurveTo(-h*.1,-h*.5+tip*.4,-h*.15,-h*.95+tip);
+    x.quadraticCurveTo(-h*.35,-h*.4+tip*.3,-h*.55,-h*.06);x.quadraticCurveTo(-h*.6,0,-h*.55,h*.06);
+    x.quadraticCurveTo(-h*.35,h*.4-tip*.3,-h*.15,h*.95-tip);x.quadraticCurveTo(-h*.1,h*.5-tip*.4,-h*.05,h*.08);x.quadraticCurveTo(h*.2,h*.18,h*.55,0);x.closePath();
+    uCurve([[-h*.55,0],[-h*.95,Math.sin(o.tt*2)*h*.1],[-h*1.45,Math.sin(o.tt*1.4+1)*h*.2]],h*.025,h*.006);
+    uE(h*.5,-h*.08,h*.08,h*.04,.4);uE(h*.5,h*.08,h*.08,h*.04,-.4);
+    return[[h*.32,-h*.07],[h*.32,h*.07]];},
+  ochi(o,h){const s=1+(o.pup||1)*.03;uE(0,0,h*.55*s,h*.34*s,0);
+    for(let i=0;i<5;i++){const x0=-h*.3+i*h*.15;uCurve([[x0,h*.25],[x0+Math.sin(o.tt*2+i)*h*.12,h*.55],[x0+Math.sin(o.tt*1.4+i*1.7)*h*.2,h*.8+(i%2)*h*.1]],h*.035,h*.008);}
+    return[];},
+  molie_r(o,h){const P=lePetal(o.pn||7000),Q=lePetal((o.pn||7000)+1),k=o.pf||0,fl=.3+.7*Math.abs(Math.cos(o.fp||0)),n=26;
+    for(const side of[-1,1]){x.moveTo(0,0);
+      for(let i=0;i<=n;i++){const w=i/n,a=-Math.PI/2+w*Math.PI,ra=lePetalR(P,w,o.tt*.2,a,null,0),rb=lePetalR(Q,w,o.tt*.2,a,null,0),r=(ra+(rb-ra)*k)*h*.95;
+        x.lineTo(side*Math.cos(a)*r*fl,Math.sin(a)*r*.85);}
+      x.closePath();}
+    uE(0,0,h*.07,h*.32,0);uCurve([[0,-h*.3],[-h*.1,-h*.55],[-h*.2,-h*.62]],h*.012,h*.006);uCurve([[0,-h*.3],[h*.1,-h*.55],[h*.2,-h*.62]],h*.012,h*.006);
+    return[[-h*.035,-h*.27],[h*.035,-h*.27]];},
+  fum(o,h){const w=h*.3;uO(0,0,w);uE(0,w*.6,w*.85,w*.5,0);return[[-w*.35,-w*.05],[w*.35,-w*.05]];}
+});
+
+/* corpuri și urme desenate în lume (înainte de siluetă) */
+Object.assign(UBX_W,{
+  dragon_l(o,a0,light,c){const P=o.hp;if(!P||P.length<4)return;const m=umbM(o),h=o.h,N=Math.min(34,P.length),now=o.tt;
+    x.globalCompositeOperation=light?'lighter':'source-over';
+    for(let j=N-1;j>=1;j--){const q=P[P.length-1-j],q2=P[Math.max(0,P.length-2-j)],f=j/N,dx=q[0]-q2[0],dy=q[1]-q2[1],d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d;
+      const und=Math.sin(j*.55-now*6)*h*.12*(1+m.mid*1.2);let r=h*(.24-.19*f);
+      for(const kt of o.kw){const wf=(now-kt)*26,z=j-wf;r*=1+.55*Math.exp(-z*z/5);}
+      const X=q[0]+nx*und,Y=q[1]+ny*und,hue=(o.hue+j*6+now*20)%360;
+      if(light){const g=x.createRadialGradient(X,Y,0,X,Y,r*2.2);g.addColorStop(0,'hsla('+hue+',90%,72%,'+(a0*.55)+')');g.addColorStop(1,'hsla('+hue+',90%,60%,0)');x.fillStyle=g;x.fillRect(X-r*2.2,Y-r*2.2,r*4.4,r*4.4);}
+      else{x.globalAlpha=a0*.92;x.fillStyle='rgb(3,3,8)';x.shadowColor='hsla('+hue+',90%,65%,.9)';x.shadowBlur=r*1.4;x.beginPath();x.arc(X,Y,r,0,6.2832);x.fill();x.shadowBlur=0;x.globalAlpha=1;}
+      if(j%3===0){x.fillStyle='hsla('+hue+',95%,82%,'+(a0*(.25+.6*m.hi))+')';x.beginPath();x.arc(X,Y-r*.6,Math.max(1,r*.18),0,6.2832);x.fill();}}
+    x.globalAlpha=1;},
+  fum(o,a0,light,c){const P=o.hp;if(!P||P.length<3)return;const h=o.h,N=Math.min(Math.round(40*(o.tl||1)),P.length),sp=o.split||0;
+    x.globalCompositeOperation=light?'lighter':'source-over';
+    const copies=sp>.05?[-1,0,1]:[0];
+    for(const cp of copies){const off=cp*sp*h*.9;
+      for(let j=N-1;j>=1;j-=2){const q=P[P.length-1-j],f=j/N,cu=Math.sin(q[2]*2.3+j*.4)*h*.25*f,r=h*(.28+.45*f)*(o.tl||1)*.8,al=a0*(1-f)*(light?.09:.35)*(cp?sp:1);
+        const X=q[0]+cu+off*f*2,Y=q[1]+Math.cos(q[2]*1.9+j*.3)*h*.15*f-f*h*.3;
+        const g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,light?'rgba('+c+','+al+')':'rgba(8,8,16,'+al+')');g.addColorStop(1,light?'rgba('+c+',0)':'rgba(8,8,16,0)');x.fillStyle=g;x.fillRect(X-r,Y-r,r*2,r*2);}}},
+  /* ecou pentru duh și zână: copii palide pe drumul din urmă */
+  duh(o,a0,light,c){if(S.umbEcho===false)return;const P=sprHist(o,24,o.h*.12),m=umbM(o);if(P.length<4)return;x.globalCompositeOperation='lighter';
+    for(let j=3;j<P.length;j+=4){const q=P[P.length-1-j]||P[0],f=j/P.length,r=o.h*.45*(1-f*.5),al=a0*(.12+.25*m.lv)*(1-f);
+      const g=x.createRadialGradient(q[0],q[1],0,q[0],q[1],r);g.addColorStop(0,'rgba('+c+','+al+')');g.addColorStop(1,'rgba('+c+',0)');x.fillStyle=g;x.fillRect(q[0]-r,q[1]-r,r*2,r*2);}},
+  zana(o,a0,light,c){UBX_W.duh(o,a0*.8,light,c);}
+});
+
+/* lumini proprii, peste siluetă (coordonate locale) */
+Object.assign(UBX_FX,{
+  ochi(o,h,a0,light,c){const s=1+(o.pup||1)*.03,rx=h*.5*s,ry=h*.3*s,lid=o.lid||0;
+    x.save();x.beginPath();x.ellipse(0,0,rx,ry*(1-lid*.97),0,0,6.2832);x.clip();
+    x.globalCompositeOperation='source-over';x.globalAlpha=a0;
+    const sg=x.createRadialGradient(0,0,0,0,0,rx);sg.addColorStop(0,'rgba(250,248,240,.95)');sg.addColorStop(.8,'rgba(215,205,225,.9)');sg.addColorStop(1,'rgba(150,120,160,.9)');x.fillStyle=sg;x.fillRect(-rx,-ry,rx*2,ry*2);
+    const ix=(o.ex||0)*o.dir*rx*.38,iy=(o.ey||0)*ry*.38,ir=ry*.78,hue=o.iris||0;
+    const ig=x.createRadialGradient(ix,iy,0,ix,iy,ir);ig.addColorStop(0,'hsla('+hue+',80%,30%,1)');ig.addColorStop(.55,'hsla('+(hue+40)+',85%,52%,1)');ig.addColorStop(1,'hsla('+(hue+80)+',70%,22%,1)');
+    x.fillStyle=ig;x.beginPath();x.arc(ix,iy,ir,0,6.2832);x.fill();
+    x.fillStyle='#050308';x.beginPath();x.arc(ix,iy,ir*.36*clamp(o.pup||1,.6,2.1),0,6.2832);x.fill();
+    x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.arc(ix-ir*.3,iy-ir*.35,ir*.14,0,6.2832);x.fill();x.restore();
+    if(lid>.05){x.globalAlpha=a0;x.fillStyle=light?'rgba('+c+',.85)':'rgb(3,3,8)';x.beginPath();x.ellipse(0,-ry*(1-lid),rx*1.02,ry*lid*1.02,0,0,6.2832);x.fill();}},
+  manta(o,h,a0,light,c){const m=umbM(o);x.globalCompositeOperation='lighter';
+    for(let i=0;i<6;i++){const t=i/5,f=Math.sin(o.fp||0),px=-h*(.05+.1*t),py=(i%2?1:-1)*h*(.25+.45*t)*(1-.25*f*(i%2?-1:1)),r=h*.05*(1+1.2*m.p*((i+o.band)%2));
+      x.globalAlpha=a0*(.35+.5*m.lv);x.fillStyle='rgba('+c+',1)';x.shadowColor='rgba('+c+',1)';x.shadowBlur=r*2;x.beginPath();x.arc(px,py,r,0,6.2832);x.fill();}x.shadowBlur=0;},
+  molie_r(o,h,a0,light,c){const m=umbM(o),fl=.3+.7*Math.abs(Math.cos(o.fp||0));x.globalCompositeOperation='lighter';
+    for(const side of[-1,1]){const px=side*h*.42*fl,py=-h*.12,r=h*.07*(1+1.4*m.p);const g=x.createRadialGradient(px,py,0,px,py,r*2.4);
+      g.addColorStop(0,'rgba(255,250,235,'+(a0*.9)+')');g.addColorStop(.3,'rgba('+c+','+(a0*.6)+')');g.addColorStop(1,'rgba('+c+',0)');x.fillStyle=g;x.fillRect(px-r*2.4,py-r*2.4,r*4.8,r*4.8);}},
+  dragon_l(o,h,a0,light,c){const m=umbM(o);x.globalCompositeOperation='lighter';const r=h*.2*(1+m.kick*.8),g=x.createRadialGradient(h*.15,-h*.06,0,h*.15,-h*.06,r*2);
+    g.addColorStop(0,'hsla('+o.hue+',95%,80%,'+(a0*.8)+')');g.addColorStop(1,'hsla('+o.hue+',95%,60%,0)');x.fillStyle=g;x.fillRect(h*.15-r*2,-h*.06-r*2,r*4,r*4);}
+});
+
+/* toți personajele (inclusiv cei vechi): pe banda lor, un mic salt de mărime, iar duhul și zâna respiră pe ritm */
+{const _uu=umbUpdate;umbUpdate=function(U,o,dt,L,T,beat){_uu.apply(this,arguments);
+  if(!umbMusOn())return;const m=umbM(o);if(m.p>.55)o.bob=Math.max(o.bob||0,Math.min(1,m.p*.8));};}
 /* ---- UI ---- */
 function syncV50(){
   const gen=GEN_SCENES.includes(S.scene),md=S.scene==='milkdrop'||S.mdOver>0;
@@ -14773,6 +14938,8 @@ function syncV50(){
   const go=$('genVolOut');if(go)go.textContent=Math.round(S.genVol*100)+'%';
   document.querySelectorAll('[data-jr]').forEach(b=>b.setAttribute('aria-pressed',String(JR.on&&Math.round(JR.dur/60000)===+b.dataset.jr)));
   {const ao=$('avOff');if(ao&&document.activeElement!==ao)ao.value=S.avOff||0;const aoo=$('avOffOut');if(aoo)aoo.textContent=(S.avOff>0?'+':'')+(S.avOff||0)+' ms';}
+  {const r1=$('umbReactBtn');if(r1)r1.setAttribute('aria-pressed',String(S.umbReact!==false));const r2=$('umbEchoBtn');if(r2)r2.setAttribute('aria-pressed',String(S.umbEcho!==false));
+   document.querySelectorAll('[data-umbk]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.umbk===(S.umbK||1))));}
   {const ub=$('umbOutBtn');if(ub)ub.setAttribute('aria-pressed',String(!!S.umbOut));}
   document.querySelectorAll('[data-frx]').forEach(b=>b.setAttribute('aria-pressed',String(fRxOn(b.dataset.frx))));
   const fr=$('fReactBtn');if(fr)fr.setAttribute('aria-pressed',String(S.fReact!==false));
@@ -14809,6 +14976,9 @@ document.querySelectorAll('[data-fmove]').forEach(b=>b.onclick=()=>{S.fMove=b.da
   if(S.fMove!=='off'&&!MIC.on)toast('Se mișcă și fără muzică, mai domol. Pornește microfonul sau muzica aplicației ca să bată pe ritm.',3200);});
 $('avOff').oninput=e=>{S.avOff=+e.target.value;genDelaySync();syncV50();saveSoon();};
 $('calBtn').onclick=e=>{e.stopPropagation();calTap();};
+$('umbReactBtn').onclick=()=>{S.umbReact=S.umbReact===false;syncV50();saveSoon();wake();};
+$('umbEchoBtn').onclick=()=>{S.umbEcho=S.umbEcho===false;syncV50();saveSoon();wake();};
+document.querySelectorAll('[data-umbk]').forEach(b=>b.onclick=()=>{S.umbK=+b.dataset.umbk;S.umbReact=true;syncV50();saveSoon();wake();});
 $('umbOutBtn').onclick=()=>{S.umbOut=!S.umbOut;syncV50();saveSoon();wake();
   toast(S.umbOut?(S.fOn?'Personajele pot ieși din ramă, pe perete.':'Personajele vor ieși din ramă când pornești încadrarea (Spațiu).'):'Personajele rămân în ramă.',2600);};
 document.querySelectorAll('[data-frx]').forEach(b=>b.onclick=()=>{const k=b.dataset.frx,R=Object.assign({},S.fRx);if(S.fReact===false){S.fReact=true;}else R[k]=R[k]===false?true:false;S.fRx=R;syncV50();saveSoon();wake();
