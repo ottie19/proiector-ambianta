@@ -741,6 +741,9 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
   <div class="row"><label for="genVol">Volumul muzicii</label><output id="genVolOut"></output>
     <input type="range" id="genVol" min="0" max="100" step="5" value="70"></div>
   <p class="note">Muzica e compusă live, pe fraze de 8 măsuri: intro, groove, build, drop, breakdown. Scenele, <b>Modul DJ</b> și Milkdrop o ascultă direct, nu prin microfon, așa că prind beat-ul perfect. <b>Altă piesă</b> schimbă acordurile, tonalitatea și arpegiul.</p>
+  <h3>🌀 Călătorii <small class="sub">o secvență care te duce într-o stare și te aduce înapoi</small></h3>
+  <div class="toggles"><button class="chip" data-jr="15">🌀 Adânc · 15 min</button><button class="chip" data-jr="6">🌙 Scurtă · 6 min</button><button class="chip" id="jrStop">Oprește</button><output id="jrInfo"></output></div>
+  <p class="note"><b>Inducție</b>: respirație 4-6, fire de lumină care curg încet. <b>Adâncire</b>: fractal, margine lichidă, urme tot mai lungi. <b>Lumea</b>: Milkdrop într-o ramă Rorschach care se transformă. <b>Întoarcere</b>: cer liniștit, muzica se stinge. La final, totul revine cum era. Pune ecran complet și stinge lumina. Fără flash-uri și fără stroboscop.</p>
   <h3>🎧 Mod DJ <small class="sub">proiecția prinde tempo-ul și se schimbă pe fraze, nu la întâmplare</small></h3>
   <div class="toggles"><button class="chip" id="djBtn" aria-pressed="false">🎧 Mod DJ: sincron pe beat</button></div>
   <div id="djOpts" hidden>
@@ -992,7 +995,7 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
   <div class="row"><label for="fFeather">Margine moale</label><output id="fFeatherOut"></output>
     <input type="range" id="fFeather" min="0" max="100" step="5" value="0"></div>
   <h3>Margine vie <small class="sub">forma respiră sau se transformă; decorul îi urmează conturul</small></h3>
-  <div class="toggles"><button class="chip" data-flive="off">Fixă</button><button class="chip" data-flive="respira">🌬️ Respiră</button><button class="chip" data-flive="val">🫧 Ca o bulă</button><button class="chip" data-flive="forme">🔄 Se transformă</button></div>
+  <div class="toggles"><button class="chip" data-flive="off">Fixă</button><button class="chip" data-flive="respira">🌬️ Respiră</button><button class="chip" data-flive="val">🫧 Ca o bulă</button><button class="chip" data-flive="forme">🔄 Se transformă</button><button class="chip" data-flive="lichid">💧 Lichid</button><button class="chip" data-flive="rorschach">🦋 Rorschach viu</button></div>
   <div class="leGrp">Decor</div><div class="toggles"><button class="chip" data-fdeco="off">Fără decor</button><button class="chip" data-fdeco="auto">🎲 Potrivit automat</button></div>
   <div class="leGrp">💡 Lumini</div><div class="toggles"><button class="chip" data-fdeco="becuri">💡 Beculețe colorate</button><button class="chip" data-fdeco="calde">🕯️ Beculețe calde</button><button class="chip" data-fdeco="alearga">🏃 Beculețe care aleargă</button><button class="chip" data-fdeco="retro">🎪 Becuri mari retro</button><button class="chip" data-fdeco="teatru">🎭 Lumini de teatru</button><button class="chip" data-fdeco="led">🌈 Bandă LED curcubeu</button><button class="chip" data-fdeco="neon">💗 Neon</button><button class="chip" data-fdeco="cometa">☄️ Comete</button><button class="chip" data-fdeco="perle">🤍 Perle de lumină</button></div>
   <div class="leGrp">✨ Sclipiri</div><div class="toggles"><button class="chip" data-fdeco="licurici">✨ Licurici</button><button class="chip" data-fdeco="licuriciC">🎆 Licurici colorați</button><button class="chip" data-fdeco="praf">💫 Praf de stele</button><button class="chip" data-fdeco="stelute">⭐ Steluțe</button><button class="chip" data-fdeco="bule">🫧 Bule de săpun</button></div>
@@ -14002,10 +14005,12 @@ function leOn(st){return st.fOn&&((st.fLive&&st.fLive!=='off')||(st.fDeco&&st.fD
 function leOutline(st,cw,ch,L,T,still){
   const f=(st.fFeather||0)*Math.min(cw,ch)*.12,hw0=Math.max(1,(cw-2*f)/2),hh0=Math.max(1,(ch-2*f)/2),pad=st.fDeco&&st.fDeco!=='off'?Math.min(cw,ch)*.06:0,hw=Math.max(1,hw0-pad),hh=Math.max(1,hh0-pad),asp=hw/hh,live=still?'off':(st.fLive||'off');
   const P=leProfile(st.fShape,asp);let R=P.R;const b=breathLevel(T);
-  const sc=live==='off'?1:1+(live==='forme'?.018:live==='val'?.03:.04)*(b*2-1);
+  const sc=live==='off'?1:1+(live==='forme'||live==='lichid'||live==='rorschach'?.018:live==='val'?.03:.04)*(b*2-1);
   if(live==='forme'&&P.polar){const seq=[st.fShape].concat(LE_MORPH.filter(s=>s!==st.fShape&&leProfile(s,asp).polar)),per=24,ph=T/per,i0=Math.floor(ph)%seq.length,i1=(i0+1)%seq.length,fr=ph-Math.floor(ph),k=leSm((fr-.62)/.38);
     const A=leProfile(seq[i0],asp).R,B=leProfile(seq[i1],asp).R,M=L.tmp||(L.tmp=new Float32Array(LE_N));for(let i=0;i<LE_N;i++)M[i]=A[i]+(B[i]-A[i])*k;R=M;}
-  const o=L.o||(L.o={px:new Float32Array(LE_N),py:new Float32Array(LE_N)});o.ok=P.polar||live==='forme'?null:P.ok;o.polar=P.polar;o.cx=cw/2;o.cy=ch/2;o.sc=sc;o.hw=hw;o.hh=hh;o.kx=hw/hw0;o.ky=hh/hh0;
+  const gen=typeof leGenLive==='function'&&leGenLive(live,P);
+  if(gen)R=leLiveR(live,R,T,L.tmp2||(L.tmp2=new Float32Array(LE_N)));
+  const o=L.o||(L.o={px:new Float32Array(LE_N),py:new Float32Array(LE_N)});o.ok=P.polar||live==='forme'||gen?null:P.ok;o.polar=P.polar||!!gen;o.cx=cw/2;o.cy=ch/2;o.sc=sc;o.hw=hw;o.hh=hh;o.kx=hw/hw0;o.ky=hh/hh0;
   const wob=live==='val'&&P.polar;
   for(let i=0;i<LE_N;i++){const a=i/LE_N*TAU;let r=R[i]*sc;if(wob)r*=1+.022*Math.sin(3*a+T*.8)+.014*Math.sin(5*a-T*1.1+1)+.01*Math.sin(2*a+T*.5+2);o.px[i]=cw/2+Math.cos(a)*r*hw;o.py[i]=ch/2+Math.sin(a)*r*hh;}
   return o;}
@@ -14192,7 +14197,7 @@ function leParts(n,L,T,u,day,SP){const Q=L.q,A=(L.parts||(L.parts={}))[n]||(L.pa
       x.beginPath();x.arc(q.x,q.y,rr,0,TAU);x.stroke();x.fillStyle='rgba(200,230,255,.13)';x.fill();x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.ellipse(q.x-rr*.35,q.y-rr*.4,rr*.2,rr*.11,-.6,0,TAU);x.fill();}}
   x.globalAlpha=1;x.globalCompositeOperation='source-over';}
 /* decorul: straturile fixe se desenează o dată într-un strat (dacă forma nu se deformează), cele vii în fiecare cadru */
-function leDeco(zn,T){const ds=leDecos(S,zn.le||(zn.le={}));if(!ds.length)return;const d=ds.join('+'),lay=[...new Set([].concat(...ds.map(v=>LE_LAY[v])))];const L=zn.le,u=Math.min(W,H),day=(S.day|0)>0,SP=leSpr(u,day),live=S.fLive||'off',deform=live==='val'||live==='forme';
+function leDeco(zn,T){const ds=leDecos(S,zn.le||(zn.le={}));if(!ds.length)return;const d=ds.join('+'),lay=[...new Set([].concat(...ds.map(v=>LE_LAY[v])))];const L=zn.le,u=Math.min(W,H),day=(S.day|0)>0,SP=leSpr(u,day),live=S.fLive||'off',deform=live==='val'||live==='forme'||live==='lichid'||live==='rorschach';
   const cur=leOutline(S,W,H,L,T,false);const bb=[1e9,1e9,-1e9,-1e9];for(let i=0;i<LE_N;i++){bb[0]=Math.min(bb[0],cur.px[i]);bb[1]=Math.min(bb[1],cur.py[i]);bb[2]=Math.max(bb[2],cur.px[i]);bb[3]=Math.max(bb[3],cur.py[i]);}L.bb=bb;
   x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';
   const still=lay.filter(n=>LE_STILL.has(n)),anim=lay.filter(n=>!LE_STILL.has(n));
@@ -14207,7 +14212,7 @@ function leSync(){document.querySelectorAll('[data-flive]').forEach(b=>b.setAttr
   document.querySelectorAll('[data-fdeco]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fdeco===(S.fDeco||'off')||(b.dataset.fdeco!=='off'&&b.dataset.fdeco===S.fDeco2))));}
 {const _sf=syncFrame;syncFrame=function(){const r=_sf.apply(this,arguments);try{leSync();}catch(e){}return r;};}
 document.querySelectorAll('[data-flive]').forEach(b=>b.onclick=()=>{S.fLive=b.dataset.flive;if(!S.fOn)frameChanged(true);leSync();saveSoon();wake();
-  toast({off:'Marginea stă pe loc.',respira:'Forma respiră: crește la inspir, scade la expir (urmează ghidul de respirație, dacă e pornit).',val:'Ca o bulă: marginea respiră și se unduiește încet.',forme:'Se transformă: din 24 în 24 de secunde forma trece lin în alta.'}[S.fLive]||'',2600);});
+  toast({off:'Marginea stă pe loc.',respira:'Forma respiră: crește la inspir, scade la expir (urmează ghidul de respirație, dacă e pornit).',val:'Ca o bulă: marginea respiră și se unduiește încet.',forme:'Se transformă: din 24 în 24 de secunde forma trece lin în alta.',lichid:'Lichid: valuri lente care nu se repetă, ondulare pe bas și tremur fin pe înalte.',rorschach:'Rorschach viu: pete simetrice care se nasc una din alta. Ce vezi în ele?'}[S.fLive]||'',2600);});
 document.querySelectorAll('[data-fdeco]').forEach(b=>b.onclick=()=>{const d=b.dataset.fdeco;
   if(d==='off'||d==='auto'){S.fDeco=d;S.fDeco2='off';}
   else{const cur=[S.fDeco,S.fDeco2].filter(v=>v&&v!=='off'&&v!=='auto'&&LE_LAY[v]);const at=cur.indexOf(d);if(at>=0)cur.splice(at,1);else{cur.push(d);if(cur.length>2)cur.shift();}
@@ -14265,7 +14270,7 @@ function mdLoad(){
     MD.cv=document.createElement('canvas');MD.cv.width=640;MD.cv.height=360;
     MD.viz=bc.createVisualizer(ac,MD.cv,{width:640,height:360,pixelRatio:1,textureRatio:1});
     MD.all=bp.getPresets();MD.names=Object.keys(MD.all);MD.st=2;
-    mdConnect();mdPick(S.mdLast&&MD.all[S.mdLast]?S.mdLast:mdRandName(),0);
+    mdConnect();{const has=S.mdLast&&MD.all[S.mdLast];mdPick(has?S.mdLast:mdRandName(),0,!has);}
     mdScript(MD_CDN+'butterchurn-presets@2.4.7/lib/butterchurnPresetsExtra.min.js').then(()=>{
       const e=mdLib('butterchurnPresetsExtra');if(e&&e.getPresets){Object.assign(MD.all,e.getPresets());MD.names=Object.keys(MD.all);syncV50();}
     }).catch(()=>{});
@@ -14274,11 +14279,14 @@ function mdLoad(){
 }
 function mdRandName(){const F=S.mdFavOnly?(S.mdFav||[]).filter(n=>MD.all[n]):[],L=F.length>=2?F:MD.names;if(!L.length)return'';let n;do{n=L[Math.random()*L.length|0];}while(L.length>1&&n===MD.cur);return n;}
 function mdShort(n){return String(n||'').replace(/^[_$\s]+/,'').replace(/\s*\((?:\d+)\)\s*$/,'').slice(0,60);}
-function mdPick(name,blend){
+function mdPick(name,blend,auto){
   if(MD.st!==2||!MD.all[name])return;
   try{MD.viz.loadPreset(MD.all[name],blend==null?2.7:blend);}catch(e){return;}
-  MD.cur=name;S.mdLast=name;MD.lastAuto=performance.now();syncV50();saveSoon();
+  MD.cur=name;S.mdLast=name;MD.lastAuto=MD.pickT=performance.now();MD.auto=!!auto;MD.darkN=0;if(!auto)MD.skips=0;syncV50();saveSoon();
 }
+/* pe perete, un preset aproape negru arată ca „nimic”: la schimbările automate îl sărim */
+function mdLum(){const c=MD.lc||(MD.lc=document.createElement('canvas'));c.width=16;c.height=9;const g=MD.lg||(MD.lg=c.getContext('2d',{willReadFrequently:true}));
+  try{g.drawImage(MD.cv,0,0,16,9);const d=g.getImageData(0,0,16,9).data;let t=0;for(let i=0;i<d.length;i+=4)t+=d[i]+d[i+1]+d[i+2];return t/(d.length/4*765);}catch(e){return 1;}}
 function mdStep(d){if(MD.st!==2)return;const L=MD.names,i=L.indexOf(MD.cur);mdPick(L[((i<0?0:i)+d+L.length)%L.length],1.2);}
 function mdConnect(){
   if(MD.st!==2)return;
@@ -14307,8 +14315,10 @@ function drawMilkdrop(t,dt){
   x.drawImage(MD.cv,0,0,W,H);
 }
 /* fără Mod DJ: schimbă singur, lin, la ~40 s */
-function mdAutoTick(){if(S.mdAuto&&!S.paused&&!S.dj&&performance.now()-MD.lastAuto>40000)mdPick(mdRandName(),2.7);}
-function mdRender(){const now=performance.now();if(now-MD.lastR>6){MD.lastR=now;try{MD.viz.render();}catch(e){}}}
+function mdAutoTick(){if(S.mdAuto&&!S.paused&&!S.dj&&performance.now()-MD.lastAuto>40000)mdPick(mdRandName(),2.7,true);}
+function mdRender(){const now=performance.now();if(now-MD.lastR>6){MD.lastR=now;try{MD.viz.render();}catch(e){}
+  if(MD.auto&&now-MD.pickT>2600&&now-(MD.lastChk||0)>1000){MD.lastChk=now;
+    if(mdLum()<.045){if(++MD.darkN>=2&&(MD.skips|0)<6){MD.skips=(MD.skips|0)+1;mdPick(mdRandName(),1.4,true);}}else{MD.darkN=0;MD.skips=0;}}}}
 /* Milkdrop ca strat peste orice: YouTube, clipuri, scene. Canvasul WebGL stă deasupra cu „screen”:
    negrul dispare, doar lumina se adaugă, deci merge și peste YouTube (pe care aplicația nu-l poate citi) */
 function mdOverTick(){
@@ -14330,8 +14340,8 @@ CTX.milkdrop={clouds:'Intensitatea culorilor',density:null,starSize:null,speed:'
 /* pe Milkdrop, schimbările pe frază (Mod DJ, petrecere) trec la alt preset, nu la altă scenă */
 function mdOnlyZone(){return MD.st===2&&zones.length===1&&S.scene==='milkdrop';}
 function mdOverOn(){return S.mdOver>0&&MD.st===2&&S.mdAuto;}
-{const _ca=cycleAllZones;cycleAllZones=function(){if(mdOnlyZone()&&S.mdAuto){mdPick(mdRandName(),2.2);return;}if(mdOverOn())mdPick(mdRandName(),2.2);return _ca.apply(this,arguments);};}
-{const _dc=djChange;djChange=function(big,t){if(mdOnlyZone()&&S.mdAuto){lastCycle=t;mdPick(mdRandName(),big?.6:2.4);if(big)toast('🎧 Drop!',1200);return;}if(mdOverOn())mdPick(mdRandName(),big?.6:2.4);return _dc.apply(this,arguments);};}
+{const _ca=cycleAllZones;cycleAllZones=function(){if(mdOnlyZone()&&S.mdAuto){mdPick(mdRandName(),2.2,true);return;}if(mdOverOn())mdPick(mdRandName(),2.2,true);return _ca.apply(this,arguments);};}
+{const _dc=djChange;djChange=function(big,t){if(mdOnlyZone()&&S.mdAuto){lastCycle=t;mdPick(mdRandName(),big?.6:2.4,true);if(big)toast('🎧 Drop!',1200);return;}if(mdOverOn())mdPick(mdRandName(),big?.6:2.4,true);return _dc.apply(this,arguments);};}
 function mdFavToggle(){
   if(MD.st!==2||!MD.cur)return;
   const L=(S.mdFav||[]).slice(),i=L.indexOf(MD.cur);
@@ -14473,6 +14483,101 @@ function mdRenderList(){
       st.onclick=()=>{const L=(S.mdFav||[]).slice(),i=L.indexOf(n);if(i>=0)L.splice(i,1);else{L.push(n);if(L.length>40)L.shift();}S.mdFav=L;saveSoon();syncV50();};
       r.append(b,st);box.appendChild(r);});});
 }
+
+/* ---- margine vie: lichid (trei viteze) și Rorschach viu ---- */
+const LV={t:0,hi:0,mid:0};
+function leBands(){
+  const now=performance.now();if(now-LV.t<10)return LV;LV.t=now;
+  if(!MIC.on||!MIC.data||!AU.ctx){LV.hi*=.9;LV.mid*=.9;return LV;}
+  const d=MIC.data,hz=AU.ctx.sampleRate/((MIC.an&&MIC.an.fftSize)||1024),
+    avg=(f0,f1)=>{const a=Math.max(1,Math.round(f0/hz)),b=Math.min(d.length-1,Math.round(f1/hz));let s=0;for(let i=a;i<=b;i++)s+=d[i];return s/((b-a+1)*255);};
+  LV.hi+=(clamp(avg(4000,11000)*2.2,0,1)-LV.hi)*.35;LV.mid+=(clamp(avg(400,2000)*1.6,0,1)-LV.mid)*.2;return LV;
+}
+function leGenLive(live,P){return live==='rorschach'||(live==='lichid'&&P.polar);}
+function leLiveR(live,R0,T,M){
+  const bp=MIC.on?clamp(MIC.pulse,0,1)*S.react:0,B=leBands(),hi=B.hi*S.react,mid=B.mid*S.react;
+  if(live==='lichid'){
+    for(let i=0;i<LE_N;i++){const a=i/LE_N*TAU;
+      /* încet: trei valuri pe cicluri 3:4:5, nu se sincronizează niciodată */
+      let k=1+.024*Math.sin(3*a+T*.31)+.017*Math.sin(4*a-T*.41+1)+.012*Math.sin(5*a+T*.53+2)
+      /* mediu: bas = umflare și o cocoașă care se rostogolește; fără muzică, o undă domoală */
+        +bp*(.03+.034*Math.sin(2*a-T*1.7))+(MIC.on?0:.008*Math.sin(7*a-T*1.3))+mid*.012*Math.sin(9*a+T*3.1)
+      /* repede: înaltele fac un tremur fin, ca apa atinsă */
+        +hi*(.013*Math.sin(17*a+T*9)+.008*Math.sin(29*a-T*13.7));
+      M[i]=R0[i]*k;}
+    return M;
+  }
+  /* Rorschach: o pată simetrică stânga-dreapta, din armonici + picături, care trece lin în următoarea */
+  const per=22,ph=T/per,n0=Math.floor(ph),fr=ph-n0,k=leSm((fr-.55)/.45),A=lePetal(n0),Bq=lePetal(n0+1),dr=T*.045;
+  for(let i=0;i<LE_N;i++){const a=i/LE_N*TAU,w=(Math.atan2(Math.sin(a),Math.abs(Math.cos(a)))+Math.PI/2)/Math.PI;
+    const ra=lePetalR(A,w,dr),rb=lePetalR(Bq,w,dr);
+    M[i]=clamp((ra+(rb-ra)*k)*(1+bp*.05)+hi*.01*Math.sin(23*a+T*11),.1,1.08);}
+  return M;
+}
+const LE_PET={};
+function lePetal(n){
+  const key=n|0;if(LE_PET[key])return LE_PET[key];
+  const r=seedRng(key*2654435761+97),wild=.7+r()*.8,h=[];for(let q=1;q<=9;q++)h.push([(r()*2-1)*.24*wild/Math.pow(q,.62),r()*TAU,r()*.6+.2]);
+  /* picături: spini în afară (cerneala care țâșnește) și golfuri adânci înăuntru */
+  const d=[];const nd=3+(r()*5|0);for(let q=0;q<nd;q++){const out=r()<.6;d.push([.06+r()*.88,out?(.1+r()*.26):-(.08+r()*.22),out?.012+r()*.03:.025+r()*.05]);}
+  const keys=Object.keys(LE_PET);if(keys.length>24)delete LE_PET[keys[0]];
+  /* unele sunt fluturi (strânse pe axă), altele pete pline */
+  return LE_PET[key]={h,d,base:.56+r()*.16,pinch:r()<.65?.3+r()*.45:r()*.15};
+}
+function lePetalR(P,w,dr){
+  let f=P.base;for(let q=0;q<P.h.length;q++){const H=P.h[q];f+=H[0]*Math.sin((q+1)*Math.PI*w+H[1]+dr*H[2]*(q+1));}
+  for(const D of P.d){const z=(w-D[0])/D[2];f+=D[1]*Math.exp(-z*z);}
+  const pin=1-P.pinch*Math.pow(1-Math.sin(Math.PI*w),3);
+  return f*pin;
+}
+
+/* ---- călătorii: o secvență care duce într-o stare și aduce înapoi (fără flash-uri, fără stroboscop) ---- */
+const JR={on:false,t0:0,dur:0,ph:-1,saved:null,timer:0,genWas:false};
+const JR_PH=[
+  {at:0,  name:'Inducție',  scene:'curgere', live:'respira',  trails:[.2,.35], over:[0,0],   speed:.45,breath:'calm'},
+  {at:.2, name:'Adâncire',  scene:'fractal', live:'lichid',   trails:[.35,.75],over:[0,.35], speed:.55},
+  {at:.47,name:'Lumea',     scene:'milkdrop',live:'rorschach',trails:[.55,.45],over:[0,0],   speed:.6},
+  {at:.8, name:'Întoarcere',scene:'cer',     live:'respira',  trails:[.4,0],   over:[0,0],   speed:.4, breath:'echilibru'}];
+const JR_KEYS=['scene','trails','mdOver','speed','dj','flashOn','peaks','genStyle','genVol','mdAuto','cycle','breathDur'].concat(FRAME_KEYS);
+function jrStart(min){
+  if(JR.on)jrStop(true);
+  JR.saved={};JR_KEYS.forEach(k=>JR.saved[k]=JSON.parse(JSON.stringify(S[k])));JR.genWas=GEN.on;
+  Object.assign(S,{dj:false,flashOn:false,peaks:false,cycle:false,mdAuto:true});
+  if(!S.fOn){S.fW=.8;S.fH=.84;S.fX=.5;S.fY=.5;S.fRot=0;S.fZoom=1;}
+  S.fShape='round';S.fFeather=Math.max(S.fFeather||0,.25);
+  S.genStyle='ambient';S.genVol=Math.min(S.genVol||.6,.55);genStart(true);
+  JR.on=true;JR.t0=performance.now();JR.dur=min*60000;JR.ph=-1;
+  clearInterval(JR.timer);JR.timer=setInterval(jrTick,250);jrTick();
+  closePanels();toast('🌀 Călătorie de '+min+' minute. Ecran complet, lumina stinsă, respiră cu ghidul.',4200);
+}
+function jrTick(){
+  if(!JR.on)return;
+  const f=(performance.now()-JR.t0)/JR.dur;if(f>=1){jrStop(false);return;}
+  let i=JR_PH.length-1;while(i>0&&f<JR_PH[i].at)i--;
+  const P=JR_PH[i],nx=JR_PH[i+1],loc=clamp((f-P.at)/((nx?nx.at:1)-P.at),0,1);
+  if(i!==JR.ph){JR.ph=i;const idle=document.body.classList.contains('idle');
+    if(S.scene!==P.scene)setScene(P.scene,false);
+    if(P.scene==='milkdrop'&&MD.st===2)mdPick(mdRandName(),2.5,true);
+    S.fLive=P.live;S.speed=P.speed;try{frameChanged(true);}catch(e){}try{leSync();}catch(e){}
+    if(P.breath){S.breathDur=Math.max(1,Math.round(JR.dur/60000*.2));setBreath(P.breath);}
+    else if(S.breath!=='off'&&i===1){S.breath='off';try{syncAtm();}catch(e){}}
+    if(idle)setTimeout(()=>document.body.classList.add('idle'),30);
+  }
+  const L=a=>a[0]+(a[1]-a[0])*leSm(loc);S.trails=L(P.trails);S.mdOver=L(P.over);
+  /* ultimele 6%: muzica se stinge încet */
+  if(f>.94&&GEN.on&&GEN.vol&&AU.ctx)GEN.vol.gain.setTargetAtTime(S.genVol*clamp((1-f)/.06,0,1),AU.ctx.currentTime,.4);
+  const el=$('jrInfo');if(el)el.textContent=P.name+' · mai sunt '+Math.max(1,Math.ceil((1-f)*JR.dur/60000))+' min';
+}
+function jrStop(silent){
+  clearInterval(JR.timer);JR.timer=0;if(!JR.on)return;JR.on=false;
+  if(GEN.on&&!JR.genWas)genStop();
+  if(S.breath&&S.breath!=='off'){S.breath='off';try{syncAtm();}catch(e){}}
+  const sv=JR.saved||{},sc=sv.scene;Object.keys(sv).forEach(k=>{if(k!=='scene')S[k]=sv[k];});
+  if(sc&&sc!==S.scene)setScene(sc,false);
+  try{syncFrame();buildMask();if(frameW&&frameH)applyFrameCSS();size();}catch(e){}try{leSync();}catch(e){}
+  syncAtm();syncV50();saveSoon();const el=$('jrInfo');if(el)el.textContent='';
+  if(!silent)toast('Bine ai revenit. 🌙 Ia-ți un moment înainte să aprinzi lumina.',4000);
+}
 /* ---- UI ---- */
 function syncV50(){
   const gen=GEN_SCENES.includes(S.scene),md=S.scene==='milkdrop'||S.mdOver>0;
@@ -14497,6 +14602,7 @@ function syncV50(){
   const gb=$('genBtn');if(gb){gb.setAttribute('aria-pressed',String(GEN.on));gb.textContent=GEN.on?'■ Oprește muzica':'▶ Pornește muzica';}
   const gv=$('genVol');if(gv&&document.activeElement!==gv)gv.value=Math.round(S.genVol*100);
   const go=$('genVolOut');if(go)go.textContent=Math.round(S.genVol*100)+'%';
+  document.querySelectorAll('[data-jr]').forEach(b=>b.setAttribute('aria-pressed',String(JR.on&&Math.round(JR.dur/60000)===+b.dataset.jr)));
   const gi=$('genInfo');if(gi)gi.textContent=GEN.on?(GEN.p.st.name+' · '+GEN.p.st.bpm+' BPM · piesa #'+GEN.seed):'';
 }
 {const _sa=syncAtm;syncAtm=function(){const r=_sa.apply(this,arguments);
@@ -14521,6 +14627,8 @@ $('mdTextBtn').onclick=()=>{const t=($('mdText').value||'').trim();if(!t)return;
 $('mdText').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('mdTextBtn').click();}};
 $('mdOver').oninput=e=>{const was=S.mdOver>0;S.mdOver=(+e.target.value)/100;if(!was&&S.mdOver>0)toast(MD.st===2?'Milkdrop e acum strat peste tot ce rulează, inclusiv YouTube.':'Încarc Milkdrop ca strat peste tot ce rulează…',2400);syncV50();saveSoon();wake();};
 $('trails').oninput=e=>{S.trails=(+e.target.value)/100;syncV50();saveSoon();wake();};
+document.querySelectorAll('[data-jr]').forEach(b=>b.onclick=()=>{jrStart(+b.dataset.jr);wake();});
+$('jrStop').onclick=()=>{jrStop(false);wake();};
 $('genBtn').onclick=()=>{if(GEN.on)genStop();else genStart(false);wake();};
 $('genNew').onclick=()=>{genStart(true);wake();};
 document.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>{S.genStyle=b.dataset.gen;saveSoon();if(GEN.on)genStart(true);else syncV50();wake();});
