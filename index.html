@@ -12211,7 +12211,7 @@ function djStep(t,dt,fx){
   /* ieșirea: puls mic pe beat, puțin mai mare pe timpul 1 */
   const A={off:0,subtil:.07,puternic:.18}[S.djPulse]||0,T=DJ.bpm?60/DJ.bpm:.5,age=DJ.phase*T,e=DJ.lock?Math.exp(-age*7):0,
     dn=DJ.lock&&DJ.n%4===DJ.down?1.6:1,k=S.react;
-  MIC.pulse=e*dn*.7;
+  MIC.pulse=A?e*dn*.7:0;
   fx.beat=DJ.lock&&DJ.tick;
   fx.b=1+A*e*dn+MIC.level*.15*k;
   fx.c=1+A*1.3*e*dn+MIC.level*.3*k;
@@ -14511,13 +14511,13 @@ function leBands(){
 }
 function leGenLive(live,P){return live==='rorschach'||(live==='lichid'&&P.polar);}
 function leLiveR(live,R0,T,M){
-  const bp=MIC.on?lmKick():0,B=leBands(),hi=B.hi*S.react,mid=B.mid*S.react;
+  const fm=S.fReact!==false&&MIC.on,bp=fm?lmKick():0,B=leBands(),hi=fm?B.hi*S.react:0,mid=fm?B.mid*S.react:0;
   if(live==='lichid'){
     for(let i=0;i<LE_N;i++){const a=i/LE_N*TAU;
       /* încet: trei valuri pe cicluri 3:4:5, nu se sincronizează niciodată */
       let k=1+.024*Math.sin(3*a+T*.31)+.017*Math.sin(4*a-T*.41+1)+.012*Math.sin(5*a+T*.53+2)
       /* mediu: bas = umflare și o cocoașă care se rostogolește; fără muzică, o undă domoală */
-        +bp*(.03+.034*Math.sin(2*a-T*1.7))+(MIC.on?0:.008*Math.sin(7*a-T*1.3))+mid*.012*Math.sin(9*a+T*3.1)
+        +bp*(.03+.034*Math.sin(2*a-T*1.7))+(fm?0:.008*Math.sin(7*a-T*1.3))+mid*.012*Math.sin(9*a+T*3.1)
       /* repede: înaltele fac un tremur fin, ca apa atinsă */
         +hi*(.013*Math.sin(17*a+T*9)+.008*Math.sin(29*a-T*13.7));
       M[i]=R0[i]*k;}
@@ -14647,11 +14647,11 @@ const FM_SET={puls:['puls'],respira:['respira'],leagan:['leagan'],salt:['salt'],
 function fmMotion(st){
   const set=FM_SET[S.fMove];if(!set||!st.fOn)return '';
   const K=(S.fReactK||1)*(S.fMove==='haos'?.7:1),T=performance.now()/1000,b=LM.beats!=null?LM.beats:T*2,bi=Math.floor(b),ph=b-bi,
-    kick=MIC.on?lmKick():0,drop=LM.drop<2?Math.exp(-LM.drop*2.5):0,en=MIC.on?LM.energy:.4,
+    fm=S.fReact!==false&&MIC.on,kick=fm?lmKick():0,drop=fm&&LM.drop<2?Math.exp(-LM.drop*2.5):0,en=fm?LM.energy:.4,
     vw=innerWidth,vh=innerHeight,u=Math.min(vw,vh),cx=(st.fX==null?.5:st.fX)*vw,cy=(st.fY==null?.5:st.fY)*vh,has=k=>set.includes(k);
   let s=1,dx=0,dy=0,rot=0;
-  const P1=BD.p[1],P2=BD.p[2],P3=BD.p[3],L1=BD.lv[1],L2=BD.lv[2];
-  if(has('puls'))s*=1+K*(.06*kick+.022*P1+.035*LM.down+.12*drop+(MIC.on?0:.02*Math.pow(1-ph,4)));
+  const P1=fm?BD.p[1]:0,P2=fm?BD.p[2]:0,P3=fm?BD.p[3]:0,L1=fm?BD.lv[1]:0,L2=fm?BD.lv[2]:0,DN=fm?LM.down:0;
+  if(has('puls'))s*=1+K*(.06*kick+.022*P1+.035*DN+.12*drop+(MIC.on?0:.02*Math.pow(1-ph,4)));
   if(has('respira'))s*=1+K*.07*Math.sin(TAU*b/16)*(.5+en+L1);
   if(has('leagan'))rot+=K*((1.8+2.5*kick)*Math.sin(Math.PI*b)+4.5*P2*(bi%2?1:-1));
   if(has('salt'))dy-=K*u*((.014+.02*kick)*Math.sin(Math.PI*Math.min(1,ph*1.6))+.03*P1);
@@ -14662,7 +14662,7 @@ function fmMotion(st){
       ax=(A()*2-1)*.07,ay=(A()*2-1)*.05,bx=(Bq()*2-1)*.07,by=(Bq()*2-1)*.05;
     dx+=K*u*(bx+(ax-bx)*e);dy+=K*u*(by+(ay-by)*e);}
   /* înaltele: o vibrație fină, ca o coardă */
-  if(MIC.on){dx+=K*u*.004*P3*Math.sin(T*47);dy+=K*u*.003*P3*Math.cos(T*53);}
+  if(fm){dx+=K*u*.004*P3*Math.sin(T*47);dy+=K*u*.003*P3*Math.cos(T*53);}
   return 'translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) translate('+cx.toFixed(1)+'px,'+cy.toFixed(1)+'px) rotate('+rot.toFixed(2)+'deg) scale('+s.toFixed(4)+') translate('+(-cx).toFixed(1)+'px,'+(-cy).toFixed(1)+'px)';
 }
 function fmApply(){
