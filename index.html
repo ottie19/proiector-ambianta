@@ -641,6 +641,9 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
   <p class="note umbNow" style="margin:4px 0 6px"></p>
   <div class="toggles umbCast"></div>
   <h3 id="jcSet">⚙️ Reglaje</h3>
+  <div class="wowL">Cu rama pornită</div>
+  <div class="toggles"><button class="chip" id="umbOutBtn" aria-pressed="false">🚪 Pot ieși din ramă</button></div>
+  <p class="note">Când proiecția e într-o ramă, personajele de obicei dispar la margine. Cu opțiunea asta ies din ramă și se plimbă pe perete, în aceeași perspectivă.</p>
   <div class="wowL">Mărime</div>
   <div class="toggles"><button class="chip" data-umbsz="mici">Mici</button><button class="chip" data-umbsz="normale">Normale</button><button class="chip" data-umbsz="mari">Mari</button></div>
   <div class="wowL">Câte deodată, în modul automat</div>
@@ -1209,7 +1212,7 @@ const DEFAULTS={scene:'cer',theme:'lactee',density:1,starSize:1,brightness:1,war
   style:'none',videoId:'',vPack:'',vOverlay:'none',vFit:'cover',vXfade:1.5,vSmooth:true,
   umbre:'off',umbreN:'putine',umbreAuto:true,umbreSet:[],umbSz:'normale',umbSurp:true,penOn:true,penBrush:'neon',penCol:'curcubeu',penSym:'off',penLife:'stinge',penLantern:true,chCast:'mix',chSync:'coregrafie',rama:'off',ramaPos:'auto',ramaK:1,ramaFit:true,ramaMat:'',ramaDrap:'rosu',ramaDet:true,ramaLum:.8,ramaSoft:.5,ramaXY:[.5,.35],dj:false,djPulse:'subtil',djPhrase:64,djChange:'tema',djDrop:true,amb:'off',ambK:.8,ambCam:[.3,.3,.7,.7],trans:'cerneala',brPulse:false,dayPal:false,depthFx:false,peaks:false,
   fOn:false,fW:1,fH:1,fX:.5,fY:.5,fRot:0,fZoom:1,fShape:'rect',fFeather:0,fFlip:false,fOff:[0,0,0,0,0,0,0,0],fLive:'off',fDeco:'off',fDeco2:'off',
-  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,mdFavOnly:false,mdOver:0,fReact:true,fReactK:1,fMove:'off',avOff:0,genStyle:'house',genVol:.7};
+  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,mdFavOnly:false,mdOver:0,fReact:true,fReactK:1,fMove:'off',avOff:0,umbOut:false,genStyle:'house',genVol:.7};
 const FRAME_KEYS=['fOn','fW','fH','fX','fY','fRot','fZoom','fShape','fFeather','fFlip','fOff','fLive','fDeco','fDeco2'];
 /* ce ține de o zonă (imagine + încadrare); restul (sunet, respirație, stingere…) e comun */
 const ZONE_KEYS=['scene','theme','density','starSize','brightness','warm','twinkle','clouds','speed','depth','reverse',
@@ -11703,7 +11706,7 @@ function wowMid(zn,t,dt,sp){
   if(wowOn()||S.rama!=='off')wowSample(zn);
   else if(umbOn()){const Z=wowZ(zn),q=performance.now();if(q>=(Z.umbNext||0)){Z.umbNext=q+1500;Z.next=0;wowSample(zn);}}
   ramaDraw(zn,t,dt);
-  umbDraw(zn,t,dt,sp);
+  if(!(typeof umbOutDraw==='function'&&umbOutDraw(zn,t,dt,sp)))umbDraw(zn,t,dt,sp);
   if(typeof penDraw==='function')penDraw(zn,t,dt);
   wowDepth(zn,t,dt,amp);
   wowPeaks(zn,t,dt,amp);
@@ -14718,6 +14721,27 @@ function calTap(){
     if(el)el.textContent='👆 Calibrează (bate de 8 ori pe kick)';
     toast(S.avOff===0?'Imaginea era deja sincronă.':'Gata: imaginea vine cu '+Math.abs(S.avOff)+' ms mai '+(S.avOff>0?'devreme':'târziu')+'. Poți ajusta fin cu slider-ul.',3600);}
 }
+
+/* ---- personajele pot ieși din ramă: le desenăm pe o pânză mai mare, cu aceeași perspectivă ca rama, fără mască ---- */
+function umbOutDraw(zn,t,dt,sp){
+  const r=zn.rt,want=S.umbOut&&frameActive()&&umbOn()&&!sleeping;let o=r.uo;
+  if(!want){if(o&&o.cv.parentNode){o.cv.remove();zn.umb=null;zn.umbW=0;}return false;}
+  const pc=Math.round(Math.max(frameW,frameH)*.45),pp=Math.round(pc*R),cw=W+2*pp,ch=H+2*pp;
+  if(!o){o=r.uo={cv:document.createElement('canvas'),pp:0};o.cv.className='umbOut';o.cv.setAttribute('aria-hidden','true');
+    o.cv.style.cssText='position:fixed;left:0;top:0;pointer-events:none;transform-origin:0 0';o.x=o.cv.getContext('2d');
+    const ps=CanvasRenderingContext2D.prototype.setTransform;
+    o.x.setTransform=function(a,b,c,d,e,f){if(typeof a==='object')return ps.call(this,a);return ps.call(this,a,b,c,d,e+o.pp,f+o.pp);};
+    o.x.resetTransform=function(){ps.call(this,1,0,0,1,o.pp,o.pp);};}
+  if(o.cv.previousSibling!==r.cv)r.cv.after(o.cv);
+  if(o.cv.width!==cw||o.cv.height!==ch){o.cv.width=cw;o.cv.height=ch;}
+  o.pp=pp;const sw=(frameW+2*pc)+'px',sh=(frameH+2*pc)+'px';if(o.cv.style.width!==sw){o.cv.style.width=sw;o.cv.style.height=sh;}
+  const mo=fmMotion(S),tr=(mo?mo+' ':'')+(r.cv._fb||'')+' translate('+(-pc)+'px,'+(-pc)+'px)';if(o.cv.style.transform!==tr)o.cv.style.transform=tr;
+  CanvasRenderingContext2D.prototype.setTransform.call(o.x,1,0,0,1,0,0);o.x.clearRect(0,0,cw,ch);o.x.setTransform(1,0,0,1,0,0);
+  /* lumea personajelor devine rama + marginile ei de perete: ies din ramă, se plimbă pe perete și se întorc */
+  if(zn.umbW!==cw||zn.umbH!==ch){zn.umb=null;zn.umbW=cw;zn.umbH=ch;}
+  o.pp=0;const X0=x,W0=W,H0=H;x=o.x;W=cw;H=ch;try{umbDraw(zn,t,dt,sp);}finally{x=X0;W=W0;H=H0;}
+  return true;
+}
 /* ---- UI ---- */
 function syncV50(){
   const gen=GEN_SCENES.includes(S.scene),md=S.scene==='milkdrop'||S.mdOver>0;
@@ -14744,6 +14768,7 @@ function syncV50(){
   const go=$('genVolOut');if(go)go.textContent=Math.round(S.genVol*100)+'%';
   document.querySelectorAll('[data-jr]').forEach(b=>b.setAttribute('aria-pressed',String(JR.on&&Math.round(JR.dur/60000)===+b.dataset.jr)));
   {const ao=$('avOff');if(ao&&document.activeElement!==ao)ao.value=S.avOff||0;const aoo=$('avOffOut');if(aoo)aoo.textContent=(S.avOff>0?'+':'')+(S.avOff||0)+' ms';}
+  {const ub=$('umbOutBtn');if(ub)ub.setAttribute('aria-pressed',String(!!S.umbOut));}
   const fr=$('fReactBtn');if(fr)fr.setAttribute('aria-pressed',String(S.fReact!==false));
   document.querySelectorAll('[data-fk]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fk===(S.fReactK||1))));
   document.querySelectorAll('[data-fmove]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fmove===(S.fMove||'off'))));
@@ -14778,6 +14803,8 @@ document.querySelectorAll('[data-fmove]').forEach(b=>b.onclick=()=>{S.fMove=b.da
   if(S.fMove!=='off'&&!MIC.on)toast('Se mișcă și fără muzică, mai domol. Pornește microfonul sau muzica aplicației ca să bată pe ritm.',3200);});
 $('avOff').oninput=e=>{S.avOff=+e.target.value;genDelaySync();syncV50();saveSoon();};
 $('calBtn').onclick=e=>{e.stopPropagation();calTap();};
+$('umbOutBtn').onclick=()=>{S.umbOut=!S.umbOut;syncV50();saveSoon();wake();
+  toast(S.umbOut?(S.fOn?'Personajele pot ieși din ramă, pe perete.':'Personajele vor ieși din ramă când pornești încadrarea (Spațiu).'):'Personajele rămân în ramă.',2600);};
 $('fReactBtn').onclick=()=>{S.fReact=S.fReact===false;syncV50();saveSoon();toast(S.fReact?'Rama ascultă muzica.':'Rama nu mai reacționează la muzică.',1800);wake();};
 $('genBtn').onclick=()=>{if(GEN.on)genStop();else genStart(false);wake();};
 $('genNew').onclick=()=>{genStart(true);wake();};
