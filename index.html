@@ -14523,28 +14523,43 @@ function leLiveR(live,R0,T,M){
       M[i]=R0[i]*k;}
     return M;
   }
-  /* Rorschach: o pată simetrică stânga-dreapta, din armonici + picături, care trece lin în următoarea */
-  const lmb=LM.on&&LM.beats!=null?LM.beats:null,per=22,ph=lmb!=null?lmb/32:T/per,n0=Math.floor(ph),fr=ph-n0,k=lmb!=null?leSm((fr-.75)/.25):leSm((fr-.55)/.45),A=lePetal(n0),Bq=lePetal(n0+1),dr=T*.045;
+  /* Rorschach: o pată simetrică stânga-dreapta, mereu în transformare: curge continuu spre următoarea, mai repede pe muzică, iar la drop sare înainte */
+  const st=LE_RS,K=S.fReactK||1,now=T,dt=clamp(now-(st.t||now),0,.1);st.t=now;
+  const mus=LM.on,en=mus?LM.energy:0,per=LM.beats!=null&&mus?LM.bd*8:9,
+    boost=1+(LM.drop<1.2?3.5*Math.exp(-LM.drop*3):0),sp=(S.speed||1)*(1+K*.6*en)*boost;
+  st.f+=dt/per*sp;while(st.f>=1){st.f-=1;st.n++;}
+  const k=leSm(st.f),A=lePetal(st.n),Bq=lePetal(st.n+1),dr=now*.11*(S.speed||1),
+    bnd=mus?BD.p:null,dk=mus?K:0;
   for(let i=0;i<LE_N;i++){const a=i/LE_N*TAU,w=(Math.atan2(Math.sin(a),Math.abs(Math.cos(a)))+Math.PI/2)/Math.PI;
-    const ra=lePetalR(A,w,dr),rb=lePetalR(Bq,w,dr);
-    M[i]=clamp((ra+(rb-ra)*k)*(1+bp*.05)+hi*.01*Math.sin(23*a+T*11),.1,1.08);}
+    const ra=lePetalR(A,w,dr,a,bnd,dk),rb=lePetalR(Bq,w,dr,a,bnd,dk);
+    M[i]=clamp((ra+(rb-ra)*k)*(1+bp*.06*K)+hi*.012*K*Math.sin(23*a+T*11),.08,.98);}
   return M;
 }
-const LE_PET={};
+const LE_PET={},LE_RS={n:0,f:0,t:0};
+/* familii de pete: fluture, pată plină, stropitură, înaltă, liliac, cu lobi, cu golfuri adânci, cu picături care curg */
+const LE_FAM=['fluture','pata','stropi','inalta','liliac','lobi','golfuri','picaturi'];
 function lePetal(n){
   const key=n|0;if(LE_PET[key])return LE_PET[key];
-  const r=seedRng(key*2654435761+97),wild=.7+r()*.8,h=[];for(let q=1;q<=9;q++)h.push([(r()*2-1)*.24*wild/Math.pow(q,.62),r()*TAU,r()*.6+.2]);
-  /* picături: spini în afară (cerneala care țâșnește) și golfuri adânci înăuntru */
-  const d=[];const nd=3+(r()*5|0);for(let q=0;q<nd;q++){const out=r()<.6;d.push([.06+r()*.88,out?(.1+r()*.26):-(.08+r()*.22),out?.012+r()*.03:.025+r()*.05]);}
+  const r=seedRng(key*2654435761+97),fam=LE_FAM[(r()*LE_FAM.length)|0],h=[];
+  const wild=fam==='stropi'?1.25:fam==='pata'?.55:.7+r()*.7,dom=fam==='lobi'?3+(r()*3|0):0;
+  for(let q=1;q<=10;q++){let amp=(r()*2-1)*.24*wild/Math.pow(q,fam==='stropi'?.45:.62);if(dom&&q===dom)amp=(r()<.5?-1:1)*(.16+r()*.1);h.push([amp,r()*TAU,r()*.6+.2]);}
+  const d=[],nd=fam==='stropi'?7+(r()*6|0):fam==='picaturi'?5+(r()*4|0):fam==='pata'?1+(r()*2|0):3+(r()*4|0);
+  for(let q=0;q<nd;q++){const out=fam==='golfuri'?r()<.25:r()<.65;d.push([.05+r()*.9,out?(.1+r()*(fam==='stropi'?.36:.24)):-(.1+r()*(fam==='golfuri'?.32:.2)),out?.01+r()*(fam==='picaturi'?.018:.03):.025+r()*.05]);}
   const keys=Object.keys(LE_PET);if(keys.length>24)delete LE_PET[keys[0]];
-  /* unele sunt fluturi (strânse pe axă), altele pete pline */
-  return LE_PET[key]={h,d,base:.56+r()*.16,pinch:r()<.65?.3+r()*.45:r()*.15};
+  return LE_PET[key]={fam,h,d,base:.54+r()*.18,pinch:fam==='fluture'||fam==='liliac'?.4+r()*.4:fam==='pata'?0:r()*.3,
+    vs:fam==='inalta'?.35+r()*.25:fam==='liliac'?-.3-r()*.15:(r()*2-1)*.12,tip:fam==='liliac'?.25+r()*.2:0,drip:fam==='picaturi'};
 }
-function lePetalR(P,w,dr){
-  let f=P.base;for(let q=0;q<P.h.length;q++){const H=P.h[q];f+=H[0]*Math.sin((q+1)*Math.PI*w+H[1]+dr*H[2]*(q+1));}
-  for(const D of P.d){const z=(w-D[0])/D[2];f+=D[1]*Math.exp(-z*z);}
-  const pin=1-P.pinch*Math.pow(1-Math.sin(Math.PI*w),3);
-  return f*pin;
+function lePetalR(P,w,dr,a,bnd,dk){
+  let f=P.base;
+  for(let q=0;q<P.h.length;q++){const H=P.h[q],bi=q<2?0:q<4?1:q<7?2:3,m=bnd?1+dk*bnd[bi]*(.9+q*.05):1;f+=H[0]*m*Math.sin((q+1)*Math.PI*w+H[1]+dr*H[2]*(q+1));}
+  for(const D of P.d){const z=(w-D[0])/D[2],m=bnd?1+dk*(D[1]>0?bnd[3]*.9:bnd[1]*.7):1;f+=D[1]*m*Math.exp(-z*z);}
+  /* picăturile curg în jos: lobii din jumătatea de jos se lungesc */
+  if(P.drip&&w>.55)f*=1+.18*Math.pow((w-.55)/.45,2)*(.6+.4*Math.sin(dr*3+w*9));
+  const pin=1-P.pinch*Math.pow(1-Math.sin(Math.PI*w),3),sa=Math.sin(a),ca=Math.cos(a);
+  let r=f*pin*(1+P.vs*(sa*sa-ca*ca)*.5);
+  /* liliac: vârfuri ascuțite la capătul aripilor */
+  if(P.tip){const z=(w-.42)/.05;r*=1+P.tip*Math.exp(-z*z);}
+  return r;
 }
 
 /* ---- călătorii: o secvență care duce într-o stare și aduce înapoi (fără flash-uri, fără stroboscop) ---- */
