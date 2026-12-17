@@ -735,6 +735,10 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
   <div class="row"><label for="react">Cât de tare reacționează</label><output id="reactOut"></output>
     <input type="range" id="react" min="10" max="100" step="5" value="60"></div>
   <div id="micMeter" aria-hidden="true"><i></i></div>
+  <div class="row"><label for="avOff">Sincronizare imagine–muzică</label><output id="avOffOut"></output>
+    <input type="range" id="avOff" min="-300" max="300" step="10" value="0"></div>
+  <div class="toggles"><button class="chip" id="calBtn">👆 Calibrează (bate de 8 ori pe kick)</button></div>
+  <p class="note">Microfonul, boxele (mai ales pe Bluetooth) și proiectorul adaugă fiecare câteva zeci de milisecunde. Pornește muzica și Mod DJ (sau muzica aplicației), apoi bate de 8 ori pe kick, exact pe ce auzi: aplicația măsoară decalajul și îl corectează. Spre plus, imaginea vine mai devreme.</p>
   <h3>🎹 Muzica aplicației <small class="sub">fără telefon și fără boxe externe: proiectorul își face singur muzica</small></h3>
   <div class="toggles"><button class="chip" data-gen="house">House · 124</button><button class="chip" data-gen="techno">Techno · 130</button><button class="chip" data-gen="synthwave">Synthwave · 100</button><button class="chip" data-gen="lofi">Lo-fi · 84</button><button class="chip" data-gen="ambient">Ambient · 70</button></div>
   <div class="toggles" style="margin-top:8px"><button class="chip" id="genBtn" aria-pressed="false">▶ Pornește muzica</button><button class="chip" id="genNew">🔀 Altă piesă</button><output id="genInfo"></output></div>
@@ -1205,7 +1209,7 @@ const DEFAULTS={scene:'cer',theme:'lactee',density:1,starSize:1,brightness:1,war
   style:'none',videoId:'',vPack:'',vOverlay:'none',vFit:'cover',vXfade:1.5,vSmooth:true,
   umbre:'off',umbreN:'putine',umbreAuto:true,umbreSet:[],umbSz:'normale',umbSurp:true,penOn:true,penBrush:'neon',penCol:'curcubeu',penSym:'off',penLife:'stinge',penLantern:true,chCast:'mix',chSync:'coregrafie',rama:'off',ramaPos:'auto',ramaK:1,ramaFit:true,ramaMat:'',ramaDrap:'rosu',ramaDet:true,ramaLum:.8,ramaSoft:.5,ramaXY:[.5,.35],dj:false,djPulse:'subtil',djPhrase:64,djChange:'tema',djDrop:true,amb:'off',ambK:.8,ambCam:[.3,.3,.7,.7],trans:'cerneala',brPulse:false,dayPal:false,depthFx:false,peaks:false,
   fOn:false,fW:1,fH:1,fX:.5,fY:.5,fRot:0,fZoom:1,fShape:'rect',fFeather:0,fFlip:false,fOff:[0,0,0,0,0,0,0,0],fLive:'off',fDeco:'off',fDeco2:'off',
-  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,mdFavOnly:false,mdOver:0,fReact:true,fReactK:1,fMove:'off',genStyle:'house',genVol:.7};
+  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,mdFavOnly:false,mdOver:0,fReact:true,fReactK:1,fMove:'off',avOff:0,genStyle:'house',genVol:.7};
 const FRAME_KEYS=['fOn','fW','fH','fX','fY','fRot','fZoom','fShape','fFeather','fFlip','fOff','fLive','fDeco','fDeco2'];
 /* ce ține de o zonă (imagine + încadrare); restul (sunet, respirație, stingere…) e comun */
 const ZONE_KEYS=['scene','theme','density','starSize','brightness','warm','twinkle','clouds','speed','depth','reverse',
@@ -14017,7 +14021,7 @@ function leOutline(st,cw,ch,L,T,still){
   if(gen)R=leLiveR(live,R,T,L.tmp2||(L.tmp2=new Float32Array(LE_N)));
   const o=L.o||(L.o={px:new Float32Array(LE_N),py:new Float32Array(LE_N)});o.ok=P.polar||live==='forme'||gen?null:P.ok;o.polar=P.polar||!!gen;o.cx=cw/2;o.cy=ch/2;o.sc=sc;o.hw=hw;o.hh=hh;o.kx=hw/hw0;o.ky=hh/hh0;
   const wob=live==='val'&&P.polar,mus=live!=='off'&&window.LM&&LM.on;let rip=0,wk=1,scm=1;
-  if(mus){const bp=clamp(MIC.pulse,0,1)*S.react,K=S.fReactK||1;scm=1+K*(bp*.045+LM.down*.025+(LM.drop<2?.07*Math.exp(-LM.drop*3):0)-(LM.energy<.12?.02:0));
+  if(mus){const bp=lmKick(),K=S.fReactK||1;scm=1+K*(bp*.045+LM.down*.025+(LM.drop<2?.07*Math.exp(-LM.drop*3):0)-(LM.energy<.12?.02:0));
     scm+=K*(.022*BD.p[1]+.01*BD.p[2]);rip=LM.drop<2.2?.045*K*Math.exp(-LM.drop*2.2):0;wk=1+K*(LM.energy*1.6+bp*1.2+BD.lv[2]*1.2);}
   o.sc=sc*scm;
   for(let i=0;i<LE_N;i++){const a=i/LE_N*TAU;let r=R[i]*sc*scm;if(wob)r*=1+(.022*Math.sin(3*a+T*.8)+.014*Math.sin(5*a-T*1.1+1)+.01*Math.sin(2*a+T*.5+2))*wk;if(rip)r*=1+rip*Math.sin(6*a-LM.drop*14);if(mus){const K2=S.fReactK||1;r*=1+K2*(.014*BD.p[2]*Math.sin(10*a+T*6)+.006*BD.p[3]*Math.sin(23*a-T*15));}o.px[i]=cw/2+Math.cos(a)*r*hw;o.py[i]=ch/2+Math.sin(a)*r*hh;}
@@ -14254,7 +14258,7 @@ function applyTrails(zn,t){
   const k=clamp(S.trails,0,1),r=zn.rt,c=x.canvas,cw=c.width,ch=c.height;
   if(!r.fb||r.fb.width!==cw||r.fb.height!==ch){r.fb=document.createElement('canvas');r.fb.width=cw;r.fb.height=ch;r.fbx=r.fb.getContext('2d');}
   else{
-    const beat=MIC.on?clamp(MIC.pulse,0,1)*S.react:0,amp=.4+k,
+    const beat=MIC.on?lmKick():0,amp=.4+k,
       z=1+(.005+.022*beat)*amp,rot=(.002+.007*beat)*Math.sin(t*.11)*amp;
     x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='lighten';x.globalAlpha=.42+.52*k;
     x.translate(cw/2,ch/2);x.rotate(rot);x.scale(z,z);x.drawImage(r.fb,-cw/2,-ch/2);x.restore();
@@ -14299,7 +14303,7 @@ function mdStep(d){if(MD.st!==2)return;const L=MD.names,i=L.indexOf(MD.cur);mdPi
 function mdConnect(){
   if(MD.st!==2)return;
   let n=null;
-  if(GEN.on)n=GEN.bus;
+  if(GEN.on)n=GEN.dl||GEN.bus;
   else if(MIC.stream){if(MD.micStream!==MIC.stream){MD.micStream=MIC.stream;try{MD.micSrc=AU.ctx.createMediaStreamSource(MIC.stream);}catch(e){MD.micSrc=null;}}n=MD.micSrc;}
   if(n===MD.src)return;
   try{if(MD.src)MD.viz.disconnectAudio(MD.src);}catch(e){}
@@ -14451,7 +14455,9 @@ function genStart(newSong){
   GEN.vol=ac.createGain();GEN.vol.gain.setValueAtTime(0,ac.currentTime);GEN.vol.gain.linearRampToValueAtTime(clamp(S.genVol,0,1),ac.currentTime+.4);
   GEN.bus.connect(comp);comp.connect(GEN.vol);GEN.vol.connect(ac.destination);
   /* analizorul trece prin aceeași cale ca microfonul: Mod DJ, pulsul scenelor și Milkdrop merg la fel */
-  MIC.an=ac.createAnalyser();MIC.an.fftSize=1024;MIC.an.smoothingTimeConstant=.35;GEN.bus.connect(MIC.an);
+  MIC.an=ac.createAnalyser();MIC.an.fftSize=1024;MIC.an.smoothingTimeConstant=.35;
+  /* analizorul aude muzica abia când iese din boxe: linie de întârziere egală cu latența de ieșire */
+  GEN.dl=ac.createDelay(1);GEN.dl.delayTime.value=clamp(genOutLat()-(S.avOff||0)/1000,0,.95);GEN.bus.connect(GEN.dl);GEN.dl.connect(MIC.an);
   MIC.data=new Uint8Array(MIC.an.frequencyBinCount);MIC.on=true;MIC.avg=0;MIC.full=0;
   GEN.on=true;GEN.step=0;GEN.next=ac.currentTime+.08;
   GEN.timer=setInterval(genTick,25);genTick();
@@ -14505,7 +14511,7 @@ function leBands(){
 }
 function leGenLive(live,P){return live==='rorschach'||(live==='lichid'&&P.polar);}
 function leLiveR(live,R0,T,M){
-  const bp=MIC.on?clamp(MIC.pulse,0,1)*S.react:0,B=leBands(),hi=B.hi*S.react,mid=B.mid*S.react;
+  const bp=MIC.on?lmKick():0,B=leBands(),hi=B.hi*S.react,mid=B.mid*S.react;
   if(live==='lichid'){
     for(let i=0;i<LE_N;i++){const a=i/LE_N*TAU;
       /* încet: trei valuri pe cicluri 3:4:5, nu se sincronizează niciodată */
@@ -14593,14 +14599,21 @@ function jrStop(silent){
 var LM={on:false,act:false,T:0,hi:0,energy:0,base:1,beats:null,down:0,downN:0,dropAt:-99,drop:99,cx:0,cy:0};
 function lmUpdate(){
   const now=performance.now()/1000;LM.T=now;LM.drop=now-LM.dropAt;LM.on=S.fReact!==false&&MIC.on&&!!MIC.an;
-  if(!LM.on){LM.beats=null;LM.down=0;LM.base=1;LM.energy*=.98;bdUpdate();return;}
-  bdUpdate();const B=leBands(),k=S.react;LM.hi=B.hi*k;LM.energy+=(clamp(MIC.level*1.8,0,1)-LM.energy)*.03;
-  let beats=null;
-  if(S.dj&&DJ.lock&&DJ.bpm){beats=DJ.n+DJ.phase;LM.downN=DJ.down|0;}
-  else if(GEN.on&&AU.ctx&&GEN.p){const d16=60/GEN.p.st.bpm/4;beats=(GEN.step-(GEN.next-AU.ctx.currentTime)/d16)/4;LM.downN=0;}
-  LM.beats=beats;let down=0;
+  if(!LM.on){LM.beats=null;LM.raw=null;LM.grid=null;LM.down=0;LM.base=1;LM.energy*=.98;bdUpdate();return;}
+  const k=S.react,lead=(S.avOff||0)/1000;
+  /* grila de beat, compensată: muzica aplicației după momentul în care sunetul iese din boxe, iar Mod DJ cu decalajul calibrat */
+  let beats=null,raw=null,bd=.5;
+  if(GEN.on&&AU.ctx&&GEN.p){const ac=AU.ctx,d16=60/GEN.p.st.bpm/4,heard=ac.currentTime-genOutLat();bd=d16*4;raw=(GEN.step-(GEN.next-heard)/d16)/4;beats=raw+lead/bd;LM.downN=0;}
+  else if(S.dj&&DJ.lock&&DJ.bpm){bd=60/DJ.bpm;raw=DJ.n+DJ.phase;beats=raw+lead/bd;LM.downN=DJ.down|0;}
+  LM.raw=raw;LM.bd=bd;LM.beats=beats;
+  LM.grid=beats!=null?Math.exp(-(beats-Math.floor(beats))*6):null;
+  bdUpdate();
+  /* basul (și, la muzica aplicației, snare-ul pe 2 și 4) vin din grilă: anticipate, deci exact pe sunet */
+  if(LM.grid!=null){BD.p[0]=LM.grid;if(GEN.on&&GEN.p&&GEN.p.clapOn&&Math.floor(beats)%2===1)BD.p[1]=Math.max(BD.p[1]*.35,Math.exp(-(beats-Math.floor(beats))*7));}
+  const B=leBands();LM.hi=B.hi*k;LM.energy+=(clamp(MIC.level*1.8,0,1)-LM.energy)*.03;
+  let down=0;
   if(beats!=null){const b=Math.floor(beats),ph=beats-b;if((((b-LM.downN)%4)+4)%4===0)down=Math.exp(-ph*5);}
-  const K=S.fReactK||1;LM.down=down;LM.base=Math.max(.35,1+K*((.55*LM.energy-.3)+clamp(MIC.pulse,0,1)*k*1.25+down*.65));
+  const K=S.fReactK||1;LM.down=down;LM.base=Math.max(.35,1+K*((.55*LM.energy-.3)+lmKick()*1.25+down*.65));
 }
 function lmAt(X,Y){
   const pos=((Math.atan2(Y-LM.cy,X-LM.cx)+Math.PI/2)/TAU+1)%1;let m=LM.base;
@@ -14619,7 +14632,7 @@ const FM_SET={puls:['puls'],respira:['respira'],leagan:['leagan'],salt:['salt'],
 function fmMotion(st){
   const set=FM_SET[S.fMove];if(!set||!st.fOn)return '';
   const K=(S.fReactK||1)*(S.fMove==='haos'?.7:1),T=performance.now()/1000,b=LM.beats!=null?LM.beats:T*2,bi=Math.floor(b),ph=b-bi,
-    kick=MIC.on?clamp(MIC.pulse,0,1)*S.react:0,drop=LM.drop<2?Math.exp(-LM.drop*2.5):0,en=MIC.on?LM.energy:.4,
+    kick=MIC.on?lmKick():0,drop=LM.drop<2?Math.exp(-LM.drop*2.5):0,en=MIC.on?LM.energy:.4,
     vw=innerWidth,vh=innerHeight,u=Math.min(vw,vh),cx=(st.fX==null?.5:st.fX)*vw,cy=(st.fY==null?.5:st.fY)*vh,has=k=>set.includes(k);
   let s=1,dx=0,dy=0,rot=0;
   const P1=BD.p[1],P2=BD.p[2],P3=BD.p[3],L1=BD.lv[1],L2=BD.lv[2];
@@ -14673,6 +14686,23 @@ function lmItem(X,Y,a,s,al){
   let al2=al*m;if(al2>1){s*=1+(al2-1)*.22;al2=1;}
   LQ[0]=X;LQ[1]=Y;LQ[2]=a;LQ[3]=s;LQ[4]=al2;
 }
+
+/* ---- sincronizare imagine–sunet ---- */
+function lmKick(){return (LM.grid!=null?LM.grid:clamp(MIC.pulse,0,1))*S.react;}
+function genOutLat(){const ac=AU.ctx;if(!ac)return 0;const v=(ac.outputLatency||0)+(ac.baseLatency||0);return clamp(isFinite(v)?v:0,0,.5);}
+function genDelaySync(){if(GEN.dl&&AU.ctx){const d=clamp(genOutLat()-(S.avOff||0)/1000,0,.95);GEN.dl.delayTime.setTargetAtTime(d,AU.ctx.currentTime,.05);}}
+const CAL={on:false,taps:[]};
+function calTap(){
+  if(LM.raw==null){toast('Pornește întâi muzica aplicației sau Mod DJ (să prindă beat-ul), apoi bate pe kick.',3400);return;}
+  if(!CAL.on){CAL.on=true;CAL.taps=[];}
+  /* cât de departe e atingerea de cel mai apropiat beat din grilă (fără decalaj) */
+  const e=(LM.raw-Math.round(LM.raw))*LM.bd;CAL.taps.push(e);
+  const n=CAL.taps.length,el=$('calBtn');if(el)el.textContent='👆 '+n+' / 8';
+  if(n>=8){const v=CAL.taps.slice(2).sort((a,b)=>a-b),med=v[v.length>>1];
+    S.avOff=Math.round(clamp(-med*1000,-300,300)/10)*10;CAL.on=false;genDelaySync();syncV50();saveSoon();
+    if(el)el.textContent='👆 Calibrează (bate de 8 ori pe kick)';
+    toast(S.avOff===0?'Imaginea era deja sincronă.':'Gata: imaginea vine cu '+Math.abs(S.avOff)+' ms mai '+(S.avOff>0?'devreme':'târziu')+'. Poți ajusta fin cu slider-ul.',3600);}
+}
 /* ---- UI ---- */
 function syncV50(){
   const gen=GEN_SCENES.includes(S.scene),md=S.scene==='milkdrop'||S.mdOver>0;
@@ -14698,6 +14728,7 @@ function syncV50(){
   const gv=$('genVol');if(gv&&document.activeElement!==gv)gv.value=Math.round(S.genVol*100);
   const go=$('genVolOut');if(go)go.textContent=Math.round(S.genVol*100)+'%';
   document.querySelectorAll('[data-jr]').forEach(b=>b.setAttribute('aria-pressed',String(JR.on&&Math.round(JR.dur/60000)===+b.dataset.jr)));
+  {const ao=$('avOff');if(ao&&document.activeElement!==ao)ao.value=S.avOff||0;const aoo=$('avOffOut');if(aoo)aoo.textContent=(S.avOff>0?'+':'')+(S.avOff||0)+' ms';}
   const fr=$('fReactBtn');if(fr)fr.setAttribute('aria-pressed',String(S.fReact!==false));
   document.querySelectorAll('[data-fk]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fk===(S.fReactK||1))));
   document.querySelectorAll('[data-fmove]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fmove===(S.fMove||'off'))));
@@ -14730,6 +14761,8 @@ $('jrStop').onclick=()=>{jrStop(false);wake();};
 document.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{S.fReactK=+b.dataset.fk;if(S.fReact===false)S.fReact=true;syncV50();saveSoon();wake();});
 document.querySelectorAll('[data-fmove]').forEach(b=>b.onclick=()=>{S.fMove=b.dataset.fmove;if(S.fMove!=='off'&&!S.fOn)frameChanged(true);syncV50();saveSoon();wake();
   if(S.fMove!=='off'&&!MIC.on)toast('Se mișcă și fără muzică, mai domol. Pornește microfonul sau muzica aplicației ca să bată pe ritm.',3200);});
+$('avOff').oninput=e=>{S.avOff=+e.target.value;genDelaySync();syncV50();saveSoon();};
+$('calBtn').onclick=e=>{e.stopPropagation();calTap();};
 $('fReactBtn').onclick=()=>{S.fReact=S.fReact===false;syncV50();saveSoon();toast(S.fReact?'Rama ascultă muzica.':'Rama nu mai reacționează la muzică.',1800);wake();};
 $('genBtn').onclick=()=>{if(GEN.on)genStop();else genStart(false);wake();};
 $('genNew').onclick=()=>{genStart(true);wake();};
