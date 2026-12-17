@@ -735,6 +735,12 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
   <div class="row"><label for="react">Cât de tare reacționează</label><output id="reactOut"></output>
     <input type="range" id="react" min="10" max="100" step="5" value="60"></div>
   <div id="micMeter" aria-hidden="true"><i></i></div>
+  <h3>🎹 Muzica aplicației <small class="sub">fără telefon și fără boxe externe: proiectorul își face singur muzica</small></h3>
+  <div class="toggles"><button class="chip" data-gen="house">House · 124</button><button class="chip" data-gen="techno">Techno · 130</button><button class="chip" data-gen="synthwave">Synthwave · 100</button><button class="chip" data-gen="lofi">Lo-fi · 84</button><button class="chip" data-gen="ambient">Ambient · 70</button></div>
+  <div class="toggles" style="margin-top:8px"><button class="chip" id="genBtn" aria-pressed="false">▶ Pornește muzica</button><button class="chip" id="genNew">🔀 Altă piesă</button><output id="genInfo"></output></div>
+  <div class="row"><label for="genVol">Volumul muzicii</label><output id="genVolOut"></output>
+    <input type="range" id="genVol" min="0" max="100" step="5" value="70"></div>
+  <p class="note">Muzica e compusă live, pe fraze de 8 măsuri: intro, groove, build, drop, breakdown. Scenele, <b>Modul DJ</b> și Milkdrop o ascultă direct, nu prin microfon, așa că prind beat-ul perfect. <b>Altă piesă</b> schimbă acordurile, tonalitatea și arpegiul.</p>
   <h3>🎧 Mod DJ <small class="sub">proiecția prinde tempo-ul și se schimbă pe fraze, nu la întâmplare</small></h3>
   <div class="toggles"><button class="chip" id="djBtn" aria-pressed="false">🎧 Mod DJ: sincron pe beat</button></div>
   <div id="djOpts" hidden>
@@ -791,6 +797,9 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
   <p class="note"><b>Haloul</b> lasă lumina să curgă din jurul TV-ului pe perete, ca un ambilight. <b>Din scenă</b> ia culorile scenei ascunse sub TV. <b>Cu camera</b> (experimental) ia culorile chiar de pe ecranul TV-ului: pune tableta cu camera spre TV și încadrează-l o dată. <b>Momentele de vârf</b> vin la 2–4 minute: o undă de lumină din TV, un val care mătură peretele, un roi de scântei sau un puls mare. La iluzii 3D, scena face și ea ceva (portalul schimbă lumea, apa stropește).</p>
   <h3 id="jStil">Stil vizual <small class="sub">peste orice scenă sau clip · tasta V</small></h3>
   <div class="toggles" id="styleChips"></div>
+  <div class="row"><label for="trails">Urme de lumină (ecoul din Milkdrop)</label><output id="trailsOut"></output>
+    <input type="range" id="trails" min="0" max="100" step="5" value="0"></div>
+  <p class="note"><b>Urmele</b> păstrează cadrul trecut, puțin mărit și rotit, peste cel nou: lumina lasă dâre și pare că intri într-un tunel. Pe beat, tunelul trage mai tare. Merge peste orice scenă și peste clipurile tale (nu și peste YouTube, care e desenat de YouTube).</p>
   <h3 id="jLum">Lumină și culoare</h3>
   <div class="row"><label for="brightness">Luminozitate</label><output id="brightnessOut"></output>
     <input type="range" id="brightness" min="10" max="160" step="5" value="100"></div>
@@ -804,6 +813,19 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
     <input type="range" id="density" min="20" max="220" step="5" value="100"></div>
   <div class="row" id="row-starSize"><label for="starSize" id="lab-starSize"></label><output id="starSizeOut"></output>
     <input type="range" id="starSize" min="50" max="220" step="5" value="100"></div>
+  <div data-only="seed" class="hide">
+    <h3>Variante <small class="sub">aceeași scenă, altă compoziție</small></h3>
+    <div class="toggles"><button class="chip" id="seedPrev" aria-label="Varianta anterioară">←</button><output id="seedOut">Originalul</output><button class="chip" id="seedNext" aria-label="Varianta următoare">→</button><button class="chip" id="seedRnd">🎲 Aleator</button><button class="chip" id="seedFavBtn">☆ Păstrează</button></div>
+    <div class="toggles" id="seedFavs" style="margin-top:8px"></div>
+    <p class="note">Fiecare număr dă mereu aceeași compoziție. Când găsești una care îți place, apasă <b>Păstrează</b> și o regăsești aici la următoarea petrecere.</p>
+  </div>
+  <div data-only="milkdrop" class="hide">
+    <h3>Milkdrop <small class="sub">tasta M = alt preset</small></h3>
+    <p class="note" id="mdName">Se încarcă…</p>
+    <div class="toggles"><button class="chip" id="mdPrev" aria-label="Presetul anterior">←</button><button class="chip" id="mdNext" aria-label="Presetul următor">→</button><button class="chip" id="mdRnd">🎲 Aleator</button><button class="chip" id="mdFavBtn">☆ Păstrează</button><button class="chip" id="mdAutoBtn" aria-pressed="true">Schimbă singur</button></div>
+    <div class="toggles" id="mdFavs" style="margin-top:8px"></div>
+    <p class="note">Motorul Milkdrop din Winamp, rescris pentru browser (Butterchurn), cu peste 200 de preseturi clasice. Ascultă microfonul sau <b>muzica aplicației</b>. În <b>Mod DJ</b> schimbă presetul pe frază, iar la drop face o tăietură rapidă. La prima pornire are nevoie de internet.</p>
+  </div>
   <div data-only="video">
     <h3>Strat live peste clip</h3>
     <div class="toggles" id="overlayChips">
@@ -1165,7 +1187,8 @@ const DEFAULTS={scene:'cer',theme:'lactee',density:1,starSize:1,brightness:1,war
   gl:true,sound:'off',volume:.5,breath:'off',breathDur:6,breathStyle:'inel',breathCue:true,react:.6,
   style:'none',videoId:'',vPack:'',vOverlay:'none',vFit:'cover',vXfade:1.5,vSmooth:true,
   umbre:'off',umbreN:'putine',umbreAuto:true,umbreSet:[],umbSz:'normale',umbSurp:true,penOn:true,penBrush:'neon',penCol:'curcubeu',penSym:'off',penLife:'stinge',penLantern:true,chCast:'mix',chSync:'coregrafie',rama:'off',ramaPos:'auto',ramaK:1,ramaFit:true,ramaMat:'',ramaDrap:'rosu',ramaDet:true,ramaLum:.8,ramaSoft:.5,ramaXY:[.5,.35],dj:false,djPulse:'subtil',djPhrase:64,djChange:'tema',djDrop:true,amb:'off',ambK:.8,ambCam:[.3,.3,.7,.7],trans:'cerneala',brPulse:false,dayPal:false,depthFx:false,peaks:false,
-  fOn:false,fW:1,fH:1,fX:.5,fY:.5,fRot:0,fZoom:1,fShape:'rect',fFeather:0,fFlip:false,fOff:[0,0,0,0,0,0,0,0],fLive:'off',fDeco:'off',fDeco2:'off'};
+  fOn:false,fW:1,fH:1,fX:.5,fY:.5,fRot:0,fZoom:1,fShape:'rect',fFeather:0,fFlip:false,fOff:[0,0,0,0,0,0,0,0],fLive:'off',fDeco:'off',fDeco2:'off',
+  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,genStyle:'house',genVol:.7};
 const FRAME_KEYS=['fOn','fW','fH','fX','fY','fRot','fZoom','fShape','fFeather','fFlip','fOff','fLive','fDeco','fDeco2'];
 /* ce ține de o zonă (imagine + încadrare); restul (sunet, respirație, stingere…) e comun */
 const ZONE_KEYS=['scene','theme','density','starSize','brightness','warm','twinkle','clouds','speed','depth','reverse',
@@ -1590,6 +1613,7 @@ function renderZone(zn,isMain,isSel,now,t,dt,sp,fx){
     drawSky(t,dt);
   }
   if(z!==1)x.setTransform(1,0,0,1,0,0);
+  if(S.trails>0&&typeof applyTrails==='function')applyTrails(zn,t);
   drawTouchTrails(zn,dt);
   applyStyleFx(zn,t);
   applyBloom();
@@ -1832,6 +1856,7 @@ const SCENES=[
  {id:'cil_patinoar',cat:'Crăciun ilustrat',name:'Patinoar în oraș',desc:'Patinatori în jurul TV-ului, brad, ghirlande · ilustrație de carte veche',sw:'radial-gradient(ellipse at 50% 80%,#e2ebf8 25%,#9fb6dc 40%,#24346a 60%,#0f193c)'},
  {id:'retea',cat:'Artă generativă',name:'Constelație vie',desc:'Puncte care se leagă și respiră',sw:'radial-gradient(circle at 40% 40%,#5a7bff,#0c0a22 55%,#020208)'},
  {id:'oras',cat:'Oraș și abstract',name:'Oraș noaptea',desc:'Ferestre și lumini',sw:'linear-gradient(180deg,#050818,#101a3a 60%,#3a2a14)'},
+ {id:'milkdrop',cat:'Vizualizator muzical',name:'Milkdrop',desc:'Sute de vizualizări clasice care ascultă muzica',sw:'conic-gradient(from 90deg,#00e5ff,#7a3cff,#ff2e88,#ffb400,#00e5ff)'},
 ];
 let P={};
 function bgGrad(stops){
@@ -9159,7 +9184,10 @@ function dPt(px,py,d){
 function drawScene(t,dt){
   camUpdate(t);
   const fn=SCENE_DRAW[S.scene];
-  if(fn)fn(t,dt);
+  if(fn){const sd=typeof seedOf==='function'?seedOf(S.scene):0;
+    const so=sd?(sd*137.508)%997:0;
+    if(sd&&!P._sd){P._sd=1;const mr=Math.random;Math.random=seedRng(sd);try{fn(t+so,dt);}finally{Math.random=mr;}}
+    else fn(t+so,dt);}
   flushFlames(t);
   x.globalAlpha=1;x.globalCompositeOperation='source-over';
 }
@@ -9960,6 +9988,7 @@ function applyCtx(){
   $('ctxName').textContent=(zones.length>1?'· Zona '+(sel+1)+' ':'')+'· '+(nm||'');
   {const c=S.scene==='video'?stockById(S.videoId):null,el=$('nowLbl');if(el){el.textContent=(zones.length>1?(sel+1)+' · ':'')+(c?c.name:(nm||'–'));$('nowBtn').title=c?((STOCK_PACKS.find(q=>q[0]===packOf(c.id))||[])[1]||''):'';}}
   syncDecUI();syncBkUI();syncCutUI();
+  if(typeof syncV50==='function')syncV50();
   renderZoneBars();
 }
 
@@ -14166,6 +14195,274 @@ document.querySelectorAll('[data-fdeco]').forEach(b=>b.onclick=()=>{const d=b.da
   if(S.fDeco==='auto')return;if(S.fDeco==='off'){toast('Fără decor.',1400);return;}
   toast(S.fDeco2&&S.fDeco2!=='off'?LE_DECO[S.fDeco]+' + '+LE_DECO[S.fDeco2]+' · apasă pe unul ca să-l scoți':LE_DECO[S.fDeco]+' · poți adăuga încă un decor',2200);});
 try{leSync();}catch(e){}
+
+
+/* ================= v50: Milkdrop, urme de lumină, variante salvabile, muzica aplicației ================= */
+/* ---- variante (seed) pentru scenele generative: aceeași scenă, altă compoziție, reproductibilă ---- */
+function seedRng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function seedOf(id){return (typeof GEN_SCENES!=='undefined'&&GEN_SCENES.includes(id)&&S.seeds)?(S.seeds[id]|0):0;}
+function setSeed(n){
+  if(!GEN_SCENES.includes(S.scene))return;
+  S.seeds=Object.assign({},S.seeds);n=Math.max(0,n|0);
+  if(n>0)S.seeds[S.scene]=n;else delete S.seeds[S.scene];
+  initParticles();fadeIn=Math.max(fadeIn,.7);syncV50();saveSoon();wake();
+}
+function seedFavToggle(){
+  const id=S.scene,n=seedOf(id);if(!n){toast('Originalul e mereu aici. Alege o variantă ca s-o păstrezi.',2600);return;}
+  const all=Object.assign({},S.seedFav),L=(all[id]||[]).slice(),i=L.indexOf(n);
+  if(i>=0){L.splice(i,1);toast('Am scos varianta #'+n+' din cele păstrate.',1800);}
+  else{L.push(n);if(L.length>12)L.shift();toast('Am păstrat varianta #'+n+'. O găsești aici oricând.',2200);}
+  all[id]=L;S.seedFav=all;syncV50();saveSoon();
+}
+
+/* ---- urme de lumină: cadrul trecut, puțin mărit și rotit, rămâne peste cel nou (bucla de feedback din Milkdrop) ---- */
+function applyTrails(zn,t){
+  const k=clamp(S.trails,0,1),r=zn.rt,c=x.canvas,cw=c.width,ch=c.height;
+  if(!r.fb||r.fb.width!==cw||r.fb.height!==ch){r.fb=document.createElement('canvas');r.fb.width=cw;r.fb.height=ch;r.fbx=r.fb.getContext('2d');}
+  else{
+    const beat=MIC.on?clamp(MIC.pulse,0,1)*S.react:0,amp=.4+k,
+      z=1+(.005+.022*beat)*amp,rot=(.002+.007*beat)*Math.sin(t*.11)*amp;
+    x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='lighten';x.globalAlpha=.42+.52*k;
+    x.translate(cw/2,ch/2);x.rotate(rot);x.scale(z,z);x.drawImage(r.fb,-cw/2,-ch/2);x.restore();
+  }
+  r.fbx.globalCompositeOperation='copy';r.fbx.drawImage(c,0,0);
+}
+
+/* ---- Milkdrop: motorul Butterchurn (Milkdrop 2 în WebGL) + sute de preseturi clasice ---- */
+const MD={st:0,viz:null,cv:null,all:{},names:[],cur:'',src:null,micSrc:null,micStream:null,err:'',lastR:0,lastAuto:0};
+const MD_CDN='https://cdn.jsdelivr.net/npm/';
+function mdScript(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.async=true;s.onload=ok;s.onerror=()=>no(new Error('net'));document.head.appendChild(s);});}
+function mdLib(n){const g=window[n];return g&&(g.default||g);}
+function mdLoad(){
+  if(MD.st)return;MD.st=1;
+  Promise.all([mdScript(MD_CDN+'butterchurn@2.6.7/lib/butterchurn.min.js'),mdScript(MD_CDN+'butterchurn-presets@2.4.7/lib/butterchurnPresets.min.js')])
+  .then(()=>{
+    const bc=mdLib('butterchurn'),bp=mdLib('butterchurnPresets');if(!bc||!bp)throw new Error('net');
+    const ac=audioCtx();if(!ac)throw new Error('audio');
+    MD.cv=document.createElement('canvas');MD.cv.width=640;MD.cv.height=360;
+    if(!MD.cv.getContext('webgl2'))throw new Error('webgl');
+    MD.cv=document.createElement('canvas');MD.cv.width=640;MD.cv.height=360;
+    MD.viz=bc.createVisualizer(ac,MD.cv,{width:640,height:360,pixelRatio:1,textureRatio:1});
+    MD.all=bp.getPresets();MD.names=Object.keys(MD.all);MD.st=2;
+    mdConnect();mdPick(S.mdLast&&MD.all[S.mdLast]?S.mdLast:mdRandName(),0);
+    mdScript(MD_CDN+'butterchurn-presets@2.4.7/lib/butterchurnPresetsExtra.min.js').then(()=>{
+      const e=mdLib('butterchurnPresetsExtra');if(e&&e.getPresets){Object.assign(MD.all,e.getPresets());MD.names=Object.keys(MD.all);syncV50();}
+    }).catch(()=>{});
+  }).catch(e=>{MD.st=3;MD.err=String(e&&e.message||e);
+    toast(MD.err==='webgl'?'Tableta asta nu are WebGL 2, de care are nevoie Milkdrop.':'Milkdrop nu s-a încărcat. La prima pornire are nevoie de internet.',4200);syncV50();});
+}
+function mdRandName(){const L=MD.names;if(!L.length)return'';let n;do{n=L[Math.random()*L.length|0];}while(L.length>1&&n===MD.cur);return n;}
+function mdShort(n){return String(n||'').replace(/^[_$\s]+/,'').replace(/\s*\((?:\d+)\)\s*$/,'').slice(0,60);}
+function mdPick(name,blend){
+  if(MD.st!==2||!MD.all[name])return;
+  try{MD.viz.loadPreset(MD.all[name],blend==null?2.7:blend);}catch(e){return;}
+  MD.cur=name;S.mdLast=name;MD.lastAuto=performance.now();syncV50();saveSoon();
+}
+function mdStep(d){if(MD.st!==2)return;const L=MD.names,i=L.indexOf(MD.cur);mdPick(L[((i<0?0:i)+d+L.length)%L.length],1.2);}
+function mdConnect(){
+  if(MD.st!==2)return;
+  let n=null;
+  if(GEN.on)n=GEN.bus;
+  else if(MIC.stream){if(MD.micStream!==MIC.stream){MD.micStream=MIC.stream;try{MD.micSrc=AU.ctx.createMediaStreamSource(MIC.stream);}catch(e){MD.micSrc=null;}}n=MD.micSrc;}
+  if(n===MD.src)return;
+  try{if(MD.src)MD.viz.disconnectAudio(MD.src);}catch(e){}
+  MD.src=n;if(n)try{MD.viz.connectAudio(n);}catch(e){}
+}
+function drawMilkdrop(t,dt){
+  x.fillStyle='#000';x.fillRect(0,0,W,H);
+  if(!MD.st)mdLoad();
+  if(MD.st!==2){
+    const u=Math.min(W,H),ph=(performance.now()/1000)%1;
+    x.save();x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(235,240,255,.7)';
+    x.font='600 '+Math.round(u*.036)+'px system-ui,sans-serif';
+    x.fillText(MD.st===3?(MD.err==='webgl'?'Tableta nu poate rula Milkdrop (lipsește WebGL 2)':'Milkdrop are nevoie de internet la prima pornire'):'Se încarcă Milkdrop…',W/2,H/2);
+    if(MD.st===1){x.strokeStyle='rgba(235,240,255,.5)';x.lineWidth=Math.max(2,u*.006);x.beginPath();x.arc(W/2,H/2+u*.09,u*.03,ph*TAU,ph*TAU+4);x.stroke();}
+    x.restore();return;
+  }
+  mdConnect();
+  const sc=Math.min(1,1024/Math.max(W,H)),tw=Math.max(64,Math.round(W*sc)),th=Math.max(64,Math.round(H*sc));
+  if(MD.cv.width!==tw||MD.cv.height!==th){MD.cv.width=tw;MD.cv.height=th;try{MD.viz.setRendererSize(tw,th);}catch(e){}}
+  const now=performance.now();
+  /* fără Mod DJ și fără petrecere pe microfon: schimbă singur, lin, la ~40 s */
+  if(S.mdAuto&&!S.paused&&!S.dj&&now-MD.lastAuto>40000)mdPick(mdRandName(),2.7);
+  if(now-MD.lastR>6){MD.lastR=now;try{MD.viz.render();}catch(e){}}
+  x.drawImage(MD.cv,0,0,W,H);
+}
+SCENE_DRAW.milkdrop=drawMilkdrop;
+CTX.milkdrop={clouds:'Intensitatea culorilor',density:null,starSize:null,speed:'Viteza animației (doar pentru restul efectelor)'};
+/* pe Milkdrop, schimbările pe frază (Mod DJ, petrecere) trec la alt preset, nu la altă scenă */
+function mdOnlyZone(){return MD.st===2&&zones.length===1&&S.scene==='milkdrop';}
+{const _ca=cycleAllZones;cycleAllZones=function(){if(mdOnlyZone()&&S.mdAuto){mdPick(mdRandName(),2.2);return;}return _ca.apply(this,arguments);};}
+{const _dc=djChange;djChange=function(big,t){if(mdOnlyZone()&&S.mdAuto){lastCycle=t;mdPick(mdRandName(),big?.6:2.4);if(big)toast('🎧 Drop!',1200);return;}return _dc.apply(this,arguments);};}
+function mdFavToggle(){
+  if(MD.st!==2||!MD.cur)return;
+  const L=(S.mdFav||[]).slice(),i=L.indexOf(MD.cur);
+  if(i>=0){L.splice(i,1);toast('Scos din preferate.',1500);}else{L.push(MD.cur);if(L.length>24)L.shift();toast('Păstrat: '+mdShort(MD.cur),2000);}
+  S.mdFav=L;syncV50();saveSoon();
+}
+
+/* ---- muzica aplicației: un generator live (Web Audio), pe stiluri, cu structură de piesă pe fraze de 8 măsuri ---- */
+const GEN={on:false,bus:null,vol:null,an:null,timer:0,step:0,next:0,seed:1,noise:null,p:null};
+const GEN_STYLES={
+  house:{name:'House',bpm:124,root:45,minor:true,progs:[[0,5,3,4],[0,3,5,4],[0,6,5,4]],kick:'4',hat:'off',clap:1,bass:'off',pad:1,arp:1,swing:0},
+  techno:{name:'Techno',bpm:130,root:41,minor:true,progs:[[0,0,5,5],[0,6,0,5],[0,0,3,3]],kick:'4',hat:'16',clap:1,bass:'roll',pad:0,arp:1,swing:0},
+  synthwave:{name:'Synthwave',bpm:100,root:45,minor:true,progs:[[0,5,2,6],[0,5,3,6],[5,3,0,6]],kick:'4',hat:'8',clap:1,bass:'8',pad:1,arp:1,swing:0},
+  lofi:{name:'Lo-fi',bpm:84,root:50,minor:false,progs:[[1,4,0,5],[3,2,1,4],[0,5,3,4]],kick:'lofi',hat:'8',clap:1,bass:'root',pad:1,arp:0,swing:.17},
+  ambient:{name:'Ambient',bpm:70,root:40,minor:false,progs:[[0,3,5,4],[0,4,5,3],[0,5,3,0]],kick:'none',hat:'none',clap:0,bass:'drone',pad:1,arp:'slow',swing:0}
+};
+/* 8 fraze de 8 măsuri: intro, groove, build, plin, breakdown, drop, plin, ieșire */
+const GEN_FORM=['intro','groove','build','full','break','drop','full','groove'];
+function genPlan(){
+  const st=GEN_STYLES[S.genStyle]||GEN_STYLES.house,r=seedRng(GEN.seed*7919+11);
+  GEN.p={st:st,prog:st.progs[r()*st.progs.length|0],root:st.root+[0,0,2,-2,3,-3,5][r()*7|0],arpPat:[0,1,2,1,0,2,1,2].map(v=>(v+(r()*3|0))%3),
+    arpOct:r()<.5?12:24,bassAlt:r()<.5,clapOn:r()<.7};
+}
+function genScale(){return GEN.p.st.minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11];}
+function genChord(deg){const sc=genScale(),n=[];for(let k=0;k<4;k++){const d=deg+k*2;n.push(sc[d%7]+12*Math.floor(d/7));}return n;}
+function genNoise(ac){if(GEN.noise)return GEN.noise;const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return GEN.noise=b;}
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function genEnv(g,t,a,peak,dec,end){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(Math.max(1e-4,end||1e-4),t+a+dec);}
+function gKick(ac,t,soft){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(soft?110:150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);
+  genEnv(g,t,.002,soft?.75:1,soft?.32:.42);o.connect(g);g.connect(GEN.bus);o.start(t);o.stop(t+.5);}
+function gNoise(ac,t,type,f,q,peak,dec){const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=genNoise(ac);fl.type=type;fl.frequency.value=f;fl.Q.value=q;
+  genEnv(g,t,.001,peak,dec);s.connect(fl);fl.connect(g);g.connect(GEN.bus);s.start(t,Math.random()*.5);s.stop(t+dec+.05);}
+function gBass(ac,t,m,dur,cut){const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.value=mtof(m);
+  f.type='lowpass';f.Q.value=6;f.frequency.setValueAtTime(cut*3,t);f.frequency.exponentialRampToValueAtTime(cut,t+dur*.8);
+  genEnv(g,t,.005,.32,dur);o.connect(f);f.connect(g);g.connect(GEN.bus);o.start(t);o.stop(t+dur+.05);}
+function gPluck(ac,t,m,cut,vol){const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='square';o.frequency.value=mtof(m);
+  f.type='lowpass';f.frequency.setValueAtTime(cut,t);f.frequency.exponentialRampToValueAtTime(300,t+.18);
+  genEnv(g,t,.003,vol||.09,.22);o.connect(f);f.connect(g);g.connect(GEN.bus);o.start(t);o.stop(t+.3);}
+function gPad(ac,t,notes,dur,cut){const f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=cut;f.Q.value=.7;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.055,t+Math.min(.6,dur*.3));g.gain.setValueAtTime(.055,t+dur*.75);g.gain.linearRampToValueAtTime(0,t+dur);
+  f.connect(g);g.connect(GEN.bus);
+  notes.forEach(m=>[-7,7].forEach(dt=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=mtof(m);o.detune.value=dt;o.connect(f);o.start(t);o.stop(t+dur+.05);}));}
+function genSched(i,t){
+  const ac=AU.ctx,p=GEN.p,st=p.st,s16=i%16,bar=Math.floor(i/16),phr=Math.floor(bar/8)%GEN_FORM.length,sec=GEN_FORM[phr],inBar=bar%8;
+  const d16=60/st.bpm/4,deg=p.prog[bar%4],ch=genChord(deg),root=p.root;
+  const drums=sec!=='break'&&st.kick!=='none',bassOn=sec!=='intro'&&sec!=='break',full=sec==='full'||sec==='drop';
+  const open=sec==='break'?400+inBar*180:sec==='build'?600+inBar*450:sec==='intro'?900:2600;
+  /* tobe */
+  if(drums){
+    if(st.kick==='4'&&s16%4===0&&!(sec==='build'&&inBar===7&&s16>=8))gKick(ac,t);
+    if(st.kick==='lofi'&&(s16===0||s16===7||s16===10))gKick(ac,t,true);
+    if(st.hat==='off'&&s16%4===2)gNoise(ac,t,'highpass',7500,.7,.22,.05);
+    if(st.hat==='16'&&sec!=='intro')gNoise(ac,t,'highpass',8000,.7,s16%4===2?.2:.09,.03);
+    if(st.hat==='8'&&s16%2===0)gNoise(ac,t,'highpass',7000,.7,s16%4===2?.16:.08,.04);
+    if(st.clap&&p.clapOn&&sec!=='intro'&&(s16===4||s16===12))gNoise(ac,t,'bandpass',1400,.9,.45,.14);
+  }
+  if(st.kick==='none'&&s16===0&&inBar%2===0)gNoise(ac,t,'lowpass',180,.5,.18,1.4);
+  /* tensiune la final de build: zgomot care urcă, apoi drop-ul */
+  if(sec==='build'&&inBar>=6&&s16%2===0)gNoise(ac,t,'bandpass',800+((inBar-6)*16+s16)*120,2,.05+((inBar-6)*16+s16)*.004,.1);
+  if(sec==='drop'&&inBar===0&&s16===0)gNoise(ac,t,'highpass',3000,.5,.35,1.6);
+  /* bas */
+  if(bassOn){
+    const bm=root-12+ch[0];
+    if(st.bass==='off'&&s16%4===2)gBass(ac,t,bm,d16*1.6,full?520:360);
+    if(st.bass==='roll'&&s16%4!==0)gBass(ac,t,bm,d16*.9,full?700:420);
+    if(st.bass==='8'&&s16%2===0)gBass(ac,t,bm+(p.bassAlt&&s16%8===6?12:0),d16*1.7,full?900:520);
+    if(st.bass==='root'&&(s16===0||s16===10))gBass(ac,t,bm,d16*5,420);
+    if(st.bass==='drone'&&s16===0&&bar%2===0)gBass(ac,t,bm,d16*30,260);
+  }
+  /* pad: un acord pe măsură */
+  if(st.pad&&s16===0&&sec!=='intro')gPad(ac,t,ch.slice(0,3).map(m=>root+m+12),d16*16,Math.min(4200,open*(full?1.2:1)));
+  if(!st.pad&&sec==='break'&&s16===0)gPad(ac,t,ch.slice(0,3).map(m=>root+m+12),d16*16,open);
+  /* arpegiu */
+  if(st.arp&&(sec!=='intro')){
+    if(st.arp==='slow'){if(s16%4===0&&Math.random()<.6)gPluck(ac,t,root+p.arpOct+ch[p.arpPat[(s16/4|0)%8]]+12,1800,.06);}
+    else if(sec!=='groove'||s16%2===0)gPluck(ac,t,root+p.arpOct+ch[p.arpPat[s16%8]],Math.min(5000,open*1.4),.075);
+  }
+}
+function genTick(){
+  const ac=AU.ctx;if(!GEN.on||!ac)return;
+  const st=GEN.p.st,d16=60/st.bpm/4;
+  while(GEN.next<ac.currentTime+.14){
+    try{genSched(GEN.step,GEN.next);}catch(e){}
+    const sw=st.swing&&GEN.step%2===0?d16*st.swing:st.swing&&GEN.step%2===1?-d16*st.swing:0;
+    GEN.next+=d16+sw;GEN.step++;
+  }
+}
+function genStart(newSong){
+  const ac=audioCtx();if(!ac){toast('Browserul nu suportă audio aici.');return;}
+  try{ac.resume&&ac.resume();}catch(e){}
+  if(MIC.stream)stopMic(true);
+  if(GEN.on)genHalt();
+  if(newSong||!GEN.seed)GEN.seed=1+(Math.random()*99999|0);
+  genPlan();
+  GEN.bus=ac.createGain();GEN.bus.gain.value=.8;
+  const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.2;
+  GEN.vol=ac.createGain();GEN.vol.gain.setValueAtTime(0,ac.currentTime);GEN.vol.gain.linearRampToValueAtTime(clamp(S.genVol,0,1),ac.currentTime+.4);
+  GEN.bus.connect(comp);comp.connect(GEN.vol);GEN.vol.connect(ac.destination);
+  /* analizorul trece prin aceeași cale ca microfonul: Mod DJ, pulsul scenelor și Milkdrop merg la fel */
+  MIC.an=ac.createAnalyser();MIC.an.fftSize=1024;MIC.an.smoothingTimeConstant=.35;GEN.bus.connect(MIC.an);
+  MIC.data=new Uint8Array(MIC.an.frequencyBinCount);MIC.on=true;MIC.avg=0;MIC.full=0;
+  GEN.on=true;GEN.step=0;GEN.next=ac.currentTime+.08;
+  GEN.timer=setInterval(genTick,25);genTick();
+  if(typeof DJ!=='undefined'){DJ.lock=false;DJ.bpm=0;}
+  syncAtm();syncV50();
+  toast('🎹 '+GEN.p.st.name+' · '+GEN.p.st.bpm+' BPM · piesa #'+GEN.seed,2400);
+}
+function genHalt(){
+  clearInterval(GEN.timer);GEN.timer=0;
+  const ac=AU.ctx;
+  if(GEN.vol&&ac){const v=GEN.vol;try{v.gain.cancelScheduledValues(ac.currentTime);v.gain.setValueAtTime(v.gain.value,ac.currentTime);v.gain.linearRampToValueAtTime(0,ac.currentTime+.25);}catch(e){}
+    setTimeout(()=>{try{v.disconnect();}catch(e){}},400);}
+  if(GEN.bus){const b=GEN.bus;setTimeout(()=>{try{b.disconnect();}catch(e){}},400);}
+  GEN.on=false;GEN.bus=null;GEN.vol=null;
+}
+function genStop(){
+  const had=GEN.on;genHalt();
+  if(had&&!MIC.stream){MIC.an=null;MIC.on=false;MIC.pulse=0;MIC.level=0;try{$('micMeter').firstChild.style.width='0';}catch(e){}}
+  syncAtm();syncV50();
+}
+{const _sm=stopMic;stopMic=function(){if(GEN.on)genStop();return _sm.apply(this,arguments);};}
+{const _st=startMic;startMic=function(){if(GEN.on)genStop();return _st.apply(this,arguments);};}
+
+/* ---- UI ---- */
+function syncV50(){
+  const gen=GEN_SCENES.includes(S.scene),md=S.scene==='milkdrop';
+  document.querySelectorAll('[data-only="seed"]').forEach(el=>el.classList.toggle('hide',!gen));
+  document.querySelectorAll('[data-only="milkdrop"]').forEach(el=>el.classList.toggle('hide',!md));
+  const n=seedOf(S.scene),so=$('seedOut');if(so)so.textContent=n?'Varianta #'+n:'Originalul';
+  const fv=$('seedFavBtn');if(fv){const on=n&&((S.seedFav||{})[S.scene]||[]).includes(n);fv.textContent=on?'★ Păstrată':'☆ Păstrează';fv.setAttribute('aria-pressed',String(!!on));}
+  const sf=$('seedFavs');if(sf){const L=(S.seedFav||{})[S.scene]||[];sf.innerHTML='';
+    L.forEach(v=>{const b=document.createElement('button');b.className='chip';b.textContent='★ #'+v;b.setAttribute('aria-pressed',String(v===n));b.onclick=()=>setSeed(v);sf.appendChild(b);});}
+  const mn=$('mdName');if(mn)mn.textContent=MD.st===2?(mdShort(MD.cur)||'—')+' · '+MD.names.length+' preseturi':MD.st===3?'Nu s-a putut încărca.':'Se încarcă…';
+  const ma=$('mdAutoBtn');if(ma)ma.setAttribute('aria-pressed',String(!!S.mdAuto));
+  const mf=$('mdFavBtn');if(mf){const on=MD.cur&&(S.mdFav||[]).includes(MD.cur);mf.textContent=on?'★ Preferat':'☆ Păstrează';mf.setAttribute('aria-pressed',String(!!on));}
+  const ml=$('mdFavs');if(ml){ml.innerHTML='';(S.mdFav||[]).forEach(nm=>{const b=document.createElement('button');b.className='chip';b.textContent='★ '+mdShort(nm).slice(0,28);b.title=nm;
+    b.setAttribute('aria-pressed',String(nm===MD.cur));b.onclick=()=>{if(MD.st===2)mdPick(nm,1.2);else S.mdLast=nm;};ml.appendChild(b);});}
+  const tr=$('trails');if(tr&&document.activeElement!==tr){tr.value=Math.round(S.trails*100);}
+  const to=$('trailsOut');if(to)to.textContent=S.trails>0?Math.round(S.trails*100)+'%':'oprite';
+  document.querySelectorAll('[data-gen]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gen===S.genStyle)));
+  const gb=$('genBtn');if(gb){gb.setAttribute('aria-pressed',String(GEN.on));gb.textContent=GEN.on?'■ Oprește muzica':'▶ Pornește muzica';}
+  const gv=$('genVol');if(gv&&document.activeElement!==gv)gv.value=Math.round(S.genVol*100);
+  const go=$('genVolOut');if(go)go.textContent=Math.round(S.genVol*100)+'%';
+  const gi=$('genInfo');if(gi)gi.textContent=GEN.on?(GEN.p.st.name+' · '+GEN.p.st.bpm+' BPM · piesa #'+GEN.seed):'';
+}
+{const _sa=syncAtm;syncAtm=function(){const r=_sa.apply(this,arguments);
+  try{if(GEN.on){$('micBtn').setAttribute('aria-pressed','false');$('micBtn').textContent='Ascultă muzica prin microfon';}}catch(e){}
+  try{syncV50();}catch(e){}return r;};}
+$('micBtn').onclick=()=>{if(MIC.stream)stopMic();else startMic();wake();};
+$('seedPrev').onclick=()=>setSeed(seedOf(S.scene)-1);
+$('seedNext').onclick=()=>setSeed(seedOf(S.scene)+1);
+$('seedRnd').onclick=()=>setSeed(1+(Math.random()*9998|0));
+$('seedFavBtn').onclick=seedFavToggle;
+$('mdPrev').onclick=()=>{mdStep(-1);wake();};
+$('mdNext').onclick=()=>{mdStep(1);wake();};
+$('mdRnd').onclick=()=>{if(MD.st===2)mdPick(mdRandName(),1.2);wake();};
+$('mdFavBtn').onclick=mdFavToggle;
+$('mdAutoBtn').onclick=()=>{S.mdAuto=!S.mdAuto;MD.lastAuto=performance.now();syncV50();saveSoon();
+  toast(S.mdAuto?'Milkdrop schimbă singur presetul: pe frază în Mod DJ, altfel cam la 40 de secunde.':'Presetul rămâne până îl schimbi tu.',2600);};
+$('trails').oninput=e=>{S.trails=(+e.target.value)/100;syncV50();saveSoon();wake();};
+$('genBtn').onclick=()=>{if(GEN.on)genStop();else genStart(false);wake();};
+$('genNew').onclick=()=>{genStart(true);wake();};
+document.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>{S.genStyle=b.dataset.gen;saveSoon();if(GEN.on)genStart(true);else syncV50();wake();});
+$('genVol').oninput=e=>{S.genVol=(+e.target.value)/100;if(GEN.on&&GEN.vol&&AU.ctx)GEN.vol.gain.setTargetAtTime(S.genVol,AU.ctx.currentTime,.05);syncV50();saveSoon();};
+addEventListener('keydown',e=>{
+  if(e.target&&/input|textarea|select/i.test(e.target.tagName))return;
+  if(S.scene==='milkdrop'&&(e.key==='m'||e.key==='M')){mdPick(mdRandName(),1.2);}
+});
+try{syncV50();}catch(e){}
 
 </script>
 </body>
