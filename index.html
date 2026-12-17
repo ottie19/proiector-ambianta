@@ -996,6 +996,8 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
     <input type="range" id="fFeather" min="0" max="100" step="5" value="0"></div>
   <h3>Margine vie <small class="sub">forma respiră sau se transformă; decorul îi urmează conturul</small></h3>
   <div class="toggles"><button class="chip" data-flive="off">Fixă</button><button class="chip" data-flive="respira">🌬️ Respiră</button><button class="chip" data-flive="val">🫧 Ca o bulă</button><button class="chip" data-flive="forme">🔄 Se transformă</button><button class="chip" data-flive="lichid">💧 Lichid</button><button class="chip" data-flive="rorschach">🦋 Rorschach viu</button></div>
+  <div class="toggles" style="margin-top:8px"><button class="chip" id="fReactBtn" aria-pressed="true">🎵 Rama ascultă muzica</button></div>
+  <p class="note">Cu microfonul sau muzica aplicației pornite: becurile pulsează pe bas, lumina aleargă pe contur pe beat, înaltele aprind scântei, iar la drop trece un val de lumină. Forma bate pe kick, „Se transformă” și „Rorschach” schimbă forma pe frază, iar la drop conturul face o undă.</p>
   <div class="leGrp">Decor</div><div class="toggles"><button class="chip" data-fdeco="off">Fără decor</button><button class="chip" data-fdeco="auto">🎲 Potrivit automat</button></div>
   <div class="leGrp">💡 Lumini</div><div class="toggles"><button class="chip" data-fdeco="becuri">💡 Beculețe colorate</button><button class="chip" data-fdeco="calde">🕯️ Beculețe calde</button><button class="chip" data-fdeco="alearga">🏃 Beculețe care aleargă</button><button class="chip" data-fdeco="retro">🎪 Becuri mari retro</button><button class="chip" data-fdeco="teatru">🎭 Lumini de teatru</button><button class="chip" data-fdeco="led">🌈 Bandă LED curcubeu</button><button class="chip" data-fdeco="neon">💗 Neon</button><button class="chip" data-fdeco="cometa">☄️ Comete</button><button class="chip" data-fdeco="perle">🤍 Perle de lumină</button></div>
   <div class="leGrp">✨ Sclipiri</div><div class="toggles"><button class="chip" data-fdeco="licurici">✨ Licurici</button><button class="chip" data-fdeco="licuriciC">🎆 Licurici colorați</button><button class="chip" data-fdeco="praf">💫 Praf de stele</button><button class="chip" data-fdeco="stelute">⭐ Steluțe</button><button class="chip" data-fdeco="bule">🫧 Bule de săpun</button></div>
@@ -1201,7 +1203,7 @@ const DEFAULTS={scene:'cer',theme:'lactee',density:1,starSize:1,brightness:1,war
   style:'none',videoId:'',vPack:'',vOverlay:'none',vFit:'cover',vXfade:1.5,vSmooth:true,
   umbre:'off',umbreN:'putine',umbreAuto:true,umbreSet:[],umbSz:'normale',umbSurp:true,penOn:true,penBrush:'neon',penCol:'curcubeu',penSym:'off',penLife:'stinge',penLantern:true,chCast:'mix',chSync:'coregrafie',rama:'off',ramaPos:'auto',ramaK:1,ramaFit:true,ramaMat:'',ramaDrap:'rosu',ramaDet:true,ramaLum:.8,ramaSoft:.5,ramaXY:[.5,.35],dj:false,djPulse:'subtil',djPhrase:64,djChange:'tema',djDrop:true,amb:'off',ambK:.8,ambCam:[.3,.3,.7,.7],trans:'cerneala',brPulse:false,dayPal:false,depthFx:false,peaks:false,
   fOn:false,fW:1,fH:1,fX:.5,fY:.5,fRot:0,fZoom:1,fShape:'rect',fFeather:0,fFlip:false,fOff:[0,0,0,0,0,0,0,0],fLive:'off',fDeco:'off',fDeco2:'off',
-  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,mdFavOnly:false,mdOver:0,genStyle:'house',genVol:.7};
+  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,mdFavOnly:false,mdOver:0,fReact:true,genStyle:'house',genVol:.7};
 const FRAME_KEYS=['fOn','fW','fH','fX','fY','fRot','fZoom','fShape','fFeather','fFlip','fOff','fLive','fDeco','fDeco2'];
 /* ce ține de o zonă (imagine + încadrare); restul (sunet, respirație, stingere…) e comun */
 const ZONE_KEYS=['scene','theme','density','starSize','brightness','warm','twinkle','clouds','speed','depth','reverse',
@@ -14006,13 +14008,17 @@ function leOutline(st,cw,ch,L,T,still){
   const f=(st.fFeather||0)*Math.min(cw,ch)*.12,hw0=Math.max(1,(cw-2*f)/2),hh0=Math.max(1,(ch-2*f)/2),pad=st.fDeco&&st.fDeco!=='off'?Math.min(cw,ch)*.06:0,hw=Math.max(1,hw0-pad),hh=Math.max(1,hh0-pad),asp=hw/hh,live=still?'off':(st.fLive||'off');
   const P=leProfile(st.fShape,asp);let R=P.R;const b=breathLevel(T);
   const sc=live==='off'?1:1+(live==='forme'||live==='lichid'||live==='rorschach'?.018:live==='val'?.03:.04)*(b*2-1);
-  if(live==='forme'&&P.polar){const seq=[st.fShape].concat(LE_MORPH.filter(s=>s!==st.fShape&&leProfile(s,asp).polar)),per=24,ph=T/per,i0=Math.floor(ph)%seq.length,i1=(i0+1)%seq.length,fr=ph-Math.floor(ph),k=leSm((fr-.62)/.38);
+  const lmb=window.LM&&LM.on&&LM.beats!=null?LM.beats:null;
+  if(live==='forme'&&P.polar){const seq=[st.fShape].concat(LE_MORPH.filter(s=>s!==st.fShape&&leProfile(s,asp).polar)),per=24,ph=lmb!=null?lmb/32:T/per,i0=Math.floor(ph)%seq.length,i1=(i0+1)%seq.length,fr=ph-Math.floor(ph),k=lmb!=null?leSm((fr-.875)/.125):leSm((fr-.62)/.38);
     const A=leProfile(seq[i0],asp).R,B=leProfile(seq[i1],asp).R,M=L.tmp||(L.tmp=new Float32Array(LE_N));for(let i=0;i<LE_N;i++)M[i]=A[i]+(B[i]-A[i])*k;R=M;}
   const gen=typeof leGenLive==='function'&&leGenLive(live,P);
   if(gen)R=leLiveR(live,R,T,L.tmp2||(L.tmp2=new Float32Array(LE_N)));
   const o=L.o||(L.o={px:new Float32Array(LE_N),py:new Float32Array(LE_N)});o.ok=P.polar||live==='forme'||gen?null:P.ok;o.polar=P.polar||!!gen;o.cx=cw/2;o.cy=ch/2;o.sc=sc;o.hw=hw;o.hh=hh;o.kx=hw/hw0;o.ky=hh/hh0;
-  const wob=live==='val'&&P.polar;
-  for(let i=0;i<LE_N;i++){const a=i/LE_N*TAU;let r=R[i]*sc;if(wob)r*=1+.022*Math.sin(3*a+T*.8)+.014*Math.sin(5*a-T*1.1+1)+.01*Math.sin(2*a+T*.5+2);o.px[i]=cw/2+Math.cos(a)*r*hw;o.py[i]=ch/2+Math.sin(a)*r*hh;}
+  const wob=live==='val'&&P.polar,mus=live!=='off'&&window.LM&&LM.on;let rip=0,wk=1,scm=1;
+  if(mus){const bp=clamp(MIC.pulse,0,1)*S.react;scm=1+bp*.035+LM.down*.018+(LM.drop<2?.07*Math.exp(-LM.drop*3):0)-(LM.energy<.12?.02:0);
+    rip=LM.drop<2.2?.045*Math.exp(-LM.drop*2.2):0;wk=1+LM.energy*1.6+bp*1.2;}
+  o.sc=sc*scm;
+  for(let i=0;i<LE_N;i++){const a=i/LE_N*TAU;let r=R[i]*sc*scm;if(wob)r*=1+(.022*Math.sin(3*a+T*.8)+.014*Math.sin(5*a-T*1.1+1)+.01*Math.sin(2*a+T*.5+2))*wk;if(rip)r*=1+rip*Math.sin(6*a-LM.drop*14);o.px[i]=cw/2+Math.cos(a)*r*hw;o.py[i]=ch/2+Math.sin(a)*r*hh;}
   return o;}
 /* același contur, reluat în LE_M puncte la distanțe egale, cu normala spre exterior */
 function leResample(o,L){const n=LE_N,cum=L.cum||(L.cum=new Float32Array(n+1));cum[0]=0;
@@ -14090,7 +14096,7 @@ function leSpr(u,day){const key=Math.round(u/24)+'|'+day+'|'+(window.LE_REAL!==f
   O.pearl=mk(u*.016,u*.016,(g,w)=>{const c=w/2,gr=g.createRadialGradient(c*.7,c*.7,0,c,c,c);gr.addColorStop(0,'#ffffff');gr.addColorStop(.6,'#fbf6ff');gr.addColorStop(.88,'#e4dcff');gr.addColorStop(1,'rgba(200,190,230,0)');g.fillStyle=gr;g.beginPath();g.arc(c,c,c,0,TAU);g.fill();});
   return LE_SPR=O;}
 /* ---------- straturile de decor ---------- */
-function leRot(img,X,Y,a,s,al){if(al<=0)return;x.globalAlpha=al;const w=img.width*s,h=img.height*s;if(!a){x.drawImage(img,X-w/2,Y-h/2,w,h);return;}x.translate(X,Y);x.rotate(a);x.drawImage(img,-w/2,-h/2,w,h);x.setTransform(1,0,0,1,0,0);}
+function leRot(img,X,Y,a,s,al){if(window.LM&&LM.act){const m=lmAt(X,Y);if(m!==1){const al2=al*m;if(al2>1){s*=1+(al2-1)*.22;al=1;}else al=al2;}}if(al<=0)return;x.globalAlpha=al;const w=img.width*s,h=img.height*s;if(!a){x.drawImage(img,X-w/2,Y-h/2,w,h);return;}x.translate(X,Y);x.rotate(a);x.drawImage(img,-w/2,-h/2,w,h);x.setTransform(1,0,0,1,0,0);}
 function leStride(L,name,sp){const Q=L.q,want=Math.max(1,Math.round(sp/(Q.len/LE_M))),c=L.str||(L.str={});const o=c[name];if(!o||Math.abs(want-o)/o>.2)c[name]=want;return c[name];}
 function lePath(Q,off,ext){x.beginPath();let on=false;for(let k=0;k<=LE_M;k++){const i=k%LE_M,o=off+(ext?ext(i):0);if(!Q.ok[i]){on=false;continue;}const X=Q.x[i]+Q.nx[i]*o,Y=Q.y[i]+Q.ny[i]*o;on?x.lineTo(X,Y):x.moveTo(X,Y);on=true;}}
 function leLayer(n,L,T,u,day,SP){const Q=L.q;
@@ -14198,14 +14204,14 @@ function leParts(n,L,T,u,day,SP){const Q=L.q,A=(L.parts||(L.parts={}))[n]||(L.pa
   x.globalAlpha=1;x.globalCompositeOperation='source-over';}
 /* decorul: straturile fixe se desenează o dată într-un strat (dacă forma nu se deformează), cele vii în fiecare cadru */
 function leDeco(zn,T){const ds=leDecos(S,zn.le||(zn.le={}));if(!ds.length)return;const d=ds.join('+'),lay=[...new Set([].concat(...ds.map(v=>LE_LAY[v])))];const L=zn.le,u=Math.min(W,H),day=(S.day|0)>0,SP=leSpr(u,day),live=S.fLive||'off',deform=live==='val'||live==='forme'||live==='lichid'||live==='rorschach';
-  const cur=leOutline(S,W,H,L,T,false);const bb=[1e9,1e9,-1e9,-1e9];for(let i=0;i<LE_N;i++){bb[0]=Math.min(bb[0],cur.px[i]);bb[1]=Math.min(bb[1],cur.py[i]);bb[2]=Math.max(bb[2],cur.px[i]);bb[3]=Math.max(bb[3],cur.py[i]);}L.bb=bb;
+  const cur=leOutline(S,W,H,L,T,false);if(window.LM){LM.act=false;LM.cx=cur.cx;LM.cy=cur.cy;}const bb=[1e9,1e9,-1e9,-1e9];for(let i=0;i<LE_N;i++){bb[0]=Math.min(bb[0],cur.px[i]);bb[1]=Math.min(bb[1],cur.py[i]);bb[2]=Math.max(bb[2],cur.px[i]);bb[3]=Math.max(bb[3],cur.py[i]);}L.bb=bb;
   x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';
   const still=lay.filter(n=>LE_STILL.has(n)),anim=lay.filter(n=>!LE_STILL.has(n));
   if(still.length){if(deform){leResample(cur,L);for(const n of still)leLayer(n,L,T,u,day,SP);}
     else{const key=[S.fShape,W,H,S.fFeather,d,day,u].join('|');if(L.sKey!==key){L.sKey=key;const so=leOutline(S,W,H,L.sL||(L.sL={}),T,true),c=L.sc||(L.sc=document.createElement('canvas'));c.width=W;c.height=H;
         const X0=x;x=c.getContext('2d');try{const L2=L.sL;leResample(so,L2);L2.bb=bb;L2.o=so;for(const n of still)leLayer(n,L2,T,u,day,SP);}finally{x=X0;x.setTransform(1,0,0,1,0,0);}}
       const s=cur.sc;x.drawImage(L.sc,(W-W*s)/2,(H-H*s)/2,W*s,H*s);}}
-  if(anim.length){leResample(cur,L);for(const n of anim)leLayer(n,L,T,u,day,SP);}
+  if(anim.length){leResample(cur,L);if(window.LM)LM.act=LM.on;for(const n of anim)leLayer(n,L,T,u,day,SP);if(window.LM)LM.act=false;}
   x.restore();}
 /* ---------- legătura cu redarea și meniul ---------- */
 function leSync(){document.querySelectorAll('[data-flive]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.flive===(S.fLive||'off'))));
@@ -14323,6 +14329,7 @@ function mdRender(){const now=performance.now();if(now-MD.lastR>6){MD.lastR=now;
    negrul dispare, doar lumina se adaugă, deci merge și peste YouTube (pe care aplicația nu-l poate citi) */
 function mdOverTick(){
   requestAnimationFrame(mdOverTick);
+  try{lmUpdate();}catch(e){}
   const k=clamp(S.mdOver||0,0,1),off=!k||sleeping||(S.scene==='milkdrop'&&zones.length===1);
   if(off){if(MD.cv&&MD.cv.parentNode)MD.cv.remove();return;}
   if(!MD.st)mdLoad();if(MD.st!==2)return;
@@ -14341,7 +14348,7 @@ CTX.milkdrop={clouds:'Intensitatea culorilor',density:null,starSize:null,speed:'
 function mdOnlyZone(){return MD.st===2&&zones.length===1&&S.scene==='milkdrop';}
 function mdOverOn(){return S.mdOver>0&&MD.st===2&&S.mdAuto;}
 {const _ca=cycleAllZones;cycleAllZones=function(){if(mdOnlyZone()&&S.mdAuto){mdPick(mdRandName(),2.2,true);return;}if(mdOverOn())mdPick(mdRandName(),2.2,true);return _ca.apply(this,arguments);};}
-{const _dc=djChange;djChange=function(big,t){if(mdOnlyZone()&&S.mdAuto){lastCycle=t;mdPick(mdRandName(),big?.6:2.4,true);if(big)toast('🎧 Drop!',1200);return;}if(mdOverOn())mdPick(mdRandName(),big?.6:2.4,true);return _dc.apply(this,arguments);};}
+{const _dc=djChange;djChange=function(big,t){if(big)LM.dropAt=performance.now()/1000;if(mdOnlyZone()&&S.mdAuto){lastCycle=t;mdPick(mdRandName(),big?.6:2.4,true);if(big)toast('🎧 Drop!',1200);return;}if(mdOverOn())mdPick(mdRandName(),big?.6:2.4,true);return _dc.apply(this,arguments);};}
 function mdFavToggle(){
   if(MD.st!==2||!MD.cur)return;
   const L=(S.mdFav||[]).slice(),i=L.indexOf(MD.cur);
@@ -14401,7 +14408,7 @@ function genSched(i,t){
   if(st.kick==='none'&&s16===0&&inBar%2===0)gNoise(ac,t,'lowpass',180,.5,.18,1.4);
   /* tensiune la final de build: zgomot care urcă, apoi drop-ul */
   if(sec==='build'&&inBar>=6&&s16%2===0)gNoise(ac,t,'bandpass',800+((inBar-6)*16+s16)*120,2,.05+((inBar-6)*16+s16)*.004,.1);
-  if(sec==='drop'&&inBar===0&&s16===0)gNoise(ac,t,'highpass',3000,.5,.35,1.6);
+  if(sec==='drop'&&inBar===0&&s16===0){gNoise(ac,t,'highpass',3000,.5,.35,1.6);setTimeout(()=>{LM.dropAt=performance.now()/1000;},Math.max(0,(t-ac.currentTime)*1000));}
   /* bas */
   if(bassOn){
     const bm=root-12+ch[0];
@@ -14508,7 +14515,7 @@ function leLiveR(live,R0,T,M){
     return M;
   }
   /* Rorschach: o pată simetrică stânga-dreapta, din armonici + picături, care trece lin în următoarea */
-  const per=22,ph=T/per,n0=Math.floor(ph),fr=ph-n0,k=leSm((fr-.55)/.45),A=lePetal(n0),Bq=lePetal(n0+1),dr=T*.045;
+  const lmb=LM.on&&LM.beats!=null?LM.beats:null,per=22,ph=lmb!=null?lmb/32:T/per,n0=Math.floor(ph),fr=ph-n0,k=lmb!=null?leSm((fr-.75)/.25):leSm((fr-.55)/.45),A=lePetal(n0),Bq=lePetal(n0+1),dr=T*.045;
   for(let i=0;i<LE_N;i++){const a=i/LE_N*TAU,w=(Math.atan2(Math.sin(a),Math.abs(Math.cos(a)))+Math.PI/2)/Math.PI;
     const ra=lePetalR(A,w,dr),rb=lePetalR(Bq,w,dr);
     M[i]=clamp((ra+(rb-ra)*k)*(1+bp*.05)+hi*.01*Math.sin(23*a+T*11),.1,1.08);}
@@ -14578,6 +14585,30 @@ function jrStop(silent){
   syncAtm();syncV50();saveSoon();const el=$('jrInfo');if(el)el.textContent='';
   if(!silent)toast('Bine ai revenit. 🌙 Ia-ți un moment înainte să aprinzi lumina.',4000);
 }
+
+/* ---- ramele ascultă muzica: luminile pulsează pe bas, aleargă pe beat, sclipesc pe înalte, iar la drop trece un val de lumină ---- */
+var LM={on:false,act:false,T:0,hi:0,energy:0,base:1,beats:null,down:0,downN:0,dropAt:-99,drop:99,cx:0,cy:0};
+function lmUpdate(){
+  const now=performance.now()/1000;LM.T=now;LM.drop=now-LM.dropAt;LM.on=S.fReact!==false&&MIC.on&&!!MIC.an;
+  if(!LM.on){LM.beats=null;LM.down=0;LM.base=1;LM.energy*=.98;return;}
+  const B=leBands(),k=S.react;LM.hi=B.hi*k;LM.energy+=(clamp(MIC.level*1.8,0,1)-LM.energy)*.03;
+  let beats=null;
+  if(S.dj&&DJ.lock&&DJ.bpm){beats=DJ.n+DJ.phase;LM.downN=DJ.down|0;}
+  else if(GEN.on&&AU.ctx&&GEN.p){const d16=60/GEN.p.st.bpm/4;beats=(GEN.step-(GEN.next-AU.ctx.currentTime)/d16)/4;LM.downN=0;}
+  LM.beats=beats;let down=0;
+  if(beats!=null){const b=Math.floor(beats),ph=beats-b;if((((b-LM.downN)%4)+4)%4===0)down=Math.exp(-ph*5);}
+  LM.down=down;LM.base=(.72+.55*LM.energy)+clamp(MIC.pulse,0,1)*k*.9+down*.45;
+}
+function lmAt(X,Y){
+  const pos=((Math.atan2(Y-LM.cy,X-LM.cx)+Math.PI/2)/TAU+1)%1;let m=LM.base;
+  /* lumina aleargă pe contur: un tur la 4 măsuri, cu 4 valuri */
+  if(LM.beats!=null){const q=(pos*4-LM.beats/4)%1,c=.5+.5*Math.cos(TAU*q);m*=.7+.55*c*c*c;}
+  /* înaltele aprind becuri la întâmplare, ca niște scântei */
+  if(LM.hi>.04&&leHash(Math.round(X*.37+Y*.71),Math.floor(LM.T*9))<LM.hi*.32)m+=1.3*LM.hi+.3;
+  /* drop: două fronturi pleacă din vârf și se întâlnesc jos */
+  if(LM.drop<1.8){const w=LM.drop/1.25*.5,d=Math.min(Math.abs(pos-w),Math.abs(pos-(1-w)));m+=2.4*Math.exp(-d*d/.0022)*(1-LM.drop/1.8);}
+  return m;
+}
 /* ---- UI ---- */
 function syncV50(){
   const gen=GEN_SCENES.includes(S.scene),md=S.scene==='milkdrop'||S.mdOver>0;
@@ -14603,6 +14634,7 @@ function syncV50(){
   const gv=$('genVol');if(gv&&document.activeElement!==gv)gv.value=Math.round(S.genVol*100);
   const go=$('genVolOut');if(go)go.textContent=Math.round(S.genVol*100)+'%';
   document.querySelectorAll('[data-jr]').forEach(b=>b.setAttribute('aria-pressed',String(JR.on&&Math.round(JR.dur/60000)===+b.dataset.jr)));
+  const fr=$('fReactBtn');if(fr)fr.setAttribute('aria-pressed',String(S.fReact!==false));
   const gi=$('genInfo');if(gi)gi.textContent=GEN.on?(GEN.p.st.name+' · '+GEN.p.st.bpm+' BPM · piesa #'+GEN.seed):'';
 }
 {const _sa=syncAtm;syncAtm=function(){const r=_sa.apply(this,arguments);
@@ -14629,6 +14661,7 @@ $('mdOver').oninput=e=>{const was=S.mdOver>0;S.mdOver=(+e.target.value)/100;if(!
 $('trails').oninput=e=>{S.trails=(+e.target.value)/100;syncV50();saveSoon();wake();};
 document.querySelectorAll('[data-jr]').forEach(b=>b.onclick=()=>{jrStart(+b.dataset.jr);wake();});
 $('jrStop').onclick=()=>{jrStop(false);wake();};
+$('fReactBtn').onclick=()=>{S.fReact=S.fReact===false;syncV50();saveSoon();toast(S.fReact?'Rama ascultă muzica.':'Rama nu mai reacționează la muzică.',1800);wake();};
 $('genBtn').onclick=()=>{if(GEN.on)genStop();else genStart(false);wake();};
 $('genNew').onclick=()=>{genStart(true);wake();};
 document.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>{S.genStyle=b.dataset.gen;saveSoon();if(GEN.on)genStart(true);else syncV50();wake();});
