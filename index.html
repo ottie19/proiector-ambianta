@@ -800,6 +800,9 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
   <div class="row"><label for="trails">Urme de lumină (ecoul din Milkdrop)</label><output id="trailsOut"></output>
     <input type="range" id="trails" min="0" max="100" step="5" value="0"></div>
   <p class="note"><b>Urmele</b> păstrează cadrul trecut, puțin mărit și rotit, peste cel nou: lumina lasă dâre și pare că intri într-un tunel. Pe beat, tunelul trage mai tare. Merge peste orice scenă și peste clipurile tale (nu și peste YouTube, care e desenat de YouTube).</p>
+  <div class="row"><label for="mdOver">Milkdrop ca strat peste orice (și peste YouTube)</label><output id="mdOverOut"></output>
+    <input type="range" id="mdOver" min="0" max="100" step="5" value="0"></div>
+  <p class="note"><b>Stratul Milkdrop</b> adaugă doar lumina efectului peste ce rulează dedesubt: negrul dispare, culorile se aprind peste clip. Merge peste YouTube, scene, clipuri și rame. Pe la 40–60% clipul rămâne clar; spre 100% preia efectul. Presetul îl alegi din secțiunea Milkdrop de mai jos.</p>
   <h3 id="jLum">Lumină și culoare</h3>
   <div class="row"><label for="brightness">Luminozitate</label><output id="brightnessOut"></output>
     <input type="range" id="brightness" min="10" max="160" step="5" value="100"></div>
@@ -1195,7 +1198,7 @@ const DEFAULTS={scene:'cer',theme:'lactee',density:1,starSize:1,brightness:1,war
   style:'none',videoId:'',vPack:'',vOverlay:'none',vFit:'cover',vXfade:1.5,vSmooth:true,
   umbre:'off',umbreN:'putine',umbreAuto:true,umbreSet:[],umbSz:'normale',umbSurp:true,penOn:true,penBrush:'neon',penCol:'curcubeu',penSym:'off',penLife:'stinge',penLantern:true,chCast:'mix',chSync:'coregrafie',rama:'off',ramaPos:'auto',ramaK:1,ramaFit:true,ramaMat:'',ramaDrap:'rosu',ramaDet:true,ramaLum:.8,ramaSoft:.5,ramaXY:[.5,.35],dj:false,djPulse:'subtil',djPhrase:64,djChange:'tema',djDrop:true,amb:'off',ambK:.8,ambCam:[.3,.3,.7,.7],trans:'cerneala',brPulse:false,dayPal:false,depthFx:false,peaks:false,
   fOn:false,fW:1,fH:1,fX:.5,fY:.5,fRot:0,fZoom:1,fShape:'rect',fFeather:0,fFlip:false,fOff:[0,0,0,0,0,0,0,0],fLive:'off',fDeco:'off',fDeco2:'off',
-  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,mdFavOnly:false,genStyle:'house',genVol:.7};
+  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,mdFavOnly:false,mdOver:0,genStyle:'house',genVol:.7};
 const FRAME_KEYS=['fOn','fW','fH','fX','fY','fRot','fZoom','fShape','fFeather','fFlip','fOff','fLive','fDeco','fDeco2'];
 /* ce ține de o zonă (imagine + încadrare); restul (sunet, respirație, stingere…) e comun */
 const ZONE_KEYS=['scene','theme','density','starSize','brightness','warm','twinkle','clouds','speed','depth','reverse',
@@ -14300,18 +14303,35 @@ function drawMilkdrop(t,dt){
   mdConnect();
   const sc=Math.min(1,1024/Math.max(W,H)),tw=Math.max(64,Math.round(W*sc)),th=Math.max(64,Math.round(H*sc));
   if(MD.cv.width!==tw||MD.cv.height!==th){MD.cv.width=tw;MD.cv.height=th;try{MD.viz.setRendererSize(tw,th);}catch(e){}}
-  const now=performance.now();
-  /* fără Mod DJ și fără petrecere pe microfon: schimbă singur, lin, la ~40 s */
-  if(S.mdAuto&&!S.paused&&!S.dj&&now-MD.lastAuto>40000)mdPick(mdRandName(),2.7);
-  if(now-MD.lastR>6){MD.lastR=now;try{MD.viz.render();}catch(e){}}
+  mdAutoTick();mdRender();
   x.drawImage(MD.cv,0,0,W,H);
 }
+/* fără Mod DJ: schimbă singur, lin, la ~40 s */
+function mdAutoTick(){if(S.mdAuto&&!S.paused&&!S.dj&&performance.now()-MD.lastAuto>40000)mdPick(mdRandName(),2.7);}
+function mdRender(){const now=performance.now();if(now-MD.lastR>6){MD.lastR=now;try{MD.viz.render();}catch(e){}}}
+/* Milkdrop ca strat peste orice: YouTube, clipuri, scene. Canvasul WebGL stă deasupra cu „screen”:
+   negrul dispare, doar lumina se adaugă, deci merge și peste YouTube (pe care aplicația nu-l poate citi) */
+function mdOverTick(){
+  requestAnimationFrame(mdOverTick);
+  const k=clamp(S.mdOver||0,0,1),off=!k||sleeping||(S.scene==='milkdrop'&&zones.length===1);
+  if(off){if(MD.cv&&MD.cv.parentNode)MD.cv.remove();return;}
+  if(!MD.st)mdLoad();if(MD.st!==2)return;
+  mdConnect();
+  const ov=MD.cv;
+  if(!ov.parentNode){ov.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;mix-blend-mode:screen;z-index:1';ov.setAttribute('aria-hidden','true');document.body.appendChild(ov);}
+  ov.style.opacity=String(.25+.75*k);
+  const sc=Math.min(1,1024/Math.max(innerWidth,innerHeight)),tw=Math.max(64,Math.round(innerWidth*sc)),th=Math.max(64,Math.round(innerHeight*sc));
+  if(ov.width!==tw||ov.height!==th){ov.width=tw;ov.height=th;try{MD.viz.setRendererSize(tw,th);}catch(e){}}
+  mdAutoTick();mdRender();
+}
+requestAnimationFrame(mdOverTick);
 SCENE_DRAW.milkdrop=drawMilkdrop;
 CTX.milkdrop={clouds:'Intensitatea culorilor',density:null,starSize:null,speed:'Viteza animației (doar pentru restul efectelor)'};
 /* pe Milkdrop, schimbările pe frază (Mod DJ, petrecere) trec la alt preset, nu la altă scenă */
 function mdOnlyZone(){return MD.st===2&&zones.length===1&&S.scene==='milkdrop';}
-{const _ca=cycleAllZones;cycleAllZones=function(){if(mdOnlyZone()&&S.mdAuto){mdPick(mdRandName(),2.2);return;}return _ca.apply(this,arguments);};}
-{const _dc=djChange;djChange=function(big,t){if(mdOnlyZone()&&S.mdAuto){lastCycle=t;mdPick(mdRandName(),big?.6:2.4);if(big)toast('🎧 Drop!',1200);return;}return _dc.apply(this,arguments);};}
+function mdOverOn(){return S.mdOver>0&&MD.st===2&&S.mdAuto;}
+{const _ca=cycleAllZones;cycleAllZones=function(){if(mdOnlyZone()&&S.mdAuto){mdPick(mdRandName(),2.2);return;}if(mdOverOn())mdPick(mdRandName(),2.2);return _ca.apply(this,arguments);};}
+{const _dc=djChange;djChange=function(big,t){if(mdOnlyZone()&&S.mdAuto){lastCycle=t;mdPick(mdRandName(),big?.6:2.4);if(big)toast('🎧 Drop!',1200);return;}if(mdOverOn())mdPick(mdRandName(),big?.6:2.4);return _dc.apply(this,arguments);};}
 function mdFavToggle(){
   if(MD.st!==2||!MD.cur)return;
   const L=(S.mdFav||[]).slice(),i=L.indexOf(MD.cur);
@@ -14455,7 +14475,7 @@ function mdRenderList(){
 }
 /* ---- UI ---- */
 function syncV50(){
-  const gen=GEN_SCENES.includes(S.scene),md=S.scene==='milkdrop';
+  const gen=GEN_SCENES.includes(S.scene),md=S.scene==='milkdrop'||S.mdOver>0;
   document.querySelectorAll('[data-only="seed"]').forEach(el=>el.classList.toggle('hide',!gen));
   document.querySelectorAll('[data-only="milkdrop"]').forEach(el=>el.classList.toggle('hide',!md));
   const n=seedOf(S.scene),so=$('seedOut');if(so)so.textContent=n?'Varianta #'+n:'Originalul';
@@ -14469,6 +14489,8 @@ function syncV50(){
     b.setAttribute('aria-pressed',String(nm===MD.cur));b.onclick=()=>{if(MD.st===2)mdPick(nm,1.2);else S.mdLast=nm;};ml.appendChild(b);});}
   const fo=$('mdFavOnlyBtn');if(fo)fo.setAttribute('aria-pressed',String(!!S.mdFavOnly));
   if($('mdList')&&!$('mdList').hidden){const sc=$('mdItems').scrollTop;mdRenderList();$('mdItems').scrollTop=sc;}
+  const mo=$('mdOver');if(mo&&document.activeElement!==mo)mo.value=Math.round((S.mdOver||0)*100);
+  const moo=$('mdOverOut');if(moo)moo.textContent=S.mdOver>0?Math.round(S.mdOver*100)+'%':'oprit';
   const tr=$('trails');if(tr&&document.activeElement!==tr){tr.value=Math.round(S.trails*100);}
   const to=$('trailsOut');if(to)to.textContent=S.trails>0?Math.round(S.trails*100)+'%':'oprite';
   document.querySelectorAll('[data-gen]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gen===S.genStyle)));
@@ -14497,6 +14519,7 @@ $('mdFavOnlyBtn').onclick=()=>{S.mdFavOnly=!S.mdFavOnly;syncV50();saveSoon();
   const n=(S.mdFav||[]).length;toast(S.mdFavOnly?(n>=2?'Schimbările automate aleg doar din cele '+n+' preferate.':'Păstrează cel puțin 2 preseturi cu ☆, apoi rotația le folosește doar pe ele.'):'Rotația alege iar din toate preseturile.',2800);};
 $('mdTextBtn').onclick=()=>{const t=($('mdText').value||'').trim();if(!t)return;if(MD.st!==2){toast('Pornește întâi scena Milkdrop.',1800);return;}try{MD.viz.launchSongTitleAnim(t);}catch(e){}wake();};
 $('mdText').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('mdTextBtn').click();}};
+$('mdOver').oninput=e=>{const was=S.mdOver>0;S.mdOver=(+e.target.value)/100;if(!was&&S.mdOver>0)toast(MD.st===2?'Milkdrop e acum strat peste tot ce rulează, inclusiv YouTube.':'Încarc Milkdrop ca strat peste tot ce rulează…',2400);syncV50();saveSoon();wake();};
 $('trails').oninput=e=>{S.trails=(+e.target.value)/100;syncV50();saveSoon();wake();};
 $('genBtn').onclick=()=>{if(GEN.on)genStop();else genStart(false);wake();};
 $('genNew').onclick=()=>{genStart(true);wake();};
