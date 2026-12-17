@@ -243,6 +243,30 @@ body.gaming #ui,body.gaming .panel,body.gaming #toast,body.gaming #hint,body.gam
 .gb.go{background:#e8ecff;color:#0a0c1c;border-color:#e8ecff}
 .gb:focus-visible,.gc:focus-visible,.gbig:focus-visible{outline:2px solid #8fa2ff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#gTime.hot{animation:none}}
+#mind{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:rgba(0,0,0,.72);color:#fff;font:16px/1.4 system-ui,sans-serif;touch-action:none;transition:background .8s}
+#mind[hidden]{display:none}#mind.dim{background:rgba(2,3,10,.86)}#mind.deep{background:rgba(1,1,6,.95)}
+body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{display:none!important}
+#mCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none}
+#mTop{position:relative;z-index:2;text-align:center;pointer-events:none;max-width:94vw}
+.mq{font:600 clamp(18px,3.2vh,28px)/1.3 system-ui,sans-serif;color:#e8ecff;text-shadow:0 2px 12px #000}.mq small{display:block;font-weight:400;font-size:.62em;color:#aab0d8;margin-top:4px}
+#mMid{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:0;pointer-events:none}
+#mMid>*{pointer-events:auto}
+#mind.arh1 #mMid{align-items:flex-end;padding-right:3vw;box-sizing:border-box}#mind.arh1 .mtext{max-width:min(560px,44vw)}
+#mind.arh3 #mMid{justify-content:flex-end}#mind.arh3 .mtext{max-height:31vh}
+.mtext{text-align:left}.mtext h2 small{font-size:.58em;font-weight:500}
+.mq2{font:600 clamp(18px,2.8vh,24px)/1.35 Georgia,serif;color:#ffe3a8!important;margin:12px 0!important}
+.mview{margin-top:60vh}
+#mIn{position:relative;z-index:2;width:min(780px,94vw);margin:6px 0}#mIn[hidden]{display:none}
+#mIn textarea{width:100%;box-sizing:border-box;min-height:62px;padding:10px 14px;border-radius:14px;border:1px solid rgba(160,170,255,.3);background:rgba(14,16,34,.92);color:#fff;font:500 17px/1.4 system-ui,sans-serif;resize:vertical}
+#mIn .grow{margin:6px 0 0}
+#mBar{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.mcard{max-height:72vh}.mpick{grid-template-columns:1fr 1fr}
+.mbar{display:grid;grid-template-columns:minmax(120px,1fr) 2fr auto;gap:10px;align-items:center;margin:8px 0 0}.mbar i{height:10px;border-radius:6px;background:linear-gradient(90deg,#ffd25a var(--w),rgba(255,255,255,.08) var(--w))}
+.mex{margin:2px 0 6px!important;font-size:13px}
+.mrow{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#d4d8f4}
+.mgal{display:flex;flex-wrap:wrap;gap:6px}
+.gc[disabled]{opacity:.5;cursor:default}
+
 </style>
 </head>
 <body>
@@ -295,7 +319,8 @@ body.gaming #ui,body.gaming .panel,body.gaming #toast,body.gaming #hint,body.gam
     <p class="note">Stilurile desenate ale aplicației (pixel, bloom, desen) nu pot intra în video: YouTube nu lasă nicio aplicație să-i citească pixelii. Aici ai stiluri făcute de browser direct pe video, plus straturi peste el. Contrastul și culorile din Aspect → Calitate imagine se aplică și pe video.</p>
     <p class="note" style="margin:10px 0 0"><b>Lista ta</b> · atinge ca să pornești</p>
     <div class="ytSaved"></div>
-    <div class="ytRow"><button class="chip preset" data-ysrc="v:jfKfPfyJRdk" onclick="ytStart('v:jfKfPfyJRdk')">📻 Exemplu: radio lofi live<small>ca să vezi cum arată</small></button></div>
+    <p class="note" style="margin:10px 0 0"><b>Recomandate</b> · canale care arată bine pe perete, la o atingere</p>
+    <div class="ytRow ytRec"><button class="chip preset" data-ysrc="live:UCSJ4gkVC6NrvII8umztf0Ow" onclick="ytStart('live:UCSJ4gkVC6NrvII8umztf0Ow')">📻 Lofi Girl<small>radio live · fundal</small></button><button class="chip preset" data-ysrc="live:UCOxqgCwgOqC2lMqC5PYz_Dg" onclick="ytStart('live:UCOxqgCwgOqC2lMqC5PYz_Dg')">☕ Chillhop<small>radio live · jazz lofi</small></button><button class="chip preset" data-ysrc="up:UC4lp9Emg1ci8eo2eDkB-Tag" onclick="ytStart('up:UC4lp9Emg1ci8eo2eDkB-Tag')">🌲 Nature Relaxation Films<small>natură filmată 4K</small></button><button class="chip preset" data-ysrc="up:UCg72Hd6UZAgPBAUZplnmPMQ" onclick="ytStart('up:UCg72Hd6UZAgPBAUZplnmPMQ')">🏔️ 4K Relaxation Channel<small>peisaje + muzică calmă</small></button><button class="chip preset" data-ysrc="up:UC9GoqHypa-SDrGPMyeBkjKw" onclick="ytStart('up:UC9GoqHypa-SDrGPMyeBkjKw')">🌀 Michael Sealey<small>hipnoză și somn</small></button><button class="chip preset" data-ysrc="up:UCqPYhcdFgrlUXiGmPRAej1w" onclick="ytStart('up:UCqPYhcdFgrlUXiGmPRAej1w')">🌙 Jason Stephenson<small>meditații ghidate pentru somn</small></button><button class="chip preset" data-ysrc="up:UCFKE7WVJfvaHW5q283SxchA" onclick="ytStart('up:UCFKE7WVJfvaHW5q283SxchA')">🧘 Yoga With Adriene<small>yoga, corp</small></button><button class="chip preset" data-ysrc="up:UC7IcJI8PUf5Z3zKxnZvTBog" onclick="ytStart('up:UC7IcJI8PUf5Z3zKxnZvTBog')">🧠 The School of Life<small>psihologie, relații, sens</small></button><button class="chip preset" data-ysrc="up:UCsXVk37bltHxD1rDPwtNM8Q" onclick="ytStart('up:UCsXVk37bltHxD1rDPwtNM8Q')">🪐 Kurzgesagt<small>știință animată</small></button></div>
     <details class="ytHelp"><summary>💡 Cum pun ce am eu pe YouTube?</summary>
       <ol>
         <li><b>Cel mai simplu: un playlist „Proiector”.</b> În aplicația YouTube: Biblioteca → Playlist nou, setat <b>Public</b> sau <b>Nelistat</b>. Distribuie → Copiază linkul → lipește aici o singură dată.</li>
@@ -996,6 +1021,14 @@ body.gaming #ui,body.gaming .panel,body.gaming #toast,body.gaming #hint,body.gam
   <div id="gBar"></div>
 </div>
 
+<div id="mind" hidden role="dialog" aria-label="Introspecție">
+  <canvas id="mCv" aria-hidden="true"></canvas>
+  <div id="mTop" aria-live="polite"></div>
+  <div id="mMid"></div>
+  <div id="mIn" hidden></div>
+  <div id="mBar"></div>
+</div>
+
 <nav id="ui" aria-label="Controale">
   <div id="nowBar"><button id="prevBtn" aria-label="Clipul anterior">‹</button><button id="nowBtn" title="Ce rulează acum"><span id="nowLbl">–</span></button><button id="nextBtn" aria-label="Clipul următor">›</button></div>
   <button id="themeBtn" aria-expanded="false" aria-controls="themePanel">
@@ -1016,6 +1049,9 @@ body.gaming #ui,body.gaming .panel,body.gaming #toast,body.gaming #hint,body.gam
   <button id="gameBtn" title="Jocuri cu prietenii">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
     Jocuri</button>
+  <button id="mindBtn" title="Introspecție: scanare corporală, arhetipuri, arde grija, jurnal de pete">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 1 9-9c0 3.3-2.4 5.5-5.2 5.5-2.6 0-4.3-1.9-4.3-4.1 0-1.9 1.4-3.4 3.2-3.4 1.6 0 2.7 1.2 2.7 2.6"/></svg>
+    Introspecție</button>
   <button id="timBtn" title="Stingere (timer)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg>
     <span id="timLbl">Stingere: oprit</span></button>
@@ -13212,6 +13248,407 @@ addEventListener('keydown',e=>{if(!G.on)return;
   else if(e.key==='Enter'||e.key===' '){const go=bar.querySelector('.go');if(go){e.preventDefault();go.click();}}
 },true);
 })();
+
+/* ================= Introspecție (solo): scanare corporală, arhetipuri, arde grija, jurnal de pete =================
+   Un strat separat peste proiecție, ca la Jocuri. Scena rulează dedesubt, estompată. */
+(function(){
+const $m=id=>document.getElementById(id);
+const root=$m('mind'),cv=$m('mCv'),cx=cv.getContext('2d'),top=$m('mTop'),mid=$m('mMid'),inp=$m('mIn'),bar=$m('mBar');
+const TAU=Math.PI*2,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let W=0,H=0,DPR=1,raf=0,mode='menu',T0=0;
+const M={on:false};
+/* ---------- jurnal local (rămâne doar pe tabletă) ---------- */
+let J={scan:[],arh:[],pete:[],voice:true,scanMin:10,peteCol:'lumina'};
+try{const o=JSON.parse(localStorage.getItem('pa_mind')||'{}');J=Object.assign(J,o);}catch(_){}
+function jsave(){for(const k of ['scan','arh','pete'])if(J[k].length>300)J[k]=J[k].slice(-300);try{localStorage.setItem('pa_mind',JSON.stringify(J));}catch(_){try{toast('Memoria tabletei e plină: exportă jurnalul.',3000);}catch(e){}}}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const fdate=s=>{const d=new Date(s);return isNaN(d)?s:d.toLocaleDateString('ro-RO',{day:'numeric',month:'short'});};
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+/* ---------- sunet ---------- */
+let AC=null;
+function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(_){}return AC;}
+function bell(f,d,v){const a=ac();if(!a)return;const t=a.currentTime;[1,2.01,3.02].forEach((m,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*m;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime((v||.12)/(i+1),t+.02);g.gain.exponentialRampToValueAtTime(.0005,t+d/(i+1));o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05);});}
+/* ---------- voce (dacă tableta are voce românească) ---------- */
+let roVoice=null;
+function findVoice(){try{const v=speechSynthesis.getVoices();roVoice=v.find(x=>/^ro/i.test(x.lang))||null;}catch(_){roVoice=null;}}
+try{findVoice();speechSynthesis.addEventListener('voiceschanged',findVoice);}catch(_){}
+function say(t){if(!J.voice||!roVoice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=roVoice;u.lang=roVoice.lang;u.rate=.86;u.pitch=.95;u.volume=.9;speechSynthesis.speak(u);}catch(_){}}
+function hush(){try{speechSynthesis.cancel();}catch(_){}}
+/* ---------- pânza ---------- */
+function size(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cx.setTransform(DPR,0,0,DPR,0,0);SC.key='';}
+addEventListener('resize',()=>{if(M.on)size();});
+function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-(loop.lt||t))/1000);loop.lt=t;cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
+  try{if(mode==='scan')scanFrame(t/1000,dt);else if(mode==='arh')arhFrame(t/1000,dt);else if(mode==='burn')burnFrame(t/1000,dt);else if(mode==='pete')peteFrame(t/1000,dt);else menuFrame(t/1000);}catch(e){console.warn('introspecție:',e);}}
+function btns(list){bar.innerHTML='';list.forEach(([t,fn,cls])=>{const b=document.createElement('button');b.className='gb'+(cls?' '+cls:'');b.innerHTML=t;b.onclick=e=>{e.stopPropagation();fn();};bar.appendChild(b);});}
+function setTop(h){top.innerHTML=h||'';}
+function hideIn(){inp.hidden=true;inp.innerHTML='';}
+/* fundal liniștit: câteva puncte de lumină care plutesc */
+const DUST=Array.from({length:40},(_,i)=>{const r=rng(i*977+3);return{x:r(),y:r(),s:.5+r()*1.6,p:r()*TAU,v:.004+r()*.01};});
+function dust(t,a){cx.save();for(const d of DUST){const y=(d.y-t*d.v)%1,yy=(y<0?y+1:y)*H,al=(a||.35)*(.5+.5*Math.sin(t*.7+d.p));cx.fillStyle='rgba(200,210,255,'+al.toFixed(3)+')';cx.beginPath();cx.arc(d.x*W,yy,d.s,0,TAU);cx.fill();}cx.restore();}
+
+/* ================= MENIU ================= */
+function menu(){mode='menu';hush();burnStopSound();hideIn();cv.style.pointerEvents='none';root.className='';
+  setTop('');
+  const lastA=J.arh.length?J.arh[J.arh.length-1]:null,lastS=J.scan.length?J.scan[J.scan.length-1]:null;
+  mid.innerHTML='<div class="gcard mcard"><h2>Introspecție</h2><p class="gdim">Pentru tine. Totul rămâne doar pe tabletă.</p><div class="gpick mpick">'+
+   '<button class="gbig" data-f="scan"><span>🫁</span>Scanare corporală<small>O siluetă pe perete se luminează zonă cu zonă, în ritmul respirației. '+(lastS?'Ultima: '+fdate(lastS.d)+'.':'5, 10 sau 15 minute.')+'</small></button>'+
+   '<button class="gbig" data-f="arh"><span>🃏</span>Arhetipuri<small>O carte pe zi sau trei cărți. Fiecare vine cu o întrebare, nu cu o predicție. '+(lastA?'Ultima: '+esc(ARH[lastA.ids[lastA.ids.length-1]].n)+'.':'')+'</small></button>'+
+   '<button class="gbig" data-f="burn"><span>🔥</span>Arde grija<small>Scrii pe foaie ce te apasă, o aprinzi și o privești cum se face scrum. Nu se salvează nimic.</small></button>'+
+   '<button class="gbig" data-f="pete"><span>🖋️</span>Jurnal de pete<small>Pete de cerneală. Scrii ce vezi. În timp, îți arată temele care revin. '+(J.pete.length?J.pete.length+' până acum.':'')+'</small></button>'+
+   '</div><div class="grow"><button class="gc" data-f="exp">⬇ Salvează jurnalul (fișier)</button></div></div>';
+  btns([['Închide',close]]);}
+function menuFrame(t){dust(t,.4);}
+mid.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;e.stopPropagation();const f=b.dataset.f;
+  if(f==='scan')scanSetup();else if(f==='arh')arhSetup();else if(f==='burn')burnSetup();else if(f==='pete')peteStart();else if(f==='exp')exportJ();
+  else if(f.startsWith('sm:')){J.scanMin=+f.slice(3);jsave();scanSetup();}
+  else if(f==='voice'){J.voice=!J.voice;jsave();scanSetup();}
+  else if(f.startsWith('arh:'))arhDraw(f.slice(4));
+  else if(f==='arhist')arhHistory();
+  else if(f.startsWith('ac:')){ARS.focus=+f.slice(3);arhText();}
+  else if(f==='petet')peteThemes();
+  else if(f.startsWith('pv:'))peteView(+f.slice(3));});
+function exportJ(){try{const b=new Blob([JSON.stringify(J,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='jurnal-introspectie-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);}catch(_){}}
+
+/* ================= 1. SCANARE CORPORALĂ ================= */
+const SCAN=[
+ ['tălpi','Tălpile','Simte contactul cu podeaua: greutate, căldură, răcoare. Doar observă.'],
+ ['gambe','Gambele','Poate tensiune, poate nimic. Și nimic e o informație.'],
+ ['genunchi','Genunchii','Lasă-i să fie moi. Nu trebuie să țină nimic acum.'],
+ ['coapse','Coapsele','Simte cât de greu se lasă în jos.'],
+ ['bazin','Bazinul','Locul pe care stai. Lasă greutatea să coboare.'],
+ ['burtă','Burta','Lasă-o să se ridice la inspir, fără s-o strângi.'],
+ ['piept','Pieptul','Inima bate fără ajutorul tău. Observă ritmul.'],
+ ['mâini','Mâinile','Degetele, palmele. Furnicături, căldură, puls.'],
+ ['brațe','Brațele','Lasă-le grele, ca și cum n-ar mai avea nimic de ținut.'],
+ ['umeri','Umerii','Aici se adună de obicei ziua. La expir, lasă-i să coboare un centimetru.'],
+ ['gât','Gâtul','Înghite o dată. Observă gâtul și ceafa.'],
+ ['față','Fața','Maxilarul, limba, spațiul dintre sprâncene. Descleștează.'],
+ ['creștet','Creștetul','Imaginează-ți o lumină caldă care coboară de aici în tot corpul.'],
+ ['tot','Tot corpul','Tot corpul, deodată. Ești aici. Trei respirații lente.']];
+const SC={key:'',parts:null,sil:null,reg:{},i:0,start:0,paused:false,pauseAt:0,phase:'setup',stepT:0,chosen:-1,spoke:-1};
+function capsule(p,x1,y1,x2,y2,r){const a=Math.atan2(y2-y1,x2-x1);p.moveTo(x1+Math.cos(a+Math.PI/2)*r,y1+Math.sin(a+Math.PI/2)*r);p.arc(x1,y1,r,a+Math.PI/2,a+Math.PI*1.5);p.arc(x2,y2,r,a-Math.PI/2,a+Math.PI/2);p.closePath();}
+function scanGeom(){const k=W+'x'+H;if(SC.key===k)return;SC.key=k;const bh=H*.84,u=bh,ox=W/2,oy=H*.08;
+  const X=v=>ox+v*u,Y=v=>oy+v*u,R=v=>v*u;const P={};const mk=n=>P[n]=P[n]||new Path2D();
+  const ell=(n,x,y,rx,ry)=>{const p=mk(n);p.moveTo(X(x)+R(rx),Y(y));p.ellipse(X(x),Y(y),R(rx),R(ry),0,0,TAU);};
+  const cap=(n,a,b,c,d,r)=>capsule(mk(n),X(a),Y(b),X(c),Y(d),R(r));
+  const poly=(n,pts)=>{const p=mk(n);pts.forEach((q,i)=>i?p.lineTo(X(q[0]),Y(q[1])):p.moveTo(X(q[0]),Y(q[1])));p.closePath();};
+  ell('creștet',0,.038,.047,.036);ell('față',0,.082,.046,.05);
+  {const p=mk('gât');p.roundRect?p.roundRect(X(-.025),Y(.115),R(.05),R(.06),R(.012)):p.rect(X(-.025),Y(.115),R(.05),R(.06));}
+  cap('umeri',-.118,.19,.118,.19,.036);
+  poly('piept',[[-.128,.18],[.128,.18],[.108,.32],[-.108,.32]]);
+  poly('burtă',[[-.108,.318],[.108,.318],[.097,.44],[-.097,.44]]);
+  poly('bazin',[[-.097,.438],[.097,.438],[.118,.5],[.1,.54],[-.1,.54],[-.118,.5]]);
+  for(const s of [-1,1]){cap('brațe',s*.137,.2,s*.167,.355,.031);cap('brațe',s*.167,.355,s*.191,.5,.025);ell('mâini',s*.199,.55,.025,.044);
+    cap('coapse',s*.062,.52,s*.068,.73,.047);ell('genunchi',s*.068,.748,.038,.04);cap('gambe',s*.068,.77,s*.072,.94,.033);ell('tălpi',s*.083,.968,.043,.021);}
+  P.tot=new Path2D();for(const n in P)if(n!=='tot')P.tot.addPath(P[n]);
+  SC.parts=P;SC.reg={};
+  const mk2=()=>{const c=document.createElement('canvas');c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const q=c.getContext('2d');q.setTransform(DPR,0,0,DPR,0,0);return[c,q];};
+  const [uc,ug]=mk2();ug.fillStyle='rgb(34,44,104)';for(const n in P)if(n!=='tot')ug.fill(P[n]);
+  const [s,g]=mk2();g.setTransform(1,0,0,1,0,0);g.shadowColor='rgba(110,145,255,.95)';g.shadowBlur=Math.min(W,H)*.03*DPR;g.drawImage(uc,0,0);g.shadowBlur=0;g.drawImage(uc,0,0);
+  g.globalCompositeOperation='source-atop';const gr=g.createLinearGradient(0,0,0,s.height);gr.addColorStop(0,'rgba(140,165,255,.22)');gr.addColorStop(1,'rgba(60,80,170,.05)');g.fillStyle=gr;g.fillRect(0,0,s.width,s.height);SC.sil=s;}
+function scanReg(i){const n=SCAN[i][0];if(SC.reg[n])return SC.reg[n];const s=document.createElement('canvas');s.width=Math.round(W*DPR);s.height=Math.round(H*DPR);const g=s.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
+  g.fillStyle='rgb(255,196,128)';g.shadowColor='rgb(255,170,90)';g.shadowBlur=Math.min(W,H)*.05;const parts=n==='tot'?Object.keys(SC.parts).filter(k=>k!=='tot'):[n];for(let k=0;k<2;k++)for(const q of parts)g.fill(SC.parts[q]);return SC.reg[n]=s;}
+function breath(t){const c=10,p=((t%c)+c)%c;if(p<4){const k=p/4;return{v:.5-.5*Math.cos(k*Math.PI),inh:true,left:4-p};}const k=(p-4)/6;return{v:.5+.5*Math.cos(k*Math.PI),inh:false,left:10-p};}
+function scanSetup(){mode='scan';SC.phase='setup';hush();hideIn();scanGeom();root.className='dim';cv.style.pointerEvents='none';setTop('');
+  const has=!!roVoice,hist=J.scan.slice(-7);
+  let insight='';if(hist.length>=3){const cnt={};hist.forEach(h=>{if(h.reg)cnt[h.reg]=(cnt[h.reg]||0)+1;});const best=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+    if(best&&best[1]>=2)insight='<p class="gdim">În ultimele '+hist.length+' scanări, <b>'+esc(best[0])+'</b> a ieșit în față de '+best[1]+' ori. Acolo ține corpul tău ziua.</p>';}
+  mid.innerHTML='<div class="gcard"><h2>🫁 Scanare corporală</h2><p>Așază-te sau întinde-te. Poți închide ochii: zona se aprinde pe perete'+(has?' și vocea te ghidează':'')+'. Respiră: 4 secunde inspir, 6 expir.</p>'+
+   '<div class="grow"><span>Durată</span>'+[5,10,15].map(m=>'<button class="gc'+(J.scanMin===m?' on':'')+'" data-f="sm:'+m+'">'+m+' min</button>').join('')+'</div>'+
+   '<div class="grow"><button class="gc'+(J.voice&&has?' on':'')+'" data-f="voice"'+(has?'':' disabled')+'>🔈 Voce '+(has?(J.voice?'pornită':'oprită'):': tableta nu are voce în română')+'</button></div>'+
+   (hist.length?'<p class="gdim">Ultimele: '+hist.map(h=>fdate(h.d)+(h.reg?' · '+esc(h.reg):'')).join(' — ')+'</p>':'')+insight+'</div>';
+  btns([['▶ Începe',scanGo,'go'],['Meniu',menu]]);}
+function scanGo(){SC.phase='intro';SC.i=0;SC.start=performance.now()/1000;SC.paused=false;SC.spoke=-1;mid.innerHTML='';root.className='dim deep';
+  say('Așază-te comod. Respiră. Inspir patru secunde, expir șase.');bell(392,2.5,.08);
+  btns([['⏸ Pauză',scanPause],['⏭',()=>scanJump(1)],['■ Oprește',scanEnd]]);}
+function scanStepDur(){return J.scanMin*60/SCAN.length;}
+function scanPause(){if(SC.phase!=='run'&&SC.phase!=='intro')return;SC.paused=!SC.paused;const now=performance.now()/1000;
+  if(SC.paused){SC.pauseAt=now;hush();}else SC.start+=now-SC.pauseAt;bar.firstChild.innerHTML=SC.paused?'▶ Continuă':'⏸ Pauză';}
+function scanJump(){const now=performance.now()/1000;if(SC.paused)scanPause();if(SC.phase==='intro'){SC.start=now-8;return;}const sd=scanStepDur(),i=Math.floor((now-SC.start-8)/sd);SC.start=now-8-(i+1)*sd;}
+function scanFrame(t,dt){scanGeom();if(SC.phase==='setup'){dust(t,.3);cx.globalAlpha=.6;cx.drawImage(SC.sil,0,0,W,H);cx.globalAlpha=1;return;}
+  const now=performance.now()/1000,el=(SC.paused?SC.pauseAt:now)-SC.start,b=breath(SC.paused?SC.pauseAt:now);
+  if(SC.phase==='intro'){if(el>8)SC.phase='run';}
+  let i=-1,k=0;if(SC.phase==='run'||SC.phase==='end'){const sd=scanStepDur(),e2=el-8;i=Math.min(SCAN.length-1,Math.max(0,Math.floor(e2/sd)));k=Math.min(1,(e2-i*sd)/1.5);
+    if(SC.phase==='run'&&e2>=sd*SCAN.length){scanDone();return;}
+    if(i!==SC.spoke&&SC.phase==='run'){SC.spoke=i;SC.i=i;bell(i===SCAN.length-1?523:440,2.2,.06);say(SCAN[i][1]+'. '+SCAN[i][2]);}}
+  /* siluetă care respiră ușor */
+  const sc=1+.008*b.v;cx.save();cx.translate(W/2,H*.5);cx.scale(sc,sc);cx.translate(-W/2,-H*.5);cx.drawImage(SC.sil,0,0,W,H);
+  if(i>=0){const R=scanReg(i);cx.globalAlpha=Math.min(1,k)*(.35+.6*b.v);cx.drawImage(R,0,0,W,H);cx.globalCompositeOperation='lighter';cx.globalAlpha*=.5;cx.drawImage(R,0,0,W,H);cx.globalCompositeOperation='source-over';cx.globalAlpha=1;}
+  cx.restore();
+  /* textul */
+  const fs=Math.max(16,Math.min(W,H)*.032);cx.textAlign='center';cx.fillStyle='rgba(225,230,255,.92)';
+  if(i>=0){cx.font='700 '+Math.round(fs*1.5)+'px system-ui,sans-serif';cx.fillText(SCAN[i][1],W*.2,H*.42);cx.font='400 '+Math.round(fs*.82)+'px system-ui,sans-serif';cx.fillStyle='rgba(200,206,240,.8)';
+    wrapText(SCAN[i][2],W*.2,H*.42+fs*1.4,W*.3,fs*1.15);}
+  else{cx.font='600 '+Math.round(fs)+'px system-ui,sans-serif';cx.fillText('Așază-te comod. Urmează-ți respirația.',W/2,H*.05+fs);}
+  cx.font='600 '+Math.round(fs*1.1)+'px system-ui,sans-serif';cx.fillStyle='rgba(255,214,160,'+(.45+.5*b.v).toFixed(2)+')';cx.fillText(SC.paused?'Pauză':b.inh?'Inspiră':'Expiră',W*.8,H*.46);
+  cx.font='400 '+Math.round(fs*.7)+'px system-ui,sans-serif';cx.fillStyle='rgba(180,186,220,.6)';cx.fillText(Math.ceil(b.left)+'',W*.8,H*.46+fs*1.3);
+  if(i>=0){const n=SCAN.length,bw=Math.min(W*.5,520),bx=W/2-bw/2,by=H-12;cx.fillStyle='rgba(255,255,255,.08)';cx.fillRect(bx,by,bw,3);cx.fillStyle='rgba(255,200,140,.6)';cx.fillRect(bx,by,bw*(i+k)/n,3);}}
+function wrapText(s,x,y,maxW,lh){const w=s.split(' ');let line='',yy=y;for(const v of w){const t=line?line+' '+v:v;if(cx.measureText(t).width>maxW&&line){cx.fillText(line,x,yy);line=v;yy+=lh;}else line=t;}if(line)cx.fillText(line,x,yy);return yy;}
+function scanDone(){SC.phase='end';hush();bell(523,3,.08);say('Gata. Unde ai simțit cel mai mult? Atinge zona pe perete.');root.className='dim';cv.style.pointerEvents='auto';
+  setTop('<div class="mq">Unde ai simțit cel mai mult? <small>Atinge zona pe siluetă.</small></div>');
+  btns([['Nicăieri anume',()=>scanSave(''),''],['Meniu',menu]]);}
+function scanEnd(){const el=performance.now()/1000-SC.start-8;if(el>scanStepDur()*SCAN.length*.5)scanDone();else scanSetup();}
+function scanSave(reg){J.scan.push({d:new Date().toISOString(),min:J.scanMin,reg:reg||''});jsave();cv.style.pointerEvents='none';setTop('');
+  try{toast(reg?'Notat: '+reg+'.':'Notat.',1600);}catch(_){}scanSetup();}
+cv.addEventListener('click',e=>{if(mode==='scan'&&SC.phase==='end'){const x=e.clientX,y=e.clientY;
+  for(let k=0;k<SCAN.length-1;k++){const n=SCAN[k][0];cx.setTransform(DPR,0,0,DPR,0,0);if(cx.isPointInPath(SC.parts[n],x*DPR,y*DPR)){scanSave(n);return;}}}
+  else if(mode==='burn')burnTap(e);});
+
+/* ================= 2. ARHETIPURI ================= */
+const ARH=[
+ {n:'Nebunul',k:'Începutul',g:'cliff',c:['#13294b','#f2c14e'],e:'Saltul în necunoscut, fără garanții.',l:'curaj, joacă, încredere',u:'nesăbuință, fuga de responsabilitate',q:['Ce ai începe dacă n-ar trebui să fie perfect de la început?','Unde aștepți garanții înainte de primul pas?','Ce ar face acum varianta ta de 8 ani?']},
+ {n:'Magicianul',k:'Puterea de a face',g:'inf',c:['#3b0f3f','#ffcf6a'],e:'Ai deja uneltele. Contează să le folosești.',l:'inițiativă, talent pus în practică',u:'manipulare, energie risipită',q:['Ce unealtă ai și n-o folosești?','Ce ai putea transforma azi din idee în faptă, în 20 de minute?','Unde îți subestimezi puterea?']},
+ {n:'Preoteasa',k:'Intuiția',g:'moon2',c:['#0e1f3d','#b9c8ff'],e:'Știi mai mult decât poți explica.',l:'ascultare interioară, tăcere',u:'retragere, secrete care apasă',q:['Ce știi deja, dar nu-ți spui cu voce tare?','Când ți-a dat ultima dată intuiția dreptate?','De ce liniște ai nevoie săptămâna asta?']},
+ {n:'Împărăteasa',k:'Grija care hrănește',g:'flower',c:['#173b22','#ffb3c7'],e:'Ce cultivi crește.',l:'abundență, grijă, simțuri',u:'sufocare, a te uita pe tine',q:['Cum ai avea grijă de tine dacă ai fi propriul tău copil?','Ce plăcere simplă ți-ai interzis în ultima vreme?','Ce crește în viața ta chiar acum?']},
+ {n:'Împăratul',k:'Structura',g:'crown',c:['#3d1111','#ffb36b'],e:'Granițe și ordine care te țin, nu te închid.',l:'disciplină, protecție, limite',u:'rigiditate, control',q:['Ce graniță ai nevoie să pui?','Ce structură mică ți-ar ușura viața?','Unde controlul tău e de fapt frică?']},
+ {n:'Învățătorul',k:'Tradiția',g:'key',c:['#2b2410','#e8d08a'],e:'Ce ai primit de la alții și ce alegi să păstrezi.',l:'înțelepciune, mentori',u:'dogmă, a trăi după regulile altora',q:['Ce regulă moștenită nu mai e a ta?','De la cine ai învățat cel mai mult despre viață?','Ce ai putea preda tu altcuiva?']},
+ {n:'Îndrăgostiții',k:'Alegerea',g:'vesica',c:['#3a1230','#ff9ec4'],e:'Iubirea e și o decizie, nu doar un sentiment.',l:'conexiune, valori aliniate',u:'dependență, alegeri amânate',q:['Ce alegere amâni de prea mult timp?','Ce relație te face mai mult tu însuți?','Ce valoare nu negociezi într-o relație?']},
+ {n:'Carul',k:'Voința',g:'arrow',c:['#102a3a','#7fd6ff'],e:'Direcție aleasă, forțe opuse ținute în frâu.',l:'focus, avânt',u:'forțare, agresivitate',q:['Ce două părți din tine trag în direcții opuse?','Unde vrei să ajungi peste 3 luni, concret?','La ce ai renunța ca să mergi mai repede?']},
+ {n:'Forța',k:'Blândețea puternică',g:'heart',c:['#3b1a08','#ffa45a'],e:'Puterea adevărată nu strigă.',l:'curaj calm, autocontrol',u:'reprimare, a înghiți tot',q:['Ce instinct din tine ai nevoie să-l îmblânzești, nu să-l omori?','Când ai fost blând și puternic în același timp?','Ce i-ai spune criticului tău interior, calm?']},
+ {n:'Pustnicul',k:'Căutarea interioară',g:'lantern',c:['#141a2e','#ffd98a'],e:'Retragerea care luminează.',l:'reflecție, înțelepciune',u:'izolare, fugă de oameni',q:['Ce întrebare porți cu tine de mult?','De ce ai nevoie să te retragi o seară?','Ce ai vedea dacă ai încetini?']},
+ {n:'Roata',k:'Schimbarea',g:'wheel',c:['#26153d','#c9a8ff'],e:'Nimic nu stă pe loc. Nici greul.',l:'cicluri, noroc, adaptare',u:'fatalism, a aștepta să se întâmple',q:['Ce ciclu se repetă în viața ta?','Ce s-a schimbat în bine anul ăsta, chiar și puțin?','Ce poți controla din ce se învârte acum?']},
+ {n:'Dreptatea',k:'Adevărul',g:'scales',c:['#0f2b2b','#9fe8dc'],e:'Cauză, efect, onestitate.',l:'echilibru, responsabilitate',u:'judecată aspră, mai ales cu tine',q:['Unde ești mai dur cu tine decât ai fi cu un prieten?','Ce adevăr ai nevoie să recunoști?','Ce e corect, nu perfect, în situația asta?']},
+ {n:'Spânzuratul',k:'Altă perspectivă',g:'invert',c:['#12243a','#8fc1ff'],e:'Când nu mai poți împinge, schimbă unghiul.',l:'pauză, predare, înțelegere nouă',u:'sacrificiu inutil, blocaj',q:['Cum ar arăta problema ta privită invers?','Ce ai câștiga dacă ai renunța să forțezi?','Ce aștepți, de fapt?']},
+ {n:'Transformarea',k:'Sfârșitul care eliberează',g:'butterfly',c:['#160f1f','#d6b3ff'],e:'Ceva se încheie ca să încapă altceva.',l:'închideri, renaștere',u:'agățare de ce s-a terminat',q:['Ce s-a terminat deja, dar încă ții în brațe?','Ce versiune a ta e gata să plece?','Ce ar putea începe dacă lași asta să se încheie?']},
+ {n:'Cumpătarea',k:'Echilibrul',g:'cups',c:['#0f2a33','#9be7ff'],e:'Măsura potrivită, amestecată cu răbdare.',l:'armonie, vindecare',u:'exces, extreme',q:['Unde trăiești în extreme: totul sau nimic?','Ce ar însemna „destul” azi?','Ce două părți din viața ta au nevoie să se amestece mai bine?']},
+ {n:'Umbra',k:'Ce nu vrei să vezi',g:'shadow',c:['#0a0a12','#b07cff'],e:'Ce respingi la alții e adesea și în tine.',l:'energie recuperată, onestitate',u:'dependențe, rușine',q:['Ce te enervează cel mai tare la alții? Unde e asta și în tine?','Ce dorință ascunzi chiar și de tine?','De ce ți-e rușine și poate n-ar trebui?']},
+ {n:'Turnul',k:'Prăbușirea',g:'tower',c:['#2a0d0d','#ff7a4a'],e:'Ce e construit pe fals cade. Și asta eliberează.',l:'trezire bruscă, adevăr',u:'haos, frica de schimbare',q:['Ce structură din viața ta stă pe o minciună mică?','Ce s-a dărâmat și a fost, de fapt, bine?','Ce ai reconstrui altfel?']},
+ {n:'Steaua',k:'Speranța',g:'star',c:['#0b1d3d','#a8e4ff'],e:'După furtună, liniștea și direcția.',l:'vindecare, inspirație',u:'visare fără faptă',q:['Ce îți dă speranță chiar acum?','Ce vis vechi merită reluat?','Ce ai nevoie să vindeci ca să mergi mai departe?']},
+ {n:'Luna',k:'Necunoscutul',g:'moon',c:['#0d1230','#dfe3ff'],e:'Nu tot ce vezi noaptea e real. Nici tot ce simți.',l:'imaginație, vise, intuiție',u:'anxietate, iluzii',q:['Ce frică ar arăta mai mică la lumina zilei?','Ce vis ți-a rămas în minte în ultima vreme?','Ce poveste îți spui care poate nu e adevărată?']},
+ {n:'Soarele',k:'Bucuria',g:'sun',c:['#3a2306','#ffd84a'],e:'Claritate, căldură, a fi văzut.',l:'vitalitate, reușită',u:'a te ascunde de lumină',q:['Când te-ai simțit ultima dată complet tu?','Ce bucurie simplă ai putea avea azi?','Ce reușită n-ai sărbătorit?']},
+ {n:'Chemarea',k:'Trezirea',g:'rays',c:['#1d1636','#ffc6e6'],e:'Ceva te cheamă să devii mai mult tu.',l:'vocație, iertare, renaștere',u:'autocritică, a ignora chemarea',q:['Ce te cheamă de ani de zile?','Ce ți-ai ierta din trecut?','Ce ai face dacă ai crede că meriți?']},
+ {n:'Lumea',k:'Întregul',g:'wreath',c:['#0d2a1c','#9df0b8'],e:'Un ciclu complet. Ești întreg, și cu cicatrici.',l:'împlinire, integrare',u:'teama de final, lucruri neterminate',q:['Ce ai încheiat cu bine și nu ți-ai recunoscut?','Ce înseamnă pentru tine să fii întreg?','Care e următorul cerc pe care vrei să-l începi?']}];
+const ROMAN=['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
+const POS3=['Ce las în urmă','Ce trăiesc acum','Spre ce merg'];
+const ARS={ids:[],spread:'1',t0:0,focus:0,q:[],phase:'setup'};
+function arhSetup(){mode='arh';ARS.phase='setup';ARS.ids=[];hideIn();root.className='dim';cv.style.pointerEvents='none';setTop('');
+  const td=J.arh.filter(a=>a.d.slice(0,10)===today()&&a.spread==='1').pop();
+  const cnt={};J.arh.forEach(a=>a.ids.forEach(i=>cnt[i]=(cnt[i]||0)+1));const fav=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  mid.innerHTML='<div class="gcard"><h2>🃏 Arhetipuri</h2><p>22 de arhetipuri, ca niște oglinzi. Nu prezic nimic: fiecare carte vine cu o întrebare pentru tine.</p>'+
+   '<div class="gpick"><button class="gbig" data-f="arh:1"><span>🂠</span>Cartea zilei<small>'+(td?'Azi ai tras deja: <b>'+esc(ARH[td.ids[0]].n)+'</b>. O poți revedea.':'O singură carte, o singură întrebare.')+'</small></button>'+
+   '<button class="gbig" data-f="arh:3"><span>🂠🂠🂠</span>Trei cărți<small>Ce las în urmă · ce trăiesc acum · spre ce merg.</small></button></div>'+
+   (J.arh.length?'<div class="grow"><button class="gc" data-f="arhist">📖 Cărțile tale ('+J.arh.length+')</button></div>':'')+
+   (fav&&fav[1]>=3?'<p class="gdim">Cartea care îți apare cel mai des: <b>'+esc(ARH[fav[0]].n)+'</b> ('+fav[1]+' ori).</p>':'')+'</div>';
+  btns([['Meniu',menu]]);}
+function arhDraw(sp){ARS.spread=sp;const td=J.arh.filter(a=>a.d.slice(0,10)===today()&&a.spread==='1').pop();
+  if(sp==='1'&&td){ARS.ids=td.ids.slice();ARS.q=td.q.slice();ARS.saved=J.arh.indexOf(td);}
+  else{const pool=ARH.map((_,i)=>i);ARS.ids=[];for(let k=0;k<+sp;k++){const j=Math.floor(Math.random()*pool.length);ARS.ids.push(pool.splice(j,1)[0]);}
+    ARS.q=ARS.ids.map(i=>Math.floor(Math.random()*3));ARS.saved=-1;}
+  ARS.t0=performance.now()/1000;ARS.focus=ARS.ids.length-1;ARS.phase='show';mid.innerHTML='';root.className='dim arh'+sp;bell(330,2.4,.06);setTimeout(()=>{if(mode==='arh'&&ARS.phase==='show')arhText();},sp==='1'?1500:2600);
+  btns([['Meniu',menu]]);}
+function arhText(){const i=ARS.ids[ARS.focus],a=ARH[i],q=a.q[ARS.q[ARS.focus]];const many=ARS.ids.length>1;
+  const ent=ARS.saved>=0?J.arh[ARS.saved]:null,ans=ent&&ent.ans?ent.ans[ARS.focus]||'':'';
+  mid.innerHTML='<div class="gcard mtext">'+(many?'<div class="grow">'+ARS.ids.map((id,k)=>'<button class="gc'+(k===ARS.focus?' on':'')+'" data-f="ac:'+k+'">'+POS3[k]+'</button>').join('')+'</div>':'')+
+   '<h2>'+ROMAN[i]+' · '+esc(a.n)+' <small class="gdim">'+esc(a.k)+'</small></h2><p class="mq2">'+esc(q)+'</p><p>'+esc(a.e)+'</p><p class="gdim">Lumina: '+esc(a.l)+' · Umbra: '+esc(a.u)+'</p></div>';
+  inp.hidden=false;inp.innerHTML='<textarea id="mAns" rows="2" placeholder="Răspunsul tău, dacă vrei (poți scrie de mână cu S Pen-ul în căsuță)">'+esc(ans)+'</textarea>';
+  const ta=$m('mAns');ta.addEventListener('keydown',e=>e.stopPropagation());
+  btns([['↻ Altă întrebare',()=>{ARS.q[ARS.focus]=(ARS.q[ARS.focus]+1)%3;arhText();}],['💾 Păstrează în jurnal',arhSave,'go'],['Meniu',menu]]);}
+function arhSave(){const ta=$m('mAns'),v=ta?ta.value.trim():'';let ent=ARS.saved>=0?J.arh[ARS.saved]:null;
+  if(!ent){ent={d:new Date().toISOString(),spread:ARS.spread,ids:ARS.ids.slice(),q:ARS.q.slice(),ans:[]};J.arh.push(ent);ARS.saved=J.arh.length-1;}
+  ent.q=ARS.q.slice();ent.ans=ent.ans||[];ent.ans[ARS.focus]=v;jsave();try{toast('Păstrat în jurnal.',1400);}catch(_){}
+  if(ARS.ids.length>1&&ARS.focus<ARS.ids.length-1){ARS.focus++;arhText();}}
+function arhHistory(){ARS.phase='hist';hideIn();const L=J.arh.slice(-30).reverse();
+  mid.innerHTML='<div class="gcard mtext"><h2>📖 Cărțile tale</h2>'+L.map(a=>'<div class="mrow"><b>'+fdate(a.d)+'</b> · '+a.ids.map((i,k)=>esc(ARH[i].n)+(a.ans&&a.ans[k]?': <i>„'+esc(a.ans[k])+'”</i>':'')).join(' · ')+'</div>').join('')+'</div>';
+  btns([['Înapoi',arhSetup],['Meniu',menu]]);}
+/* desenul cărților */
+function cardRect(k,n){const h=Math.min(H*(n>1?.42:.66),W*(n>1?.24:.5)*1.6),w=h*.6;const gap=w*.18,tot=n*w+(n-1)*gap;
+  const x=n>1?W/2-tot/2+k*(w+gap):W*.27-w/2,y=n>1?H*.035:H/2-h/2-H*.03;return{x,y,w,h};}
+function arhFrame(t){dust(t,.35);if(ARS.phase!=='show')return;const n=ARS.ids.length,el=t-ARS.t0;
+  for(let k=0;k<n;k++){const r=cardRect(k,n),d=el-(n>1?k*.45:0)-.3,f=Math.max(0,Math.min(1,d/.9)),flip=Math.cos(f*Math.PI),front=f>.5,fl=Math.sin(t*.8+k)*4;
+    cx.save();cx.translate(r.x+r.w/2,r.y+r.h/2+fl);cx.scale(Math.max(.02,Math.abs(flip)),1);cx.translate(-r.w/2,-r.h/2);
+    if(front)drawFront(ARS.ids[k],r.w,r.h,t,k===ARS.focus);else drawBack(r.w,r.h,t);cx.restore();
+  }}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();}
+function drawBack(w,h,t){const g=cx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#1a1f4a');g.addColorStop(1,'#0b0d24');rr(0,0,w,h,w*.06);cx.fillStyle=g;cx.fill();
+  cx.strokeStyle='rgba(230,200,120,.7)';cx.lineWidth=Math.max(1,w*.012);cx.stroke();cx.save();cx.translate(w/2,h/2);cx.strokeStyle='rgba(230,200,120,.45)';
+  for(let i=1;i<6;i++){cx.beginPath();cx.arc(0,0,w*.07*i,0,TAU);cx.stroke();}for(let i=0;i<12;i++){const a=i/12*TAU+t*.1;cx.beginPath();cx.moveTo(Math.cos(a)*w*.07,Math.sin(a)*w*.07);cx.lineTo(Math.cos(a)*w*.38,Math.sin(a)*w*.38);cx.stroke();}cx.restore();}
+function drawFront(i,w,h,t,foc){const a=ARH[i],g=cx.createLinearGradient(0,0,0,h);g.addColorStop(0,a.c[0]);g.addColorStop(1,'#05060d');
+  cx.shadowColor=a.c[1];cx.shadowBlur=foc?w*.12:w*.05;rr(0,0,w,h,w*.06);cx.fillStyle=g;cx.fill();cx.shadowBlur=0;
+  cx.strokeStyle=a.c[1];cx.globalAlpha=.85;cx.lineWidth=Math.max(1,w*.012);cx.stroke();rr(w*.05,w*.05,w*.9,h-w*.1,w*.04);cx.globalAlpha=.45;cx.stroke();cx.globalAlpha=1;
+  cx.fillStyle=a.c[1];cx.textAlign='center';cx.font='600 '+Math.round(w*.085)+'px Georgia,serif';cx.fillText(ROMAN[i],w/2,w*.17);
+  cx.font='700 '+Math.round(w*.095)+'px Georgia,serif';cx.fillText(a.n.toUpperCase(),w/2,h-w*.16);cx.font='400 '+Math.round(w*.06)+'px Georgia,serif';cx.globalAlpha=.75;cx.fillText(a.k,w/2,h-w*.08);cx.globalAlpha=1;
+  cx.save();cx.translate(w/2,h*.47);const s=w*.3;cx.strokeStyle=a.c[1];cx.fillStyle=a.c[1];cx.lineWidth=Math.max(1.2,w*.014);cx.lineCap='round';cx.lineJoin='round';cx.shadowColor=a.c[1];cx.shadowBlur=w*.04;
+  glyph(a.g,s,t);cx.restore();
+  for(let k=0;k<8;k++){const r=rng(i*31+k),px=w*(.12+r()*.76),py=h*(.2+r()*.55),al=.25+.25*Math.sin(t*1.5+k*1.7);cx.fillStyle='rgba(255,255,255,'+al.toFixed(2)+')';cx.beginPath();cx.arc(px,py,w*.006,0,TAU);cx.fill();}}
+function star(n,r1,r2,rot){cx.beginPath();for(let k=0;k<n*2;k++){const r=k%2?r2:r1,a=rot+k*Math.PI/n;k?cx.lineTo(Math.cos(a)*r,Math.sin(a)*r):cx.moveTo(Math.cos(a)*r,Math.sin(a)*r);}cx.closePath();}
+function glyph(g,s,t){const L=(a,b,c,d)=>{cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke();},C=(x,y,r,f)=>{cx.beginPath();cx.arc(x,y,r,0,TAU);f?cx.fill():cx.stroke();};
+  switch(g){
+  case'cliff':L(-s,s*.5,s*.2,s*.5);L(s*.2,s*.5,s*.3,s);C(s*.55,-s*.55,s*.2);C(-s*.2,s*.32,s*.07,1);L(-s*.2,s*.39,-s*.2,s*.48);cx.beginPath();cx.moveTo(-s*.9,s*.2);cx.quadraticCurveTo(-s*.4,-s*.4,s*.1,-s*.1);cx.stroke();break;
+  case'inf':cx.beginPath();for(let k=0;k<=64;k++){const a=k/64*TAU,d=1+Math.sin(a)**2,x=s*.8*Math.cos(a)/d,y=s*.8*Math.sin(a)*Math.cos(a)/d;k?cx.lineTo(x,y):cx.moveTo(x,y);}cx.stroke();L(0,-s*.9,0,-s*.55);L(0,s*.55,0,s*.9);break;
+  case'moon2':L(-s*.75,-s,-s*.75,s);L(s*.75,-s,s*.75,s);cx.beginPath();cx.arc(0,0,s*.42,Math.PI*.35,Math.PI*1.65);cx.arc(s*.18,0,s*.34,Math.PI*1.75,Math.PI*.25,true);cx.closePath();cx.fill();break;
+  case'flower':for(let k=0;k<8;k++){cx.save();cx.rotate(k/8*TAU+t*.05);cx.beginPath();cx.ellipse(0,-s*.45,s*.17,s*.38,0,0,TAU);cx.stroke();cx.restore();}C(0,0,s*.16,1);break;
+  case'crown':cx.beginPath();cx.moveTo(-s*.8,s*.4);cx.lineTo(-s*.8,-s*.3);cx.lineTo(-s*.4,s*.05);cx.lineTo(0,-s*.6);cx.lineTo(s*.4,s*.05);cx.lineTo(s*.8,-s*.3);cx.lineTo(s*.8,s*.4);cx.closePath();cx.stroke();L(-s*.8,s*.6,s*.8,s*.6);C(0,-s*.75,s*.08,1);break;
+  case'key':C(0,-s*.55,s*.3);L(0,-s*.25,0,s*.9);L(0,s*.55,s*.3,s*.55);L(0,s*.8,s*.22,s*.8);break;
+  case'vesica':C(-s*.3,0,s*.55);C(s*.3,0,s*.55);break;
+  case'arrow':L(-s*.9,s*.4,s*.7,-s*.4);cx.beginPath();cx.moveTo(s*.85,-s*.48);cx.lineTo(s*.42,-s*.52);cx.lineTo(s*.62,-s*.15);cx.closePath();cx.fill();C(-s*.5,s*.75,s*.2);C(s*.3,s*.75,s*.2);break;
+  case'heart':cx.beginPath();cx.moveTo(0,s*.7);cx.bezierCurveTo(-s*1.1,0,-s*.5,-s*.75,0,-s*.25);cx.bezierCurveTo(s*.5,-s*.75,s*1.1,0,0,s*.7);cx.stroke();
+    cx.beginPath();const fl=Math.sin(t*3)*s*.04;cx.moveTo(0,s*.35);cx.quadraticCurveTo(-s*.25,s*.05,0,-s*.15+fl);cx.quadraticCurveTo(s*.25,s*.05,0,s*.35);cx.fill();break;
+  case'lantern':L(0,-s,0,-s*.6);rr(-s*.3,-s*.6,s*.6,s*.9,s*.08);cx.stroke();C(0,-s*.15,s*.12+Math.sin(t*4)*s*.015,1);L(-s*.85,s,s*.2,-s*.95);break;
+  case'wheel':cx.save();cx.rotate(t*.15);C(0,0,s*.85);C(0,0,s*.55);for(let k=0;k<8;k++){const a=k/8*TAU;L(Math.cos(a)*s*.15,Math.sin(a)*s*.15,Math.cos(a)*s*.85,Math.sin(a)*s*.85);}C(0,0,s*.12,1);cx.restore();break;
+  case'scales':L(0,-s*.9,0,s*.8);L(-s*.7,-s*.55,s*.7,-s*.55);L(-s*.4,s*.8,s*.4,s*.8);for(const d of [-1,1]){L(d*s*.7,-s*.55,d*s*.95,s*.05);L(d*s*.7,-s*.55,d*s*.45,s*.05);cx.beginPath();cx.arc(d*s*.7,s*.05,s*.25,0,Math.PI);cx.stroke();}break;
+  case'invert':cx.beginPath();cx.moveTo(-s*.6,-s*.5);cx.lineTo(s*.6,-s*.5);cx.lineTo(0,s*.55);cx.closePath();cx.stroke();C(0,s*.75,s*.18,1);L(-s,-s*.85,s,-s*.85);L(0,-s*.85,0,-s*.5);break;
+  case'butterfly':{const f=.85+.15*Math.sin(t*2);for(const d of [-1,1]){cx.beginPath();cx.ellipse(d*s*.42*f,-s*.25,s*.42*f,s*.32,d*.5,0,TAU);cx.stroke();cx.beginPath();cx.ellipse(d*s*.3*f,s*.35,s*.28*f,s*.24,-d*.4,0,TAU);cx.stroke();}L(0,-s*.55,0,s*.65);L(0,-s*.55,-s*.2,-s*.9);L(0,-s*.55,s*.2,-s*.9);}break;
+  case'cups':for(const d of [-1,1]){cx.beginPath();cx.moveTo(d*s*.9,-s*.5);cx.lineTo(d*s*.3,-s*.5);cx.quadraticCurveTo(d*s*.3,0,d*s*.6,s*.05);cx.quadraticCurveTo(d*s*.9,0,d*s*.9,-s*.5);cx.stroke();L(d*s*.6,s*.05,d*s*.6,s*.5);L(d*s*.45,s*.5,d*s*.75,s*.5);}
+    cx.beginPath();cx.moveTo(-s*.35,-s*.45);cx.quadraticCurveTo(0,-s*(1+.1*Math.sin(t*2)),s*.35,-s*.45);cx.stroke();break;
+  case'shadow':C(0,-s*.55,s*.22,1);cx.beginPath();cx.moveTo(-s*.3,-s*.25);cx.lineTo(s*.3,-s*.25);cx.lineTo(s*.2,s*.4);cx.lineTo(-s*.2,s*.4);cx.closePath();cx.fill();
+    cx.globalAlpha=.35;cx.beginPath();cx.moveTo(-s*.2,s*.4);cx.lineTo(s*.2,s*.4);cx.lineTo(s*1.1,s*1.05);cx.lineTo(s*.2,s*1.05);cx.closePath();cx.fill();cx.globalAlpha=1;break;
+  case'tower':cx.beginPath();cx.moveTo(-s*.35,s*.95);cx.lineTo(-s*.28,-s*.55);cx.lineTo(s*.28,-s*.55);cx.lineTo(s*.35,s*.95);cx.stroke();cx.beginPath();cx.moveTo(-s*.4,-s*.55);cx.lineTo(0,-s*.95);cx.lineTo(s*.4,-s*.55);cx.stroke();
+    if(Math.sin(t*1.3)>.6){cx.beginPath();cx.moveTo(s*.9,-s);cx.lineTo(s*.35,-s*.55);cx.lineTo(s*.55,-s*.5);cx.lineTo(s*.1,-s*.1);cx.stroke();}rr(-s*.08,-s*.3,s*.16,s*.25,s*.05);cx.stroke();break;
+  case'star':cx.save();cx.rotate(t*.05);star(8,s*.85,s*.3,0);cx.fill();cx.restore();for(let k=0;k<6;k++){const a=k/6*TAU;cx.save();cx.translate(Math.cos(a)*s*1.05,Math.sin(a)*s*1.05);star(5,s*.1,s*.04,-Math.PI/2);cx.fill();cx.restore();}break;
+  case'moon':cx.beginPath();cx.arc(0,0,s*.7,Math.PI*.2,Math.PI*1.8);cx.arc(s*.32,0,s*.55,Math.PI*1.68,Math.PI*.32,true);cx.closePath();cx.fill();for(let k=0;k<5;k++){const r=rng(k+7);C(s*(r()*1.6-.6),s*(r()*1.6-.8),s*.03,1);}break;
+  case'sun':cx.save();cx.rotate(t*.08);for(let k=0;k<16;k++){const a=k/16*TAU,l=k%2?.8:1;L(Math.cos(a)*s*.48,Math.sin(a)*s*.48,Math.cos(a)*s*l,Math.sin(a)*s*l);}cx.restore();C(0,0,s*.38,1);break;
+  case'rays':cx.beginPath();cx.arc(0,s*.35,s*.45,Math.PI,0);cx.fill();L(-s,s*.35,s,s*.35);for(let k=0;k<9;k++){const a=Math.PI+(k+.5)/9*Math.PI,p=.6+.15*Math.sin(t*2+k);L(Math.cos(a)*s*.55,s*.35+Math.sin(a)*s*.55,Math.cos(a)*s*(p+.4),s*.35+Math.sin(a)*s*(p+.4));}break;
+  case'wreath':cx.beginPath();cx.ellipse(0,0,s*.55,s*.85,0,0,TAU);cx.stroke();for(let k=0;k<18;k++){const a=k/18*TAU,x=Math.cos(a)*s*.55,y=Math.sin(a)*s*.85;cx.beginPath();cx.ellipse(x,y,s*.1,s*.05,a+1,0,TAU);cx.fill();}star(5,s*.22,s*.09,-Math.PI/2);cx.stroke();break;}}
+
+/* ================= 3. ARDE GRIJA ================= */
+const BR={strokes:[],cur:null,pen:false,paper:null,ink:null,phase:'write',p:0,ign:null,map:null,GW:0,GH:0,emb:[],txt:'',done:0,snd:null};
+function paperRect(){const w=Math.min(W*.7,H*1.0),h=Math.min(H*.6,w*.68);return{x:W/2-w/2,y:H*.14,w,h};}
+function burnSetup(){mode='burn';BR.phase='write';BR.strokes=[];BR.cur=null;BR.txt='';BR.emb=[];BR.paper=null;BR.done=0;burnStopSound();root.className='dim deep';cv.style.pointerEvents='auto';
+  setTop('<div class="mq">Scrie pe foaie ce te apasă. <small>Cu S Pen-ul direct pe ecran, sau cu tastatura. Nu se salvează nimic.</small></div>');mid.innerHTML='';
+  inp.hidden=true;inp.innerHTML='<textarea id="mWorry" rows="2" placeholder="Sau scrie aici cu tastatura…"></textarea>';
+  const ta=$m('mWorry');ta.addEventListener('keydown',e=>e.stopPropagation());ta.addEventListener('input',()=>{BR.txt=ta.value;});
+  btns([['⌨ Tastatură',()=>{inp.hidden=!inp.hidden;if(!inp.hidden)$m('mWorry').focus();}],['↶',()=>{BR.strokes.pop();}],['🔥 Arde',burnReady,'go'],['Meniu',menu]]);}
+cv.addEventListener('pointerdown',e=>{if(mode!=='burn'||BR.phase!=='write')return;if(e.pointerType==='pen')BR.pen=true;if(BR.pen&&e.pointerType==='touch')return;
+  const r=paperRect();if(e.clientX<r.x||e.clientX>r.x+r.w||e.clientY<r.y||e.clientY>r.y+r.h)return;e.preventDefault();e.stopPropagation();try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  BR.cur={w:(e.pointerType==='pen'&&e.pressure?(.55+e.pressure):1)*Math.max(2.5,r.w*.006),p:[[e.clientX-r.x,e.clientY-r.y]]};BR.strokes.push(BR.cur);});
+cv.addEventListener('pointermove',e=>{if(!BR.cur)return;e.stopPropagation();const r=paperRect(),evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const v of evs)BR.cur.p.push([v.clientX-r.x,v.clientY-r.y]);});
+const brUp=()=>{BR.cur=null;};cv.addEventListener('pointerup',brUp);cv.addEventListener('pointercancel',brUp);
+function makePaper(w,h){const c=document.createElement('canvas');c.width=Math.round(w*DPR);c.height=Math.round(h*DPR);const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
+  const gr=g.createRadialGradient(w*.45,h*.4,w*.1,w/2,h/2,w*.75);gr.addColorStop(0,'#efe3c8');gr.addColorStop(1,'#cdb98f');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  const r=rng(42);for(let k=0;k<1400;k++){g.fillStyle='rgba(120,90,50,'+(r()*.08).toFixed(3)+')';g.fillRect(r()*w,r()*h,1+r()*2,1+r()*2);}
+  g.strokeStyle='rgba(120,140,190,.18)';g.lineWidth=1;for(let y=h*.16;y<h*.95;y+=h*.085){g.beginPath();g.moveTo(w*.06,y);g.lineTo(w*.94,y);g.stroke();}
+  return c;}
+function drawInk(g,w,h){g.strokeStyle='#1d140e';g.lineCap='round';g.lineJoin='round';
+  for(const s of BR.strokes){if(!s.p.length)continue;g.lineWidth=s.w;g.beginPath();g.moveTo(s.p[0][0],s.p[0][1]);if(s.p.length===1)g.lineTo(s.p[0][0]+.1,s.p[0][1]);for(let i=1;i<s.p.length;i++){const a=s.p[i-1],b=s.p[i];g.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2);}g.stroke();}
+  if(BR.txt.trim()){const fs=Math.max(18,Math.min(h*.1,w*.06));g.font='italic 500 '+Math.round(fs)+'px "Segoe Script","Bradley Hand","Dancing Script",cursive,Georgia,serif';g.fillStyle='#1d140e';g.textAlign='left';
+    const words=BR.txt.trim().split(/\s+/);let line='',y=h*.16+fs*.2;for(const v of words){const t=line?line+' '+v:v;if(g.measureText(t).width>w*.84&&line){g.fillText(line,w*.08,y);line=v;y+=fs*1.25;}else line=t;}if(line)g.fillText(line,w*.08,y);}}
+function burnReady(){if(!BR.strokes.length&&!BR.txt.trim()){try{toast('Scrie întâi ceva pe foaie.',1600);}catch(_){}return;}
+  inp.hidden=true;BR.phase='light';setTop('<div class="mq">Atinge foaia acolo unde vrei s-o aprinzi.</div>');btns([['Înapoi',()=>{BR.phase='write';setTop('<div class="mq">Scrie pe foaie ce te apasă.</div>');burnSetupBar();}],['Meniu',menu]]);}
+function burnSetupBar(){btns([['⌨ Tastatură',()=>{inp.hidden=!inp.hidden;}],['↶',()=>{BR.strokes.pop();}],['🔥 Arde',burnReady,'go'],['Meniu',menu]]);}
+function vnoise(GW,GH,seed){const r=rng(seed),o=new Float32Array(GW*GH);const oct=[[6,.55],[14,.3],[34,.15]];
+  for(const [n,a] of oct){const gw=n+2,gh=Math.ceil(n*GH/GW)+2,gr=new Float32Array(gw*gh);for(let i=0;i<gr.length;i++)gr[i]=r();
+    for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const fx=x/GW*n,fy=y/GW*n,ix=fx|0,iy=fy|0,tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);
+      const v=gr[iy*gw+ix]*(1-sx)*(1-sy)+gr[iy*gw+ix+1]*sx*(1-sy)+gr[(iy+1)*gw+ix]*(1-sx)*sy+gr[(iy+1)*gw+ix+1]*sx*sy;o[y*GW+x]+=v*a;}}return o;}
+function burnTap(e){if(BR.phase!=='light')return;const r=paperRect(),x=e.clientX-r.x,y=e.clientY-r.y;if(x<0||y<0||x>r.w||y>r.h)return;
+  const GW=180,GH=Math.round(180*r.h/r.w),N=vnoise(GW,GH,Math.random()*1e9|0),map=new Float32Array(GW*GH),ix=x/r.w*GW,iy=y/r.h*GH,md=Math.hypot(GW,GH);let mx=0;
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const d=Math.hypot(i-ix,(j-iy)*1.15)/md,up=(j<iy?(iy-j)/GH*-.12:0);const v=d*1.25+N[j*GW+i]*.38+up;map[j*GW+i]=v;if(v>mx)mx=v;}
+  BR.map=map;BR.GW=GW;BR.GH=GH;BR.max=mx;BR.p=Math.max(0,(N[Math.floor(iy)*GW+Math.floor(ix)]*.38)-.02);BR.phase='burn';BR.mask=document.createElement('canvas');BR.mask.width=GW;BR.mask.height=GH;BR.mg=BR.mask.getContext('2d');
+  BR.img=BR.mg.createImageData(GW,GH);BR.chc=document.createElement('canvas');BR.chc.width=GW;BR.chc.height=GH;BR.cg=BR.chc.getContext('2d');BR.cimg=BR.cg.createImageData(GW,GH);BR.emc=document.createElement('canvas');BR.emc.width=GW;BR.emc.height=GH;BR.eg=BR.emc.getContext('2d');BR.eimg=BR.eg.createImageData(GW,GH);
+  setTop('');btns([['Meniu',menu]]);burnSound();}
+function burnFrame(t,dt){const r=paperRect();
+  if(!BR.paper||BR.paper.w!==r.w){BR.paper={w:r.w,c:makePaper(r.w,r.h)};}
+  if(BR.phase==='write'||BR.phase==='light'){cx.save();cx.translate(r.x,r.y);cx.shadowColor='rgba(0,0,0,.6)';cx.shadowBlur=30;cx.drawImage(BR.paper.c,0,0,r.w,r.h);cx.shadowBlur=0;drawInk(cx,r.w,r.h);
+    if(BR.phase==='light'){cx.strokeStyle='rgba(255,170,80,'+(.4+.3*Math.sin(t*4)).toFixed(2)+')';cx.lineWidth=3;cx.strokeRect(-4,-4,r.w+8,r.h+8);}cx.restore();return;}
+  if(BR.phase==='burn'||BR.phase==='after'){
+    if(BR.phase==='burn'){BR.p+=dt*BR.max/7.5;if(BR.p>BR.max+.06){BR.phase='after';BR.done=t;burnStopSound();setTimeout(burnAfter,900);}}
+    const {GW,GH,map}=BR,d=BR.img.data,ed=BR.eimg.data,cd=BR.cimg.data,p=BR.p,fl=t*9;let live=0;
+    for(let k=0,n=GW*GH;k<n;k++){const v=map[k]-p,o=k*4;
+      if(v>.045){d[o+3]=255;ed[o+3]=0;cd[o+3]=0;live++;}
+      else if(v>0){const c=v/.045;d[o+3]=255;cd[o]=32;cd[o+1]=16;cd[o+2]=6;cd[o+3]=(1-c)*235;const e=(1-c)*.9;ed[o]=255;ed[o+1]=120+60*Math.sin(fl+k);ed[o+2]=30;ed[o+3]=e*e*200;live++;}
+      else if(v>-.02){const c=1+v/.02;d[o+3]=0;ed[o]=255;ed[o+1]=90+40*Math.sin(fl*1.3+k*.7);ed[o+2]=20;ed[o+3]=c*255;}
+      else{d[o+3]=0;ed[o+3]=0;}if(v<=0)cd[o+3]=0;}
+    BR.mg.putImageData(BR.img,0,0);BR.eg.putImageData(BR.eimg,0,0);BR.cg.putImageData(BR.cimg,0,0);
+    if(!BR.tmp||BR.tmp.width!==Math.round(r.w*DPR)){BR.tmp=document.createElement('canvas');BR.tmp.width=Math.round(r.w*DPR);BR.tmp.height=Math.round(r.h*DPR);BR.tg=BR.tmp.getContext('2d');}
+    const g=BR.tg;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,BR.tmp.width,BR.tmp.height);g.drawImage(BR.paper.c,0,0);g.setTransform(DPR,0,0,DPR,0,0);drawInk(g,r.w,r.h);g.setTransform(1,0,0,1,0,0);
+    /* arsura maro peste foaie: canalul RGB al măștii, apoi decupajul după alfa */
+    g.imageSmoothingEnabled=true;g.globalAlpha=1;
+    g.globalCompositeOperation='destination-in';g.drawImage(BR.mask,0,0,BR.tmp.width,BR.tmp.height);
+    g.globalCompositeOperation='source-atop';g.drawImage(BR.chc,0,0,BR.tmp.width,BR.tmp.height);g.globalAlpha=.85;g.drawImage(BR.emc,0,0,BR.tmp.width,BR.tmp.height);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+    cx.save();cx.translate(r.x,r.y);cx.drawImage(BR.tmp,0,0,r.w,r.h);cx.globalCompositeOperation='lighter';cx.globalAlpha=.9;cx.drawImage(BR.emc,0,0,r.w,r.h);cx.globalAlpha=.5;cx.drawImage(BR.emc,-r.w*.004,-r.h*.012,r.w*1.008,r.h*1.008);cx.restore();cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
+    /* scântei și cenușă */
+    if(BR.phase==='burn'){for(let s=0;s<10;s++){const k=(Math.random()*GW*GH)|0,v=map[k]-p;if(v<0&&v>-.02){BR.emb.push({x:r.x+(k%GW+.5)/GW*r.w,y:r.y+((k/GW|0)+.5)/GH*r.h,vx:(Math.random()-.5)*20,vy:-20-Math.random()*50,l:0,L:1.5+Math.random()*2.5,s:1+Math.random()*2.2,ash:Math.random()<.45});}}}
+    for(const e of BR.emb){e.l+=dt;e.vy-=dt*(e.ash?4:14);e.vx+=(Math.random()-.5)*dt*40;e.x+=e.vx*dt;e.y+=e.vy*dt;}
+    BR.emb=BR.emb.filter(e=>e.l<e.L).slice(-500);
+    for(const e of BR.emb){const a=1-e.l/e.L;if(e.ash){cx.fillStyle='rgba(150,140,130,'+(a*.6).toFixed(2)+')';cx.fillRect(e.x,e.y,e.s*1.6,e.s);}else{cx.fillStyle='rgba(255,'+(140+90*a|0)+',60,'+a.toFixed(2)+')';cx.beginPath();cx.arc(e.x,e.y,e.s*a+.4,0,TAU);cx.fill();}}
+    if(BR.phase==='after'){const k=Math.min(1,(t-BR.done)/2.5);cx.textAlign='center';cx.fillStyle='rgba(255,226,190,'+(k*.9).toFixed(2)+')';cx.font='700 '+Math.round(Math.min(W,H)*.07)+'px system-ui,sans-serif';cx.fillText('S-a dus.',W/2,H*.42);}}}
+function burnAfter(){if(mode!=='burn')return;setTop('<div class="mq" style="margin-top:56vh">Respiră o dată adânc. <small>Dacă grija revine, o mai arzi o dată. E normal.</small></div>');btns([['Încă una',burnSetup,'go'],['Meniu',menu]]);}
+function burnSound(){const a=ac();if(!a)return;try{const n=a.sampleRate*9,buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);let b=0;
+  for(let i=0;i<n;i++){const w=Math.random()*2-1;b=b*.97+w*.03;const env=Math.min(1,i/(a.sampleRate*.8))*Math.min(1,(n-i)/(a.sampleRate*1.5));let c=0;if(Math.random()<.0009)c=(Math.random()*2-1)*.9;d[i]=(b*1.6+c+w*.04)*env;}
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type='lowpass';f.frequency.value=2600;g.gain.value=.5;s.connect(f).connect(g).connect(a.destination);s.start();BR.snd={s,g};}catch(_){}}
+function burnStopSound(){if(BR.snd){try{const a=ac();BR.snd.g.gain.setTargetAtTime(0,a.currentTime,.3);BR.snd.s.stop(a.currentTime+1.2);}catch(_){}BR.snd=null;}}
+
+/* ================= 4. JURNAL DE PETE ================= */
+const PCOL={lumina:{bg:null,a:'236,226,206',b:'255,170,120',n:'Lumină pe întuneric'},clasic:{bg:'#ece7dc',a:'18,16,20',b:'18,16,20',n:'Clasic, negru pe alb'},culoare:{bg:'#ece7dc',a:'22,18,26',b:'196,40,48',n:'Negru și roșu'},pastel:{bg:'#f1ece2',a:'90,140,200',b:'235,140,150',n:'Pastel'}};
+const TONES=['liniștit','jucăuș','cald','ciudat','neliniștit','trist','amenințător'];
+const PT={seed:0,c:null,rot:0,t0:0,first:0,tone:'',view:-1};
+function inkblot(seed,col){const w=900,h=680,hw=w/2,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),r=rng(seed);
+  const LW=150,LH=Math.round(LW*h/hw);
+  const bumps=Array.from({length:4+(r()*5|0)},()=>({x:.15+r()*.85,y:.12+r()*.76,rx:.08+r()*.22,ry:.06+r()*.2,a:.25+r()*.45}));
+  const field=(sd,thr,envK)=>{const N=vnoise(LW,LH,sd),f=new Float32Array(LW*LH),ay=.78+r()*.15,ax=.8+r()*.2;
+    for(let y=0;y<LH;y++)for(let x=0;x<LW;x++){const dx=(LW-1-x)/LW,dy=(y/LH-.5)*2;let e=1-(dx/ax)**2*1.15-(dy/ay)**2;
+      for(const b of bumps){const qx=(dx-(1-b.x))/b.rx,qy=(y/LH-b.y)/b.ry;e+=b.a*Math.exp(-(qx*qx+qy*qy));}
+      f[y*LW+x]=N[y*LW+x]*.95+e*envK-thr;}return f;};
+  const layer=(color,sd,thr,envK,dens)=>{const f=field(sd,thr,envK),lo=document.createElement('canvas');lo.width=LW;lo.height=LH;const lg=lo.getContext('2d'),im=lg.createImageData(LW,LH);
+    for(let k=0;k<f.length;k++){const v=Math.max(0,Math.min(1,.5+f[k]*3.2));im.data[k*4+3]=v*255;}lg.putImageData(im,0,0);
+    const m=document.createElement('canvas');m.width=w;m.height=h;const q=m.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(lo,0,0,hw,h);
+    if(dens){for(let k=0;k<6;k++){const x=hw-r()*hw*.7,y=h*(.15+r()*.7),rad=hw*(.004+r()*.012);q.fillStyle='#000';q.beginPath();q.arc(x,y,rad,0,TAU);q.fill();}}
+    const D=q.getImageData(0,0,hw+1,h),d=D.data,[cr,cg,cb]=color.split(',').map(Number),N2=vnoise(LW,LH,sd+7);
+    for(let y=0;y<h;y++)for(let x=0;x<=hw;x++){const o=(y*(hw+1)+x)*4,a=d[o+3]/255,v=Math.max(0,Math.min(1,(a-.47)/.06));
+      const t=N2[Math.min(LH-1,(y/h*LH)|0)*LW+Math.min(LW-1,(x/hw*LW)|0)];d[o]=cr;d[o+1]=cg;d[o+2]=cb;d[o+3]=v*(dens?(150+105*Math.min(1,t*1.3)):230);}
+    q.clearRect(0,0,w,h);q.putImageData(D,0,0);q.save();q.translate(w,0);q.scale(-1,1);q.drawImage(m,0,0,hw+1,h,0,0,hw+1,h);q.restore();return m;};
+  const P=PCOL[col]||PCOL.lumina,s1=(r()*1e9)|0;g.drawImage(layer(P.a,s1,.98,.62,true),0,0);
+  if((col!=='clasic'&&col!=='lumina')||r()<.35)g.drawImage(layer(P.b,s1+99,1.34,.5,false),0,0);return c;}
+function peteStart(){mode='pete';PT.view=-1;PT.seed=(Math.random()*2**31)|0;PT.rot=0;PT.tone='';PT.c=inkblot(PT.seed,J.peteCol);PT.t0=performance.now()/1000;PT.first=0;root.className='dim deep';cv.style.pointerEvents='none';setTop('');mid.innerHTML='';
+  inp.hidden=false;inp.innerHTML='<textarea id="mSee" rows="2" placeholder="Ce vezi? Scrie primul lucru care îți vine. (S Pen: scrie de mână în căsuță)"></textarea>'+
+   '<div class="grow"><span>Cum se simte</span>'+TONES.map(x=>'<button class="gc" data-tone="'+x+'">'+x+'</button>').join('')+'</div>'+
+   '<div class="grow"><span>Culori</span>'+Object.entries(PCOL).map(([k,v])=>'<button class="gc'+(J.peteCol===k?' on':'')+'" data-pc="'+k+'">'+v.n+'</button>').join('')+'</div>';
+  const ta=$m('mSee');ta.addEventListener('keydown',e=>e.stopPropagation());ta.addEventListener('input',()=>{if(!PT.first)PT.first=performance.now()/1000-PT.t0;});
+  inp.querySelectorAll('[data-tone]').forEach(b=>b.onclick=e=>{e.stopPropagation();PT.tone=PT.tone===b.dataset.tone?'':b.dataset.tone;inp.querySelectorAll('[data-tone]').forEach(x=>x.classList.toggle('on',x.dataset.tone===PT.tone));});
+  inp.querySelectorAll('[data-pc]').forEach(b=>b.onclick=e=>{e.stopPropagation();J.peteCol=b.dataset.pc;jsave();PT.c=inkblot(PT.seed,J.peteCol);PT.t0=performance.now()/1000-1.4;inp.querySelectorAll('[data-pc]').forEach(x=>x.classList.toggle('on',x.dataset.pc===J.peteCol));});
+  btns([['↻ Rotește',()=>{PT.rot=(PT.rot+1)%4;}],['Altă pată',peteStart],['💾 Salvează',peteSave,'go'],['🧭 Teme'+(J.pete.length?' ('+J.pete.length+')':''),peteThemes],['Meniu',menu]]);}
+function peteSave(){const ta=$m('mSee'),v=ta?ta.value.trim():'';if(!v){try{toast('Scrie întâi ce vezi, chiar și un cuvânt.',1800);}catch(_){}return;}
+  J.pete.push({d:new Date().toISOString(),seed:PT.seed,col:J.peteCol,rot:PT.rot,txt:v.slice(0,400),tone:PT.tone,rt:Math.round((PT.first||0)*10)/10});jsave();
+  try{toast('Salvat. Încă una?',1400);}catch(_){}peteStart();}
+function peteFrame(t){const P=PCOL[(PT.view>=0?J.pete[PT.view].col:J.peteCol)]||PCOL.lumina,el=t-PT.t0,k=Math.min(1,el/1.8),e=1-Math.pow(1-k,3);
+  const bw=Math.min(W*.72,H*.54*900/680),bh=bw*680/900,cxp=W/2,cyp=H*.33;
+  if(P.bg){cx.save();cx.globalAlpha=.92*e;cx.fillStyle=P.bg;const pw=bw*1.08,ph=bh*1.1;rr(cxp-pw/2,cyp-ph/2,pw,ph,18);cx.fill();cx.restore();}
+  cx.save();cx.translate(cxp,cyp);cx.rotate((PT.view>=0?J.pete[PT.view].rot:PT.rot)*Math.PI/2);const sc=(.85+.15*e)*(1+.006*Math.sin(t*.6));cx.scale(sc,sc);cx.globalAlpha=e;
+  if(!P.bg){cx.shadowColor='rgba(255,230,200,.35)';cx.shadowBlur=20;}cx.drawImage(PT.c,-bw/2,-bh/2,bw,bh);cx.restore();cx.globalAlpha=1;}
+/* teme care revin */
+const STOP=new Set('si sau un o una unei unui de la in din cu pe ce care este e sunt am ai a al ale lui lor ei el ea eu tu noi voi se sa ca mai foarte doi doua niste ceva cineva parca pare cum fel sus jos lang langa intre dupa pentru prin spre fara iar dar insa daca nu da ma te ne va le li isi imi iti asta acesta aceasta acolo aici unde cand cat ori tot toate toti vad vede vazut ma'.split(' '));
+const THEMES=[
+ ['Oameni și fețe',['om ','omul','oamen','femei','barbat','baiat','fata ','fete','chip','persoan','cineva','siluet','mama','tata','bunic','copil','prieten','cuplu','pereche','doi oameni','vrajitoar','rege','regina','printes','calugar','dansat'],'Cine îți vine în minte când vezi fețe în pete?'],
+ ['Animale',['animal','fluture','liliac','pasar','caine','pisic','urs','lup ','lupi','lupul','vulpe','insect','gandac','paianjen','crab','peste','broasc','cal ','cai ','leu','dragon','bufnit','vultur','molie','iepure','elefant','caracatit','vierme','sarpe','pui','cerb','bou ','vaca','porc','maimut','soarec'],'Ce animal ai fi azi și de ce?'],
+ ['Corp',['corp','oase','os ','schelet','coloan','bazin','plaman','inima','sange','organ','mana','maini','picior','ochi','gura','dinti','craniu','pelvis','uter','vertebr','burta','piept','spate','creier','piele'],'Ce îți cere corpul de ceva vreme?'],
+ ['Pericol și umbre',['monstr','demon','drac','diavol','colti','gheare','atac','frica','moarte','mort','arma','explozi','intuneric','umbr','fantom','rau','urat','razboi','cutit','sabie','lupta','foc ','sange','ranit','strig','cap de mort'],'Ce te neliniștește în perioada asta?'],
+ ['Natură',['copac','frunz','floare','flori','munte','nor ','nori','norul','apa ','ape ','apei','mare','lac','pester','fum','plant','padure','radacin','val ','valuri','gheat','insul','cer ','cerul','soare','luna','stea','pamant','nisip','vulcan','rau ','ploaie','zapad'],'Unde te simți cel mai acasă?'],
+ ['Mișcare și legătură',['dans','zbor','zboar','cad ','cade ','cazut','fug','imbratis','sarut','intind','se uita','privesc','oglind','impreun','se ating','se tin','alearg','salt','cade','urca','inoat'],'Ce mișcare sau ce apropiere îți lipsește acum?'],
+ ['Obiecte și construcții',['masca','vas','lampa','coroan','castel','cladir','poart','usa','rachet','avion','haina','rochie','palari','lantern','vaza','robot','scaun','tron','pod ','podul','turn','clopot','casa','masina','corabie'],'Ce construiești sau ce protejezi acum?'],
+ ['Simboluri și spirit',['inger','aripi','cruce','templu','altar','lumin','spirit','suflet','totem','simbol','sacru','zeu','zeit','aureol','rugaciun','calugar','magie','vraj','portal'],'Ce înseamnă sens pentru tine azi?']];
+THEMES.forEach(th=>{th.re=th[1].map(k=>{const ex=k.endsWith(' ');return new RegExp('(^|[^a-z])'+k.trim().replace(/ /g,'[^a-z]+')+(ex?'([^a-z]|$)':''));});});
+const fold=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ş/g,'s').replace(/ţ/g,'t');
+function peteThemes(){PT.view=-1;hideIn();const L=J.pete;if(!L.length){mid.innerHTML='<div class="gcard"><h2>🧭 Teme</h2><p>Încă nu ai pete salvate. După 5–10 apar primele tipare.</p></div>';btns([['Înapoi',peteStart],['Meniu',menu]]);mode='menu';return;}
+  mode='menu';root.className='dim';const cnt=THEMES.map(()=>0),ex=THEMES.map(()=>[]),wc={},tc={};
+  L.forEach(p=>{const f=' '+fold(p.txt)+' ';THEMES.forEach((th,i)=>{if(th.re.some(re=>re.test(f))){cnt[i]++;if(ex[i].length<3)ex[i].push(p.txt);}});
+    fold(p.txt).split(/[^a-z]+/).filter(w=>w.length>2&&!STOP.has(w)).forEach(w=>{const s=w.slice(0,6);wc[s]=wc[s]||{n:0,w};wc[s].n++;});if(p.tone)tc[p.tone]=(tc[p.tone]||0)+1;});
+  const ord=THEMES.map((th,i)=>[i,cnt[i]]).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]);
+  const words=Object.values(wc).filter(o=>o.n>=2).sort((a,b)=>b.n-a.n).slice(0,14);
+  const rts=L.filter(p=>p.rt>0).map(p=>p.rt),rt=rts.length?rts.reduce((a,b)=>a+b,0)/rts.length:0;
+  const top=ord[0];
+  let html='<div class="gcard mtext"><h2>🧭 Ce revine în petele tale</h2><p class="gdim">'+L.length+' pete. Nu e un test psihologic: e o oglindă. Tu decizi ce înseamnă.</p>';
+  if(top)html+='<p class="mq2">În '+top[1]+' din '+L.length+' pete ai văzut <b>'+esc(THEMES[top[0]][0].toLowerCase())+'</b>.<br>'+esc(THEMES[top[0]][2])+'</p>';
+  html+=ord.map(([i,n])=>'<div class="mbar"><span>'+esc(THEMES[i][0])+'</span><i style="--w:'+Math.round(n/L.length*100)+'%"></i><b>'+n+'</b></div><div class="gdim mex">'+ex[i].map(s=>'„'+esc(s.slice(0,60))+'”').join(' · ')+'</div>').join('');
+  if(words.length)html+='<p><b>Cuvinte care revin:</b> '+words.map(o=>esc(o.w)+' <small class="gdim">×'+o.n+'</small>').join(', ')+'</p>';
+  if(Object.keys(tc).length)html+='<p><b>Cum s-au simțit:</b> '+Object.entries(tc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>esc(k)+' ×'+v).join(', ')+'</p>';
+  if(rt)html+='<p class="gdim">Îți ia în medie '+rt.toFixed(1).replace('.',',')+' s până începi să scrii.</p>';
+  html+='<p><b>Ultimele:</b></p><div class="mgal">'+L.slice(-12).reverse().map((p,k)=>'<button class="gc" data-f="pv:'+(L.length-1-k)+'">'+fdate(p.d)+' · '+esc(p.txt.slice(0,28))+'</button>').join('')+'</div></div>';
+  mid.innerHTML=html;btns([['Pată nouă',peteStart,'go'],['Meniu',menu]]);}
+function peteView(i){const p=J.pete[i];if(!p)return;mode='pete';PT.view=i;PT.c=inkblot(p.seed,p.col);PT.t0=performance.now()/1000;root.className='dim deep';
+  mid.innerHTML='<div class="gcard gsmall mview"><p class="gdim">'+fdate(p.d)+(p.tone?' · '+esc(p.tone):'')+'</p><p class="mq2">„'+esc(p.txt)+'”</p></div>';btns([['Înapoi',peteThemes],['Meniu',menu]]);}
+
+/* ---------- deschidere / închidere ---------- */
+function open(){M.on=true;root.hidden=false;document.body.classList.add('minding');size();menu();cancelAnimationFrame(raf);loop.lt=0;raf=requestAnimationFrame(loop);}
+function close(){M.on=false;hush();burnStopSound();cancelAnimationFrame(raf);raf=0;root.hidden=true;document.body.classList.remove('minding');hideIn();try{wake();}catch(_){}}
+$m('mindBtn').addEventListener('click',e=>{e.stopPropagation();try{closePanels();}catch(_){}open();});
+['pointerdown','pointerup','click','wheel','touchstart'].forEach(t=>root.addEventListener(t,e=>e.stopPropagation()));
+addEventListener('keydown',e=>{if(!M.on)return;if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;e.stopImmediatePropagation();
+  if(e.key==='Escape'){e.preventDefault();mode==='menu'&&!mid.querySelector('.mtext')?close():menu();}
+  else if(e.key===' '&&mode==='scan'){e.preventDefault();scanPause();}},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&M.on&&mode==='scan'&&(SC.phase==='run'||SC.phase==='intro')&&!SC.paused)scanPause();});
+window.MIND={open,close,state:()=>({mode,SC:{phase:SC.phase,i:SC.i},ARS:{ids:ARS.ids,phase:ARS.phase},BR:{phase:BR.phase,p:BR.p,max:BR.max},PT:{seed:PT.seed},J:{scan:J.scan.length,arh:J.arh.length,pete:J.pete.length}})};
+})();
+
 </script>
 </body>
 </html>
