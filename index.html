@@ -997,6 +997,8 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
   <h3>Margine vie <small class="sub">forma respiră sau se transformă; decorul îi urmează conturul</small></h3>
   <div class="toggles"><button class="chip" data-flive="off">Fixă</button><button class="chip" data-flive="respira">🌬️ Respiră</button><button class="chip" data-flive="val">🫧 Ca o bulă</button><button class="chip" data-flive="forme">🔄 Se transformă</button><button class="chip" data-flive="lichid">💧 Lichid</button><button class="chip" data-flive="rorschach">🦋 Rorschach viu</button></div>
   <div class="toggles" style="margin-top:8px"><button class="chip" id="fReactBtn" aria-pressed="true">🎵 Rama ascultă muzica</button></div>
+  <div class="leGrp">Cât de tare reacționează</div><div class="toggles"><button class="chip" data-fk="0.5">Subtil</button><button class="chip" data-fk="1">Mediu</button><button class="chip" data-fk="1.8">Puternic</button><button class="chip" data-fk="3">Extrem</button></div>
+  <div class="leGrp">Mișcarea ramei pe muzică</div><div class="toggles"><button class="chip" data-fmove="off">Stă pe loc</button><button class="chip" data-fmove="puls">🔊 Pulsează (zoom pe kick)</button><button class="chip" data-fmove="respira">🌊 Zoom lent, pe 4 măsuri</button><button class="chip" data-fmove="leagan">🎐 Se leagănă pe beat</button><button class="chip" data-fmove="salt">🦘 Sare pe beat</button><button class="chip" data-fmove="orbita">🪐 Orbitează</button><button class="chip" data-fmove="deriva">🧭 Plutește și se mută pe frază</button><button class="chip" data-fmove="combo">🌀 Puls + legănare + plutire</button><button class="chip" data-fmove="haos">🔥 Toate odată</button></div>
   <p class="note">Cu microfonul sau muzica aplicației pornite: becurile pulsează pe bas, lumina aleargă pe contur pe beat, înaltele aprind scântei, iar la drop trece un val de lumină. Forma bate pe kick, „Se transformă” și „Rorschach” schimbă forma pe frază, iar la drop conturul face o undă.</p>
   <div class="leGrp">Decor</div><div class="toggles"><button class="chip" data-fdeco="off">Fără decor</button><button class="chip" data-fdeco="auto">🎲 Potrivit automat</button></div>
   <div class="leGrp">💡 Lumini</div><div class="toggles"><button class="chip" data-fdeco="becuri">💡 Beculețe colorate</button><button class="chip" data-fdeco="calde">🕯️ Beculețe calde</button><button class="chip" data-fdeco="alearga">🏃 Beculețe care aleargă</button><button class="chip" data-fdeco="retro">🎪 Becuri mari retro</button><button class="chip" data-fdeco="teatru">🎭 Lumini de teatru</button><button class="chip" data-fdeco="led">🌈 Bandă LED curcubeu</button><button class="chip" data-fdeco="neon">💗 Neon</button><button class="chip" data-fdeco="cometa">☄️ Comete</button><button class="chip" data-fdeco="perle">🤍 Perle de lumină</button></div>
@@ -1203,7 +1205,7 @@ const DEFAULTS={scene:'cer',theme:'lactee',density:1,starSize:1,brightness:1,war
   style:'none',videoId:'',vPack:'',vOverlay:'none',vFit:'cover',vXfade:1.5,vSmooth:true,
   umbre:'off',umbreN:'putine',umbreAuto:true,umbreSet:[],umbSz:'normale',umbSurp:true,penOn:true,penBrush:'neon',penCol:'curcubeu',penSym:'off',penLife:'stinge',penLantern:true,chCast:'mix',chSync:'coregrafie',rama:'off',ramaPos:'auto',ramaK:1,ramaFit:true,ramaMat:'',ramaDrap:'rosu',ramaDet:true,ramaLum:.8,ramaSoft:.5,ramaXY:[.5,.35],dj:false,djPulse:'subtil',djPhrase:64,djChange:'tema',djDrop:true,amb:'off',ambK:.8,ambCam:[.3,.3,.7,.7],trans:'cerneala',brPulse:false,dayPal:false,depthFx:false,peaks:false,
   fOn:false,fW:1,fH:1,fX:.5,fY:.5,fRot:0,fZoom:1,fShape:'rect',fFeather:0,fFlip:false,fOff:[0,0,0,0,0,0,0,0],fLive:'off',fDeco:'off',fDeco2:'off',
-  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,mdFavOnly:false,mdOver:0,fReact:true,genStyle:'house',genVol:.7};
+  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,mdFavOnly:false,mdOver:0,fReact:true,fReactK:1,fMove:'off',genStyle:'house',genVol:.7};
 const FRAME_KEYS=['fOn','fW','fH','fX','fY','fRot','fZoom','fShape','fFeather','fFlip','fOff','fLive','fDeco','fDeco2'];
 /* ce ține de o zonă (imagine + încadrare); restul (sunet, respirație, stingere…) e comun */
 const ZONE_KEYS=['scene','theme','density','starSize','brightness','warm','twinkle','clouds','speed','depth','reverse',
@@ -1442,11 +1444,11 @@ function frameBaseSize(q){
   return[Math.max(40,(d(q[0],q[1])+d(q[3],q[2]))/2),Math.max(40,(d(q[0],q[3])+d(q[1],q[2]))/2)];
 }
 function applyFrameCSS(){
-  if(!frameActive()){cv.style.transform='';return;}
+  if(!frameActive()){cv.style.transform='';cv._fb='';return;}
   let q=frameCorners();
   if(!quadOK(q)&&S.fOff.some(v=>v)){S.fOff=[0,0,0,0,0,0,0,0];q=frameCorners();} /* formă salvată stricată: colțuri drepte */
   if(S.fFlip)q=[q[1],q[0],q[3],q[2]];
-  cv.style.transform=homography(frameW,frameH,q);
+  cv.style.transform=cv._fb=homography(frameW,frameH,q);
   if(mapEditing&&loaded===zones[sel])placeHandles();
 }
 function buildMask(){
@@ -14015,8 +14017,8 @@ function leOutline(st,cw,ch,L,T,still){
   if(gen)R=leLiveR(live,R,T,L.tmp2||(L.tmp2=new Float32Array(LE_N)));
   const o=L.o||(L.o={px:new Float32Array(LE_N),py:new Float32Array(LE_N)});o.ok=P.polar||live==='forme'||gen?null:P.ok;o.polar=P.polar||!!gen;o.cx=cw/2;o.cy=ch/2;o.sc=sc;o.hw=hw;o.hh=hh;o.kx=hw/hw0;o.ky=hh/hh0;
   const wob=live==='val'&&P.polar,mus=live!=='off'&&window.LM&&LM.on;let rip=0,wk=1,scm=1;
-  if(mus){const bp=clamp(MIC.pulse,0,1)*S.react;scm=1+bp*.035+LM.down*.018+(LM.drop<2?.07*Math.exp(-LM.drop*3):0)-(LM.energy<.12?.02:0);
-    rip=LM.drop<2.2?.045*Math.exp(-LM.drop*2.2):0;wk=1+LM.energy*1.6+bp*1.2;}
+  if(mus){const bp=clamp(MIC.pulse,0,1)*S.react,K=S.fReactK||1;scm=1+K*(bp*.045+LM.down*.025+(LM.drop<2?.07*Math.exp(-LM.drop*3):0)-(LM.energy<.12?.02:0));
+    rip=LM.drop<2.2?.045*K*Math.exp(-LM.drop*2.2):0;wk=1+K*(LM.energy*1.6+bp*1.2);}
   o.sc=sc*scm;
   for(let i=0;i<LE_N;i++){const a=i/LE_N*TAU;let r=R[i]*sc*scm;if(wob)r*=1+(.022*Math.sin(3*a+T*.8)+.014*Math.sin(5*a-T*1.1+1)+.01*Math.sin(2*a+T*.5+2))*wk;if(rip)r*=1+rip*Math.sin(6*a-LM.drop*14);o.px[i]=cw/2+Math.cos(a)*r*hw;o.py[i]=ch/2+Math.sin(a)*r*hh;}
   return o;}
@@ -14330,6 +14332,7 @@ function mdRender(){const now=performance.now();if(now-MD.lastR>6){MD.lastR=now;
 function mdOverTick(){
   requestAnimationFrame(mdOverTick);
   try{lmUpdate();}catch(e){}
+  try{fmApply();}catch(e){}
   const k=clamp(S.mdOver||0,0,1),off=!k||sleeping||(S.scene==='milkdrop'&&zones.length===1);
   if(off){if(MD.cv&&MD.cv.parentNode)MD.cv.remove();return;}
   if(!MD.st)mdLoad();if(MD.st!==2)return;
@@ -14597,17 +14600,43 @@ function lmUpdate(){
   else if(GEN.on&&AU.ctx&&GEN.p){const d16=60/GEN.p.st.bpm/4;beats=(GEN.step-(GEN.next-AU.ctx.currentTime)/d16)/4;LM.downN=0;}
   LM.beats=beats;let down=0;
   if(beats!=null){const b=Math.floor(beats),ph=beats-b;if((((b-LM.downN)%4)+4)%4===0)down=Math.exp(-ph*5);}
-  LM.down=down;LM.base=(.72+.55*LM.energy)+clamp(MIC.pulse,0,1)*k*.9+down*.45;
+  const K=S.fReactK||1;LM.down=down;LM.base=Math.max(.35,1+K*((.55*LM.energy-.3)+clamp(MIC.pulse,0,1)*k*1.25+down*.65));
 }
 function lmAt(X,Y){
   const pos=((Math.atan2(Y-LM.cy,X-LM.cx)+Math.PI/2)/TAU+1)%1;let m=LM.base;
   /* lumina aleargă pe contur: un tur la 4 măsuri, cu 4 valuri */
-  if(LM.beats!=null){const q=(pos*4-LM.beats/4)%1,c=.5+.5*Math.cos(TAU*q);m*=.7+.55*c*c*c;}
+  const K=S.fReactK||1;
+  if(LM.beats!=null){const q=(pos*4-LM.beats/4)%1,c=.5+.5*Math.cos(TAU*q),d=Math.min(.75,.3*K);m*=1-d+2*d*c*c*c;}
   /* înaltele aprind becuri la întâmplare, ca niște scântei */
-  if(LM.hi>.04&&leHash(Math.round(X*.37+Y*.71),Math.floor(LM.T*9))<LM.hi*.32)m+=1.3*LM.hi+.3;
+  if(LM.hi>.04&&leHash(Math.round(X*.37+Y*.71),Math.floor(LM.T*9))<LM.hi*.32*Math.min(2,K))m+=(1.3*LM.hi+.3)*K;
   /* drop: două fronturi pleacă din vârf și se întâlnesc jos */
-  if(LM.drop<1.8){const w=LM.drop/1.25*.5,d=Math.min(Math.abs(pos-w),Math.abs(pos-(1-w)));m+=2.4*Math.exp(-d*d/.0022)*(1-LM.drop/1.8);}
+  if(LM.drop<1.8){const w=LM.drop/1.25*.5,d=Math.min(Math.abs(pos-w),Math.abs(pos-(1-w)));m+=2.4*K*Math.exp(-d*d/.0022)*(1-LM.drop/1.8);}
   return m;
+}
+
+/* ---- mișcarea ramei pe muzică: zoom, legănare, salt, orbită, plutire, combinații ---- */
+const FM_SET={puls:['puls'],respira:['respira'],leagan:['leagan'],salt:['salt'],orbita:['orbita'],deriva:['deriva'],combo:['puls','leagan','deriva'],haos:['puls','respira','leagan','salt','orbita','deriva']};
+function fmMotion(st){
+  const set=FM_SET[S.fMove];if(!set||!st.fOn)return '';
+  const K=(S.fReactK||1)*(S.fMove==='haos'?.7:1),T=performance.now()/1000,b=LM.beats!=null?LM.beats:T*2,bi=Math.floor(b),ph=b-bi,
+    kick=MIC.on?clamp(MIC.pulse,0,1)*S.react:0,drop=LM.drop<2?Math.exp(-LM.drop*2.5):0,en=MIC.on?LM.energy:.4,
+    vw=innerWidth,vh=innerHeight,u=Math.min(vw,vh),cx=(st.fX==null?.5:st.fX)*vw,cy=(st.fY==null?.5:st.fY)*vh,has=k=>set.includes(k);
+  let s=1,dx=0,dy=0,rot=0;
+  if(has('puls'))s*=1+K*(.06*kick+.035*LM.down+.12*drop+(MIC.on?0:.02*Math.pow(1-ph,4)));
+  if(has('respira'))s*=1+K*.07*Math.sin(TAU*b/16)*(.5+en);
+  if(has('leagan'))rot+=K*(2.2+4*kick)*Math.sin(Math.PI*b);
+  if(has('salt'))dy-=K*u*(.018+.03*kick)*Math.sin(Math.PI*Math.min(1,ph*1.6));
+  if(has('orbita')){const a=TAU*b/16;dx+=K*u*.05*Math.cos(a);dy+=K*u*.032*Math.sin(a);}
+  if(has('deriva')){dx+=K*u*.03*(Math.sin(T*.11)+.6*Math.sin(T*.23+1));dy+=K*u*.02*(Math.sin(T*.13+2)+.5*Math.sin(T*.29));
+    /* la fiecare frază, rama se mută lin în alt loc al peretelui */
+    const p=Math.floor(b/32),f=b/32-p,A=seedRng(p*7919+3),Bq=seedRng((p-1)*7919+3),e=leSm(Math.min(1,f*6)),
+      ax=(A()*2-1)*.07,ay=(A()*2-1)*.05,bx=(Bq()*2-1)*.07,by=(Bq()*2-1)*.05;
+    dx+=K*u*(bx+(ax-bx)*e);dy+=K*u*(by+(ay-by)*e);}
+  return 'translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) translate('+cx.toFixed(1)+'px,'+cy.toFixed(1)+'px) rotate('+rot.toFixed(2)+'deg) scale('+s.toFixed(4)+') translate('+(-cx).toFixed(1)+'px,'+(-cy).toFixed(1)+'px)';
+}
+function fmApply(){
+  for(const z of zones){const c=z.rt&&z.rt.cv;if(!c)continue;const base=c._fb;if(base==null)continue;
+    const mo=sleeping?'':fmMotion(zoneState(z)),t=mo&&base?mo+' '+base:base;if(c.style.transform!==t)c.style.transform=t;}
 }
 /* ---- UI ---- */
 function syncV50(){
@@ -14635,6 +14664,8 @@ function syncV50(){
   const go=$('genVolOut');if(go)go.textContent=Math.round(S.genVol*100)+'%';
   document.querySelectorAll('[data-jr]').forEach(b=>b.setAttribute('aria-pressed',String(JR.on&&Math.round(JR.dur/60000)===+b.dataset.jr)));
   const fr=$('fReactBtn');if(fr)fr.setAttribute('aria-pressed',String(S.fReact!==false));
+  document.querySelectorAll('[data-fk]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fk===(S.fReactK||1))));
+  document.querySelectorAll('[data-fmove]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fmove===(S.fMove||'off'))));
   const gi=$('genInfo');if(gi)gi.textContent=GEN.on?(GEN.p.st.name+' · '+GEN.p.st.bpm+' BPM · piesa #'+GEN.seed):'';
 }
 {const _sa=syncAtm;syncAtm=function(){const r=_sa.apply(this,arguments);
@@ -14661,6 +14692,9 @@ $('mdOver').oninput=e=>{const was=S.mdOver>0;S.mdOver=(+e.target.value)/100;if(!
 $('trails').oninput=e=>{S.trails=(+e.target.value)/100;syncV50();saveSoon();wake();};
 document.querySelectorAll('[data-jr]').forEach(b=>b.onclick=()=>{jrStart(+b.dataset.jr);wake();});
 $('jrStop').onclick=()=>{jrStop(false);wake();};
+document.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{S.fReactK=+b.dataset.fk;if(S.fReact===false)S.fReact=true;syncV50();saveSoon();wake();});
+document.querySelectorAll('[data-fmove]').forEach(b=>b.onclick=()=>{S.fMove=b.dataset.fmove;if(S.fMove!=='off'&&!S.fOn)frameChanged(true);syncV50();saveSoon();wake();
+  if(S.fMove!=='off'&&!MIC.on)toast('Se mișcă și fără muzică, mai domol. Pornește microfonul sau muzica aplicației ca să bată pe ritm.',3200);});
 $('fReactBtn').onclick=()=>{S.fReact=S.fReact===false;syncV50();saveSoon();toast(S.fReact?'Rama ascultă muzica.':'Rama nu mai reacționează la muzică.',1800);wake();};
 $('genBtn').onclick=()=>{if(GEN.on)genStop();else genStart(false);wake();};
 $('genNew').onclick=()=>{genStart(true);wake();};
