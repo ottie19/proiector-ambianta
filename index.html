@@ -127,6 +127,9 @@ body.cal canvas.zone,body.cal #calTest{filter:url(#calib)}
 .mh{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:2px solid #fff;background:rgba(143,162,255,.35);box-shadow:0 0 0 4px rgba(0,0,0,.45);pointer-events:auto;touch-action:none;cursor:grab}
 .mh::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff}
 .mh.mid{width:56px;height:56px;margin:-28px 0 0 -28px;background:rgba(255,90,168,.3)}
+.mh.edge{width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:10px;background:rgba(120,230,200,.3)}
+.mh.rot{width:48px;height:48px;margin:-24px 0 0 -24px;background:rgba(255,200,80,.35);color:#fff;font:700 24px/44px system-ui,sans-serif;text-align:center}
+.mh.rot::after{display:none}
 #mapBar{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:8px 10px;border-radius:16px;background:var(--panel);border:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:auto;max-width:calc(100vw - 20px)}
 #mapBar span{font-size:13px;color:var(--dim);padding:0 6px}
 #mapBar .chip{min-height:40px}
@@ -829,7 +832,7 @@ body.mapping #ui,body.mapping .panel,body.mapping #hint{display:none!important}
   <div class="row"><label for="fY">Poziție sus ↕ jos</label><output id="fYOut"></output>
     <input type="range" id="fY" min="0" max="100" step="0.5" value="50"></div>
   <div class="row"><label for="fRot">Rotire cadru</label><output id="fRotOut"></output>
-    <input type="range" id="fRot" min="-45" max="45" step="0.5" value="0"></div>
+    <input type="range" id="fRot" min="-180" max="180" step="0.5" value="0"></div>
   <div class="row"><label for="fZoom">Zoom imagine în cadru</label><output id="fZoomOut"></output>
     <input type="range" id="fZoom" min="50" max="250" step="5" value="100"></div>
   <div class="toggles" id="shapeChips">
@@ -837,6 +840,19 @@ body.mapping #ui,body.mapping .panel,body.mapping #hint{display:none!important}
     <button class="chip" data-shape="round">Colțuri rotunjite</button>
     <button class="chip" data-shape="oval">Oval</button>
     <button class="chip" data-shape="circle">Cerc</button>
+    <button class="chip" data-shape="arcada">⌂ Arcadă</button>
+    <button class="chip" data-shape="ogiva">⛪ Ogivă</button>
+    <button class="chip" data-shape="inel">◎ Inel / portal</button>
+    <button class="chip" data-shape="ochi">👁 Ochi</button>
+    <button class="chip" data-shape="inima">♥ Inimă</button>
+    <button class="chip" data-shape="stea">★ Stea</button>
+    <button class="chip" data-shape="stea8">✴ Stea cu 8 colțuri</button>
+    <button class="chip" data-shape="luna">☾ Lună</button>
+    <button class="chip" data-shape="nor">☁ Nor</button>
+    <button class="chip" data-shape="picatura">💧 Picătură</button>
+    <button class="chip" data-shape="hexagon">⬡ Hexagon</button>
+    <button class="chip" data-shape="romb">◆ Romb</button>
+    <button class="chip" data-shape="triunghi">▲ Triunghi</button>
   </div>
   <div class="row"><label for="fFeather">Margine moale</label><output id="fFeatherOut"></output>
     <input type="range" id="fFeather" min="0" max="100" step="5" value="0"></div>
@@ -908,8 +924,10 @@ body.mapping #ui,body.mapping .panel,body.mapping #hint{display:none!important}
 <div id="mapEdit" hidden>
   <svg id="mapSvg"><polygon id="mapPoly" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/></svg>
   <div class="mh" data-c="0"></div><div class="mh" data-c="1"></div><div class="mh" data-c="2"></div><div class="mh" data-c="3"></div>
+  <div class="mh edge" data-c="e0"></div><div class="mh edge" data-c="e1"></div><div class="mh edge" data-c="e2"></div><div class="mh edge" data-c="e3"></div>
   <div class="mh mid" data-c="m"></div>
-  <div id="mapBar"><span>Trage punctele pe colțurile suprafeței</span>
+  <div class="mh rot" data-c="r" title="Rotește cadrul">↻</div>
+  <div id="mapBar"><span>Colțuri: deformezi · laturi: tragi o margine · ↻: rotești · centru: muți</span>
     <button class="chip" id="mapGrid" aria-pressed="true">Grilă</button>
     <button class="chip" id="mapUndo">Colțuri drepte</button>
     <button class="chip" id="mapNext">Zona următoare</button>
@@ -1062,7 +1080,7 @@ function sanitizeZone(o){
   if(!OVERLAYS.includes(z.vOverlay))z.vOverlay='none';if(z.vFit!=='contain')z.vFit='cover';
   if(!Array.isArray(z.fOff)||z.fOff.length!==8||z.fOff.some(v=>typeof v!=='number'))z.fOff=[0,0,0,0,0,0,0,0];
   else z.fOff=z.fOff.slice();
-  if(!['rect','round','oval','circle'].includes(z.fShape))z.fShape='rect';
+  if(!['rect','round','oval','circle'].includes(z.fShape)&&!FSHAPES[z.fShape])z.fShape='rect';
   return z;
 }
 function newRT(c){return{cv:c,x:c.getContext('2d'),W:0,H:0,D:0,sky:null,stars:[],consts:[],mets:[],flakes:[],
@@ -1199,6 +1217,11 @@ function viewportSize(){
    pe fiecare colț. Canvasul e desenat la proporția cadrului și deformat cu CSS
    matrix3d pe cele 4 colțuri, deci stelele nu se turtesc și nu costă nimic la randare. */
 let VW=0,VH=0,frameW=0,frameH=0,maskCv=null,mapEditing=false,mapGridOn=true;
+/* forme de cadru: contur în unități (-1..1); f=1 se întinde pe tot cadrul, altfel încape proporțional; eo = cu gaură */
+const FSHAPES={"arcada":{"d":"M-1 1L-1 0C-1 -0.55 -0.55 -1 0 -1C0.55 -1 1 -0.55 1 0L1 1Z","f":1,"eo":0},"ogiva":{"d":"M-1 1L-1 -0.15C-1 -0.6 -0.5 -0.88 0 -1C0.5 -0.88 1 -0.6 1 -0.15L1 1Z","f":1,"eo":0},"romb":{"d":"M0 -1L1 0L0 1L-1 0Z","f":1,"eo":0},"triunghi":{"d":"M0 -1L1 1L-1 1Z","f":1,"eo":0},"ochi":{"d":"M-1 0Q0 -2 1 0Q0 2 -1 0Z","f":1,"eo":0},"hexagon":{"d":"M1 0L0.5 0.866L-0.5 0.866L-1 0L-0.5 -0.866L0.5 -0.866Z","f":0,"eo":0},"inima":{"d":"M0 0.933C-1.425 -0.144 -1.239 -1.445 0 -0.727C1.239 -1.445 1.425 -0.144 0 0.933Z","f":0,"eo":0},"stea":{"d":"M0 -0.951L0.284 -0.291L1 -0.224L0.46 0.25L0.618 0.951L0 0.584L-0.618 0.951L-0.46 0.25L-1 -0.224L-0.284 -0.291Z","f":0,"eo":0},"stea8":{"d":"M0 -1L0.237 -0.573L0.707 -0.707L0.573 -0.237L1 0L0.573 0.237L0.707 0.707L0.237 0.573L0 1L-0.237 0.573L-0.707 0.707L-0.573 0.237L-1 0L-0.573 -0.237L-0.707 -0.707L-0.237 -0.573Z","f":0,"eo":0},"nor":{"d":"M-0.713 0.574C-1.1 0.574 -1.1 0.042 -0.684 0.023C-0.742 -0.364 -0.278 -0.558 -0.036 -0.268C0.09 -0.713 0.768 -0.684 0.71 -0.113C1.097 -0.113 1.097 0.574 0.71 0.574Z","f":0,"eo":0},"picatura":{"d":"M0 -1C0.25 -0.55 0.75 -0.05 0.75 0.3C0.75 0.75 0.4 1 0 1C-0.4 1 -0.75 0.75 -0.75 0.3C-0.75 -0.05 -0.25 -0.55 0 -1Z","f":0,"eo":0},"luna":{"d":"M0.655 -0.998C-0.021 -1.039 -0.655 -0.52 -0.655 0.041C-0.655 0.644 -0.094 1.039 0.571 0.997C0.114 0.81 -0.156 0.436 -0.156 0.02C-0.156 -0.437 0.135 -0.811 0.655 -0.998Z","f":0,"eo":0},"inel":{"d":"M0 -1C0.552 -1 1 -0.552 1 0C1 0.552 0.552 1 0 1C-0.552 1 -1 0.552 -1 0C-1 -0.552 -0.552 -1 0 -1ZM0 -0.58C-0.32 -0.58 -0.58 -0.32 -0.58 0C-0.58 0.32 -0.32 0.58 0 0.58C0.32 0.58 0.58 0.32 0.58 0C0.58 -0.32 0.32 -0.58 0 -0.58Z","f":0,"eo":1}};
+function fShapeD(sh,x0,y0,w,h){const o=FSHAPES[sh];if(!o)return'';
+  const cx=x0+w/2,cy=y0+h/2,sx=o.f?w/2:Math.min(w,h)/2,sy=o.f?h/2:sx;
+  return o.d.replace(/(-?\d*\.?\d+)\s+(-?\d*\.?\d+)/g,(m,a,b)=>(Math.round((cx+a*sx)*10)/10)+' '+(Math.round((cy+b*sy)*10)/10));}
 function frameActive(){return S.fOn;}
 function frameCorners(){ /* colțuri în px CSS: 0 stânga-sus, 1 dreapta-sus, 2 dreapta-jos, 3 stânga-jos */
   const cx=S.fX*VW,cy=S.fY*VH,hw=S.fW*VW/2,hh=S.fH*VH/2,a=S.fRot*Math.PI/180,co=Math.cos(a),si=Math.sin(a);
@@ -1265,6 +1288,7 @@ function buildMask(){
   if(S.fShape==='oval')m.ellipse(W/2,H/2,Math.max(w/2,1),Math.max(h/2,1),0,0,TAU);
   else if(S.fShape==='circle'){const r=Math.max(1,Math.min(w,h)/2);m.arc(W/2,H/2,r,0,TAU);}
   else if(S.fShape==='round'&&m.roundRect)m.roundRect(x0,y0,w,h,Math.min(w,h)*.14);
+  else if(FSHAPES[S.fShape]){m.fill(new Path2D(fShapeD(S.fShape,x0,y0,Math.max(w,2),Math.max(h,2))),FSHAPES[S.fShape].eo?'evenodd':'nonzero');return;}
   else m.rect(x0,y0,w,h);
   m.fill();
 }
@@ -10360,9 +10384,13 @@ const mapEl=$('mapEdit'),handles=[...mapEl.querySelectorAll('.mh')];
 function placeHandles(){
   let q=frameCorners();
   handles.forEach(h=>{
-    if(h.dataset.c==='m'){
-      h.style.left=(q.reduce((a,p)=>a+p[0],0)/4)+'px';h.style.top=(q.reduce((a,p)=>a+p[1],0)/4)+'px';
-    }else{const p=q[+h.dataset.c],m=30; /* la marginea ecranului mânerul stă puțin înăuntru, ca să-l poți prinde cu degetul */
+    const c=h.dataset.c,mx=q.reduce((a,p)=>a+p[0],0)/4,my=q.reduce((a,p)=>a+p[1],0)/4;
+    if(c==='m'){h.style.left=mx+'px';h.style.top=my+'px';}
+    else if(c[0]==='e'||c==='r'){const i=c==='r'?1:+c[1],a=q[i],b=q[(i+1)%4];let px=(a[0]+b[0])/2,py=(a[1]+b[1])/2;
+      if(c==='r'){const dx=px-mx,dy=py-my,l=Math.hypot(dx,dy)||1,ox=px+dx/l*70,oy=py+dy/l*70; /* în afara cadrului dacă încape pe ecran, altfel înăuntru */
+        if(ox>30&&ox<VW-30&&oy>30&&oy<VH-30){px=ox;py=oy;}else{px-=dx/l*90;py-=dy/l*90;}}
+      h.style.left=clamp(px,30,VW-30)+'px';h.style.top=clamp(py,30,VH-30)+'px';}
+    else{const p=q[+h.dataset.c],m=30; /* la marginea ecranului mânerul stă puțin înăuntru, ca să-l poți prinde cu degetul */
       h.style.left=clamp(p[0],m,VW-m)+'px';h.style.top=clamp(p[1],m,VH-m)+'px';}
   });
   $('mapPoly').setAttribute('points',q.map(p=>p.join(',')).join(' '));
@@ -10441,12 +10469,29 @@ handles.forEach(h=>{
   let drag=null;
   h.addEventListener('pointerdown',e=>{
     e.preventDefault();h.setPointerCapture(e.pointerId);
-    drag={x:e.clientX,y:e.clientY,off:S.fOff.slice(),fx:S.fX,fy:S.fY};h.style.cursor='grabbing';
+    const q=frameCorners(),mx=q.reduce((a,p)=>a+p[0],0)/4,my=q.reduce((a,p)=>a+p[1],0)/4;
+    drag={x:e.clientX,y:e.clientY,off:S.fOff.slice(),fx:S.fX,fy:S.fY,q,mx,my,rot:S.fRot,a0:Math.atan2(e.clientY-my,e.clientX-mx)};h.style.cursor='grabbing';
   });
   h.addEventListener('pointermove',e=>{
     if(!drag)return;
     const dx=(e.clientX-drag.x)/VW,dy=(e.clientY-drag.y)/VH;
-    if(h.dataset.c==='m'){S.fX=clamp(drag.fx+dx,-.5,1.5);S.fY=clamp(drag.fy+dy,-.5,1.5);}
+    const c=h.dataset.c;
+    if(c==='m'){S.fX=clamp(drag.fx+dx,-.5,1.5);S.fY=clamp(drag.fy+dy,-.5,1.5);}
+    else if(c==='r'){ /* rotim toate colțurile în jurul centrului, cu deformarea cu tot */
+      let da=Math.atan2(e.clientY-drag.my,e.clientX-drag.mx)-drag.a0,deg=drag.rot+da*180/Math.PI;
+      deg=((deg+180)%360+360)%360-180;
+      for(const sn of[-180,-90,0,90,180])if(Math.abs(deg-sn)<2.5)deg=sn; /* se prinde la drept */
+      da=(deg-drag.rot)*Math.PI/180;const co=Math.cos(da),si=Math.sin(da);
+      const q=drag.q.map(p=>[drag.mx+(p[0]-drag.mx)*co-(p[1]-drag.my)*si,drag.my+(p[0]-drag.mx)*si+(p[1]-drag.my)*co]);
+      S.fRot=deg;S.fOff=[0,0,0,0,0,0,0,0];const b=frameCorners();
+      S.fOff=q.flatMap((p,i)=>[(p[0]-b[i][0])/VW,(p[1]-b[i][1])/VH]);
+      $('fRot').value=deg;$('fRotOut').textContent=deg==0?'drept':(deg>0?'+':'')+String(Math.round(deg*2)/2).replace('.',',')+'°';
+    }
+    else if(c[0]==='e'){ /* latura: mută ambele colțuri, ca să lungești sau să înclini o margine */
+      const i=+c[1],j=(i+1)%4,prev=S.fOff.slice(),o=drag.off.slice();
+      o[i*2]+=dx;o[i*2+1]+=dy;o[j*2]+=dx;o[j*2+1]+=dy;S.fOff=o;
+      if(!quadOK(frameCorners())){S.fOff=prev;if(!drag.warned){drag.warned=true;toast('Latura nu poate trece peste cealaltă – imaginea s-ar plia.');}}
+    }
     else{
       const i=+h.dataset.c,prev=S.fOff.slice(),o=drag.off.slice();o[i*2]+=dx;o[i*2+1]+=dy;S.fOff=o;
       /* colțul nu iese din imaginea proiectorului */
@@ -12734,7 +12779,7 @@ function ytTick(){const z=ytZone();
   const c=z.rt.cv,b=ytBoxEl();if(b.nextSibling!==c)c.before(b);
   const w=c.style.width||'100vw',h=c.style.height||'100vh',t=c.style.transform||'';
   if(b.style.width!==w||b.style.height!==h||b.style.transform!==t||b.style.display!=='block'){b.style.width=w;b.style.height=h;b.style.transform=t;b.style.display='block';ytFit();}
-  const zs=zoneState(z),sh=zs.fOn?zs.fShape:'rect',clip=sh==='oval'?'ellipse(50% 50% at 50% 50%)':sh==='circle'?'circle(closest-side)':sh==='round'?'inset(0 round 14%)':'none';
+  const zs=zoneState(z),sh=zs.fOn?zs.fShape:'rect',clip=sh==='oval'?'ellipse(50% 50% at 50% 50%)':sh==='circle'?'circle(closest-side)':sh==='round'?'inset(0 round 14%)':FSHAPES[sh]?'path('+(FSHAPES[sh].eo?'evenodd,':'')+'"'+fShapeD(sh,0,0,parseFloat(w)||innerWidth,parseFloat(h)||innerHeight)+'")':'none';
   if(clip!==YT_.clip){YT_.clip=clip;b.style.clipPath=clip;}
   const filt=ytFilter(zs);if(filt!==YT_.filt){YT_.filt=filt;b.style.filter=filt;}
   if(!S.ytCur||YT_FILE)return;
