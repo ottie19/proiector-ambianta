@@ -958,6 +958,10 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
   </div>
   <div class="row"><label for="fFeather">Margine moale</label><output id="fFeatherOut"></output>
     <input type="range" id="fFeather" min="0" max="100" step="5" value="0"></div>
+  <h3>Margine vie <small class="sub">forma respiră sau se transformă; decorul îi urmează conturul</small></h3>
+  <div class="toggles"><button class="chip" data-flive="off">Fixă</button><button class="chip" data-flive="respira">🌬️ Respiră</button><button class="chip" data-flive="val">🫧 Ca o bulă</button><button class="chip" data-flive="forme">🔄 Se transformă</button></div>
+  <div class="toggles"><button class="chip" data-fdeco="off">Fără decor</button><button class="chip" data-fdeco="auto">🎲 Potrivit automat</button><button class="chip" data-fdeco="craciun">🎄 Ghirlandă de Crăciun</button><button class="chip" data-fdeco="panglica">🎀 Panglică cu fundă</button><button class="chip" data-fdeco="becuri">💡 Beculețe colorate</button><button class="chip" data-fdeco="iarna">❄️ Zăpadă pe margine</button><button class="chip" data-fdeco="aur">🖼️ Ramă aurie</button><button class="chip" data-fdeco="iedera">🌿 Iederă</button><button class="chip" data-fdeco="flori">🌸 Coroniță de flori</button><button class="chip" data-fdeco="licurici">✨ Licurici</button><button class="chip" data-fdeco="stelute">⭐ Steluțe</button><button class="chip" data-fdeco="bule">🫧 Bule de săpun</button><button class="chip" data-fdeco="luciu">🌈 Contur irizat</button></div>
+  <p class="note">Decorul stă pe marginea formei, pe jumătate pe imagine, pe jumătate pe perete, și se mișcă odată cu ea. <b>Potrivit automat</b> alege după sezon, formă și scenă: de Crăciun ghirlandă, la inimă panglică sau flori, la nor bule, la natură iederă. Merge și cu YouTube.</p>
   <div class="toggles"><button class="chip" id="frameResetBtn">Înapoi la ecran întreg</button></div>
   <p class="note">Pentru proiector: micșorezi și muți imaginea ca să cadă doar pe un poster, o pânză, o nișă sau un obiect, iar restul rămâne negru. <b>Potrivește colțurile</b> îți arată o grilă și 4 puncte: trage fiecare punct pe colțul real al suprafeței. Așa corectezi și proiectorul pus strâmb (keystone). Punctul roz din mijloc mută tot cadrul. <b>Oglindire</b> e pentru proiecție din spatele pânzei sau prin oglindă. Încadrarea rămâne aceeași când schimbi proiecția sau momentul.<br><b>Mai multe zone:</b> apasă <b>+ Zonă</b> sus. Fiecare zonă are proiecția, setările și colțurile ei (ex.: stele pe tot peretele, foc pe un poster, ocean într-o nișă). Zonele noi stau deasupra celor vechi. Zona 1 dă sunetul automat și cercul de respirație.</p>
 
@@ -1156,8 +1160,8 @@ const DEFAULTS={scene:'cer',theme:'lactee',density:1,starSize:1,brightness:1,war
   gl:true,sound:'off',volume:.5,breath:'off',breathDur:6,breathStyle:'inel',breathCue:true,react:.6,
   style:'none',videoId:'',vPack:'',vOverlay:'none',vFit:'cover',vXfade:1.5,vSmooth:true,
   umbre:'off',umbreN:'putine',umbreAuto:true,umbreSet:[],umbSz:'normale',umbSurp:true,penOn:true,penBrush:'neon',penCol:'curcubeu',penSym:'off',penLife:'stinge',penLantern:true,chCast:'mix',chSync:'coregrafie',rama:'off',ramaPos:'auto',ramaK:1,ramaFit:true,ramaMat:'',ramaDrap:'rosu',ramaDet:true,ramaLum:.8,ramaSoft:.5,ramaXY:[.5,.35],dj:false,djPulse:'subtil',djPhrase:64,djChange:'tema',djDrop:true,amb:'off',ambK:.8,ambCam:[.3,.3,.7,.7],trans:'cerneala',brPulse:false,dayPal:false,depthFx:false,peaks:false,
-  fOn:false,fW:1,fH:1,fX:.5,fY:.5,fRot:0,fZoom:1,fShape:'rect',fFeather:0,fFlip:false,fOff:[0,0,0,0,0,0,0,0]};
-const FRAME_KEYS=['fOn','fW','fH','fX','fY','fRot','fZoom','fShape','fFeather','fFlip','fOff'];
+  fOn:false,fW:1,fH:1,fX:.5,fY:.5,fRot:0,fZoom:1,fShape:'rect',fFeather:0,fFlip:false,fOff:[0,0,0,0,0,0,0,0],fLive:'off',fDeco:'off'};
+const FRAME_KEYS=['fOn','fW','fH','fX','fY','fRot','fZoom','fShape','fFeather','fFlip','fOff','fLive','fDeco'];
 /* ce ține de o zonă (imagine + încadrare); restul (sunet, respirație, stingere…) e comun */
 const ZONE_KEYS=['scene','theme','density','starSize','brightness','warm','twinkle','clouds','speed','depth','reverse',
   'meteors','constellations','moon','snow','colA','colB','decCol','bkShape','bkPal','style','videoId','vPack','vOverlay','vFit','vXfade','rama','ramaPos','ramaK','ramaFit','ramaMat','ramaDrap','ramaDet','ramaLum','ramaSoft','ramaXY'].concat(FRAME_KEYS);
@@ -1593,7 +1597,9 @@ function renderZone(zn,isMain,isSel,now,t,dt,sp,fx){
   applyGrain();S.grain=grS;
   if(sp<.98)applyDither();
   wowPost(zn,t,dt,sp);
-  if(maskCv){x.globalCompositeOperation='destination-in';x.drawImage(maskCv,0,0);x.globalCompositeOperation='source-over';}
+  {const T_=performance.now()/1000;if(S.fOn&&((S.fLive&&S.fLive!=='off')||(S.fDeco&&S.fDeco!=='off'))&&typeof leMask==='function')leMask(zn,T_);
+  else if(maskCv){x.globalCompositeOperation='destination-in';x.drawImage(maskCv,0,0);x.globalCompositeOperation='source-over';}
+  if(S.fOn&&S.fDeco&&S.fDeco!=='off'&&typeof leDeco==='function')leDeco(zn,T_);}
   if(S.cut&&S.cut!=='off')drawCutouts(dt*spd);
   if(tvR())drawTvHole();
   if(tvEditing&&isSel)tvEditDraw();
@@ -12925,7 +12931,7 @@ function ytTick(){const z=ytZone();
   const w=c.style.width||'100vw',h=c.style.height||'100vh',t=c.style.transform||'';
   if(b.style.width!==w||b.style.height!==h||b.style.transform!==t||b.style.display!=='block'){b.style.width=w;b.style.height=h;b.style.transform=t;b.style.display='block';ytFit();}
   const zs=zoneState(z),sh=zs.fOn?zs.fShape:'rect',clip=sh==='oval'?'ellipse(50% 50% at 50% 50%)':sh==='circle'?'circle(closest-side)':sh==='round'?'inset(0 round 14%)':FSHAPES[sh]?'path('+(FSHAPES[sh].eo?'evenodd,':'')+'"'+fShapeD(sh,0,0,parseFloat(w)||innerWidth,parseFloat(h)||innerHeight)+'")':'none';
-  if(clip!==YT_.clip){YT_.clip=clip;b.style.clipPath=clip;}
+  const clip2=(typeof leYtClip==='function'&&leYtClip(z,zs,c))||clip;if(clip2!==YT_.clip){YT_.clip=clip2;b.style.clipPath=clip2;}
   const filt=ytFilter(zs);if(filt!==YT_.filt){YT_.filt=filt;b.style.filter=filt;}
   if(!S.ytCur||YT_FILE)return;
   if(YT_.src!==S.ytCur){ytLoad(S.ytCur);return;}
@@ -13907,6 +13913,191 @@ function drawCorpLumina(t,dt){if(!window.MIND||!MIND.BODY){x.fillStyle='#03040a'
   {const hb=Math.pow(Math.max(0,Math.sin(t*Math.PI)),12),cx2=ax+.018*u,cy2=ay+(.3-.49)*u,r=u*.05*(1+.2*hb),g=x.createRadialGradient(cx2,cy2,0,cx2,cy2,r);
     g.addColorStop(0,'rgba(255,120,140,'+(.08+.14*hb).toFixed(3)+')');g.addColorStop(1,'rgba(255,120,140,0)');x.fillStyle=g;x.fillRect(cx2-r,cy2-r,r*2,r*2);}
   x.globalAlpha=1;x.globalCompositeOperation='source-over';}
+
+
+/* ================= v49.3 · Margine vie: forma respiră sau se transformă, iar decorul urmează conturul =================
+   Conturul formei e citit o dată ca rază pe 180 de direcții din centru. Din el: masca animată (canvas și YouTube)
+   și un șir de puncte pe contur, pe care stau ghirlanda, panglica, beculețele, rama, zăpada, iedera, florile etc.
+   Pe proiector negrul nu se vede: decorul folosește culori luminoase, ca să apară pe perete și în afara formei. */
+const LE_N=180,LE_M=720;
+const LE_MORPH=['oval','nor','inima','picatura','stea8','circle','ochi','hexagon','round','romb'];
+const LE_DECO={off:'Fără decor',auto:'🎲 Potrivit automat',craciun:'🎄 Ghirlandă de Crăciun',panglica:'🎀 Panglică cu fundă',becuri:'💡 Beculețe colorate',aur:'🖼️ Ramă aurie',
+  iarna:'❄️ Zăpadă pe margine',iedera:'🌿 Iederă',flori:'🌸 Coroniță de flori',licurici:'✨ Licurici',stelute:'⭐ Steluțe',bule:'🫧 Bule de săpun',luciu:'🌈 Contur irizat'};
+const LE_LAY={craciun:['brad','globuri','becuriCald'],panglica:['panglica','funda'],becuri:['fir','becuri'],aur:['aur','sclipire'],iarna:['zapada','fulgi','stelute'],
+  iedera:['iedera'],flori:['frunze','flori'],licurici:['licurici'],stelute:['stelute'],bule:['bule'],luciu:['luciu']};
+const LE_STILL=new Set(['brad','globuri','panglica','funda','aur','zapada','frunze','flori','fir']);
+const leSm=k=>k<=0?0:k>=1?1:k*k*(3-2*k);
+function leHash(i,s){let h=Math.imul(i+1,374761393)+Math.imul(s+7,668265263);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296;}
+function leRng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function leFill(m,sh,x0,y0,w,h){m.beginPath();
+  if(sh==='oval')m.ellipse(x0+w/2,y0+h/2,Math.max(w/2,1),Math.max(h/2,1),0,0,TAU);
+  else if(sh==='circle')m.arc(x0+w/2,y0+h/2,Math.max(1,Math.min(w,h)/2),0,TAU);
+  else if(sh==='round'&&m.roundRect)m.roundRect(x0,y0,w,h,Math.min(w,h)*.14);
+  else if(FSHAPES[sh]){m.fill(new Path2D(fShapeD(sh,x0,y0,Math.max(w,2),Math.max(h,2))),FSHAPES[sh].eo?'evenodd':'nonzero');return;}
+  else m.rect(x0,y0,w,h);
+  m.fill();}
+/* profilul formei: raza (în jumătăți de lățime/înălțime) pe fiecare direcție; polar = se poate deforma lin */
+const LE_PROF={};
+function leProfile(sh,asp){const k=sh+'|'+asp.toFixed(2);if(LE_PROF[k])return LE_PROF[k];
+  const mw=asp>=1?320:Math.max(40,Math.round(320*asp)),mh=asp>=1?Math.max(40,Math.round(320/asp)):320;
+  const c=document.createElement('canvas');c.width=mw;c.height=mh;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';leFill(g,sh,0,0,mw,mh);
+  const d=g.getImageData(0,0,mw,mh).data,ins=(px,py)=>{px=Math.round(px);py=Math.round(py);return px>=0&&py>=0&&px<mw&&py<mh&&d[(py*mw+px)*4+3]>127;};
+  const R=new Float32Array(LE_N),ok=new Uint8Array(LE_N),c0=ins(mw/2,mh/2);let polar=c0;
+  for(let i=0;i<LE_N;i++){const a=i/LE_N*TAU,ca=Math.cos(a),sa=Math.sin(a);let last=-1,prev=c0,tr=0;
+    for(let s=0;s<=1.45;s+=.003){const v=ins(mw/2+ca*s*mw/2,mh/2+sa*s*mh/2);if(v!==prev){tr++;prev=v;}if(v)last=s;}
+    if(last>0){R[i]=last;ok[i]=1;}if(tr>1)polar=false;}
+  for(let i=0;i<LE_N;i++)if(!ok[i]){let a=1,b=1;while(!ok[(i-a+LE_N)%LE_N]&&a<LE_N)a++;while(!ok[(i+b)%LE_N]&&b<LE_N)b++;R[i]=a>=LE_N?1:(R[(i-a+LE_N)%LE_N]*b+R[(i+b)%LE_N]*a)/(a+b);}
+  return LE_PROF[k]={R,ok,polar};}
+function leOn(st){return st.fOn&&((st.fLive&&st.fLive!=='off')||(st.fDeco&&st.fDeco!=='off'));}
+/* conturul de acum, în pixelii pânzei (cw×ch) */
+function leOutline(st,cw,ch,L,T,still){
+  const f=(st.fFeather||0)*Math.min(cw,ch)*.12,hw0=Math.max(1,(cw-2*f)/2),hh0=Math.max(1,(ch-2*f)/2),pad=st.fDeco&&st.fDeco!=='off'?Math.min(cw,ch)*.06:0,hw=Math.max(1,hw0-pad),hh=Math.max(1,hh0-pad),asp=hw/hh,live=still?'off':(st.fLive||'off');
+  const P=leProfile(st.fShape,asp);let R=P.R;const b=breathLevel(T);
+  const sc=live==='off'?1:1+(live==='forme'?.018:live==='val'?.03:.04)*(b*2-1);
+  if(live==='forme'&&P.polar){const seq=[st.fShape].concat(LE_MORPH.filter(s=>s!==st.fShape&&leProfile(s,asp).polar)),per=24,ph=T/per,i0=Math.floor(ph)%seq.length,i1=(i0+1)%seq.length,fr=ph-Math.floor(ph),k=leSm((fr-.62)/.38);
+    const A=leProfile(seq[i0],asp).R,B=leProfile(seq[i1],asp).R,M=L.tmp||(L.tmp=new Float32Array(LE_N));for(let i=0;i<LE_N;i++)M[i]=A[i]+(B[i]-A[i])*k;R=M;}
+  const o=L.o||(L.o={px:new Float32Array(LE_N),py:new Float32Array(LE_N)});o.ok=P.polar||live==='forme'?null:P.ok;o.polar=P.polar;o.cx=cw/2;o.cy=ch/2;o.sc=sc;o.hw=hw;o.hh=hh;o.kx=hw/hw0;o.ky=hh/hh0;
+  const wob=live==='val'&&P.polar;
+  for(let i=0;i<LE_N;i++){const a=i/LE_N*TAU;let r=R[i]*sc;if(wob)r*=1+.022*Math.sin(3*a+T*.8)+.014*Math.sin(5*a-T*1.1+1)+.01*Math.sin(2*a+T*.5+2);o.px[i]=cw/2+Math.cos(a)*r*hw;o.py[i]=ch/2+Math.sin(a)*r*hh;}
+  return o;}
+/* același contur, reluat în LE_M puncte la distanțe egale, cu normala spre exterior */
+function leResample(o,L){const n=LE_N,cum=L.cum||(L.cum=new Float32Array(n+1));cum[0]=0;
+  for(let i=0;i<n;i++){const j=(i+1)%n;cum[i+1]=cum[i]+Math.hypot(o.px[j]-o.px[i],o.py[j]-o.py[i]);}
+  const tot=cum[n]||1,Q=L.q||(L.q={x:new Float32Array(LE_M),y:new Float32Array(LE_M),nx:new Float32Array(LE_M),ny:new Float32Array(LE_M),a:new Float32Array(LE_M),ok:new Uint8Array(LE_M)});Q.len=tot;
+  let i=0;for(let k=0;k<LE_M;k++){const s=k/LE_M*tot;while(i<n-1&&cum[i+1]<s)i++;const j=(i+1)%n,seg=cum[i+1]-cum[i]||1,u=(s-cum[i])/seg;
+    Q.x[k]=o.px[i]+(o.px[j]-o.px[i])*u;Q.y[k]=o.py[i]+(o.py[j]-o.py[i])*u;Q.ok[k]=o.ok?(o.ok[i]&&o.ok[j]?1:0):1;}
+  for(let k=0;k<LE_M;k++){const a=(k+LE_M-2)%LE_M,b=(k+2)%LE_M;let tx=Q.x[b]-Q.x[a],ty=Q.y[b]-Q.y[a];const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;let nx=ty,ny=-tx;
+    if(nx*(Q.x[k]-o.cx)+ny*(Q.y[k]-o.cy)<0){nx=-nx;ny=-ny;}Q.nx[k]=nx;Q.ny[k]=ny;Q.a[k]=Math.atan2(ty,tx);}
+  return Q;}
+/* masca animată (înlocuiește masca fixă când marginea se mișcă) */
+function leMask(zn,T){const L=zn.le||(zn.le={}),o=leOutline(S,W,H,L,T,false),k=.34,mw=Math.max(8,Math.round(W*k)),mh=Math.max(8,Math.round(H*k));
+  let c=L.mc;if(!c||c.width!==mw||c.height!==mh){c=L.mc=document.createElement('canvas');c.width=mw;c.height=mh;L.mg=c.getContext('2d');}
+  const g=L.mg,f=(S.fFeather||0)*Math.min(W,H)*.12;g.setTransform(1,0,0,1,0,0);g.filter='none';g.clearRect(0,0,mw,mh);
+  if(o.polar||!maskCv){if(f>0)g.filter='blur('+Math.max(.5,f/2*k).toFixed(1)+'px)';g.fillStyle='#fff';g.beginPath();for(let i=0;i<LE_N;i++){const X=o.px[i]*k,Y=o.py[i]*k;i?g.lineTo(X,Y):g.moveTo(X,Y);}g.closePath();g.fill();g.filter='none';}
+  else{const sx=o.sc*o.kx,sy=o.sc*o.ky;g.drawImage(maskCv,(W-W*sx)/2*k,(H-H*sy)/2*k,W*sx*k,H*sy*k);}
+  x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.imageSmoothingEnabled=true;x.drawImage(c,0,0,W,H);x.restore();}
+/* YouTube: aceeași formă, ca poligon în clip-path */
+function leYtClip(z,zs,c){if(!(zs.fOn&&leOn(zs)))return null;const L=z.leY||(z.leY={}),o=leOutline(zs,c.width,c.height,L,performance.now()/1000,false);if(!o.polar)return null;
+  let s='polygon(';for(let i=0;i<LE_N;i+=2)s+=(i?',':'')+(o.px[i]/c.width*100).toFixed(2)+'% '+(o.py[i]/c.height*100).toFixed(2)+'%';return s+')';}
+/* ---------- alegerea automată: după sezon, formă și scenă ---------- */
+function leAuto(st){const n=new Date(),m=n.getMonth(),d=n.getDate(),xmas=m===11||(m===0&&d<=7),sh=st.fShape,sc=st.scene||'',cat=((SCENES.find(s=>s.id===sc)||{}).cat)||'';
+  if(xmas){if(sh==='inima')return'panglica';if(sh==='stea'||sh==='stea8'||sh==='luna')return'becuri';if(sh==='nor')return'iarna';return'craciun';}
+  if(sh==='inima')return'flori';if(sh==='nor'||sh==='picatura')return'bule';if(sh==='stea'||sh==='stea8'||sh==='luna')return'stelute';
+  if(/Medita/.test(cat))return'luciu';if(/Apă/.test(cat))return'bule';
+  if(sc==='video'||/padure|natura|gradina|jungla|vara|ploaie|lac|munte/.test(sc)||/Natur|Pădure/.test(cat))return'iedera';
+  if(sh==='arcada'||sh==='ogiva'||sh==='rect'||sh==='round')return'aur';return'licurici';}
+function leDecoOf(st,L){let d=st.fDeco||'off';if(d==='auto'){d=leAuto(st);if(L&&L.autoD!==d){L.autoD=d;try{toast('Decor potrivit automat: '+LE_DECO[d],2200);}catch(e){}}}return d;}
+/* ---------- sprite-uri (desenate o dată, pe mărimea ecranului) ---------- */
+let LE_SPR=null;
+function leSpr(u,day){const key=Math.round(u/24)+'|'+day;if(LE_SPR&&LE_SPR.key===key)return LE_SPR;const O={key},mk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=Math.max(2,Math.ceil(w));c.height=Math.max(2,Math.ceil(h));fn(c.getContext('2d'),c.width,c.height);return c;};
+  /* smoc de brad: tulpină + ace, verde luminos ca să se vadă proiectat */
+  O.tuft=[0,1,2].map(v=>mk(u*.09,u*.09,(g,w,h)=>{const r=leRng(31+v*7),cx=w/2,cy=h/2;g.lineCap='round';
+    const cols=day?['#2f8f3e','#47b04f','#7fd67a','#a8f0a0']:['#1f6b2c','#2f8f3e','#55b85a','#8fdc88'];
+    for(let k=0;k<70;k++){const t=r()*2-1,px=cx+t*w*.42,py=cy+(r()-.5)*h*.06,side=r()<.5?-1:1,len=w*(.1+r()*.14)*(1-Math.abs(t)*.45),ang=side*(.7+r()*.6)+(r()-.5)*.3;
+      g.strokeStyle=cols[Math.min(3,(r()*4)|0)];g.lineWidth=Math.max(1,u*.0028);g.beginPath();g.moveTo(px,py);g.lineTo(px+Math.cos(ang)*len*.5*(r()<.5?-1:1),py+Math.sin(ang)*len);g.stroke();}
+    g.strokeStyle='#5b3b1e';g.lineWidth=Math.max(1,u*.003);g.beginPath();g.moveTo(cx-w*.42,cy);g.lineTo(cx+w*.42,cy);g.stroke();}));
+  /* globuri */
+  O.ball=[['#ff3b4e','#ffd0d4'],['#ffc83a','#fff3c0'],['#3a7bff','#cfe0ff'],['#e8eef8','#ffffff'],['#c04dff','#f0d0ff']].map(([c,h])=>mk(u*.05,u*.06,(g,w,hh)=>{const r=w*.38,cx=w/2,cy=hh*.58;
+    const gr=g.createRadialGradient(cx-r*.35,cy-r*.4,r*.1,cx,cy,r);gr.addColorStop(0,h);gr.addColorStop(.45,c);gr.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,r,0,TAU);g.fill();
+    g.fillStyle='#d8c27a';g.fillRect(cx-r*.28,cy-r-hh*.08,r*.56,hh*.1);g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.ellipse(cx-r*.38,cy-r*.38,r*.16,r*.1,-.6,0,TAU);g.fill();}));
+  /* lumină de bec */
+  O.glow=mk(u*.06,u*.06,(g,w)=>{const gr=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.12,'rgba(255,255,255,.9)');gr.addColorStop(.35,'rgba(255,255,255,.28)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,w);});
+  const tint=(src,col)=>mk(src.width,src.height,g=>{g.drawImage(src,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,src.width,src.height);g.globalCompositeOperation='destination-over';g.globalAlpha=.0;});
+  O.bulb={cald:tint(O.glow,'#ffd28a'),rosu:tint(O.glow,'#ff4a5a'),verde:tint(O.glow,'#4dff7a'),albastru:tint(O.glow,'#5aa8ff'),galben:tint(O.glow,'#ffe24a'),roz:tint(O.glow,'#ff7ad8')};
+  /* frunză de iederă (inimă) */
+  O.leaf=['#3fae4f','#5cc860','#7bd96f','#2f9a48'].map((c,v)=>mk(u*.05,u*.05,(g,w)=>{const cx=w/2;g.translate(cx,w*.92);g.fillStyle=c;g.beginPath();g.moveTo(0,0);
+    g.bezierCurveTo(-w*.5,-w*.25,-w*.42,-w*.8,-w*.02,-w*.62);g.bezierCurveTo(w*.42,-w*.8,w*.5,-w*.25,0,0);g.fill();g.strokeStyle='rgba(230,255,200,.55)';g.lineWidth=Math.max(1,u*.0018);
+    g.beginPath();g.moveTo(0,0);g.lineTo(0,-w*.58);g.stroke();if(v===1){g.fillStyle='rgba(240,255,170,.35)';g.beginPath();g.ellipse(-w*.15,-w*.42,w*.08,w*.14,.4,0,TAU);g.fill();}}));
+  /* floare */
+  O.flower=[['#ff8fb8','#ffe08a'],['#ffffff','#ffcf4a'],['#ffb08a','#fff0b0'],['#c9a0ff','#ffe9a0'],['#ff6f7d','#ffd86a']].map(([p,c])=>mk(u*.045,u*.045,(g,w)=>{const cx=w/2,r=w*.42;
+    for(let k=0;k<5;k++){const a=k/5*TAU;g.fillStyle=p;g.beginPath();g.ellipse(cx+Math.cos(a)*r*.48,cx+Math.sin(a)*r*.48,r*.5,r*.32,a,0,TAU);g.fill();}
+    const gr=g.createRadialGradient(cx,cx,0,cx,cx,r*.3);gr.addColorStop(0,'#fff8d0');gr.addColorStop(1,c);g.fillStyle=gr;g.beginPath();g.arc(cx,cx,r*.26,0,TAU);g.fill();}));
+  /* stea sclipitoare */
+  O.star=mk(u*.05,u*.05,(g,w)=>{const c=w/2;const gr=g.createRadialGradient(c,c,0,c,c,c);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.2,'rgba(255,245,210,.5)');gr.addColorStop(1,'rgba(255,245,210,0)');g.fillStyle=gr;g.fillRect(0,0,w,w);
+    g.fillStyle='#fff';g.beginPath();g.moveTo(c,0);g.quadraticCurveTo(c,c,w,c);g.quadraticCurveTo(c,c,c,w);g.quadraticCurveTo(c,c,0,c);g.quadraticCurveTo(c,c,c,0);g.fill();});
+  /* fundă */
+  O.bow=mk(u*.2,u*.2,(g,w)=>{const cx=w/2,cy=w*.34,rr=w*.2;const red=(a,b)=>{const gr=g.createLinearGradient(0,cy-rr,0,cy+rr);gr.addColorStop(0,'#ff6a72');gr.addColorStop(.5,'#e0182c');gr.addColorStop(1,'#8e0a18');return gr;};
+    for(const s of [-1,1]){g.fillStyle=red();g.beginPath();g.moveTo(cx,cy);g.bezierCurveTo(cx+s*rr*1.6,cy-rr*1.3,cx+s*rr*2.1,cy+rr*.9,cx,cy);g.fill();
+      g.fillStyle='rgba(255,190,190,.5)';g.beginPath();g.ellipse(cx+s*rr*1.05,cy-rr*.25,rr*.35,rr*.12,s*.5,0,TAU);g.fill();
+      g.fillStyle=red();g.beginPath();g.moveTo(cx-s*rr*.12,cy+rr*.1);g.quadraticCurveTo(cx+s*rr*.6,cy+rr*1.4,cx+s*rr*.75,cy+rr*2.3);g.lineTo(cx+s*rr*1.05,cy+rr*2.05);g.quadraticCurveTo(cx+s*rr*.7,cy+rr*1.3,cx+s*rr*.12,cy+rr*.1);g.fill();}
+    g.fillStyle='#c0122a';g.beginPath();g.ellipse(cx,cy,rr*.34,rr*.3,0,0,TAU);g.fill();g.fillStyle='rgba(255,170,170,.6)';g.beginPath();g.ellipse(cx-rr*.08,cy-rr*.1,rr*.14,rr*.08,0,0,TAU);g.fill();});
+  return LE_SPR=O;}
+/* ---------- straturile de decor ---------- */
+function leRot(img,X,Y,a,s,al){if(al<=0)return;x.globalAlpha=al;const w=img.width*s,h=img.height*s;if(!a){x.drawImage(img,X-w/2,Y-h/2,w,h);return;}x.translate(X,Y);x.rotate(a);x.drawImage(img,-w/2,-h/2,w,h);x.setTransform(1,0,0,1,0,0);}
+function leStride(L,name,sp){const Q=L.q,want=Math.max(1,Math.round(sp/(Q.len/LE_M))),c=L.str||(L.str={});const o=c[name];if(!o||Math.abs(want-o)/o>.2)c[name]=want;return c[name];}
+function lePath(Q,off,ext){x.beginPath();let on=false;for(let k=0;k<=LE_M;k++){const i=k%LE_M,o=off+(ext?ext(i):0);if(!Q.ok[i]){on=false;continue;}const X=Q.x[i]+Q.nx[i]*o,Y=Q.y[i]+Q.ny[i]*o;on?x.lineTo(X,Y):x.moveTo(X,Y);on=true;}}
+function leLayer(n,L,T,u,day,SP){const Q=L.q;
+  if(n==='brad'){const st=leStride(L,n,u*.017);for(const p of [-.006,.006,0])for(let k=0;k<LE_M;k+=st){if(!Q.ok[k])continue;const h=leHash(k,p>0?3:p<0?5:9);
+    leRot(SP.tuft[(h*3)|0],Q.x[k]+Q.nx[k]*u*p,Q.y[k]+Q.ny[k]*u*p,Q.a[k]+(h-.5)*1.1,.85+h*.35,1);}}
+  else if(n==='globuri'){const st=leStride(L,n,u*.1);for(let k=Math.round(st/2);k<LE_M;k+=st){if(!Q.ok[k])continue;const h=leHash(k,11);leRot(SP.ball[(h*5)|0],Q.x[k]+Q.nx[k]*u*.012,Q.y[k]+Q.ny[k]*u*.012,0,.8+h*.4,1);}}
+  else if(n==='becuriCald'||n==='becuri'){const st=leStride(L,n,u*(n==='becuri'?.05:.042)),cols=n==='becuri'?['rosu','verde','albastru','galben','roz']:['cald'];x.globalCompositeOperation='lighter';
+    for(let k=0;k<LE_M;k+=st){if(!Q.ok[k])continue;const h=leHash(k,17),o=n==='becuri'?leSag(Q,k,u):u*(h-.5)*.016,tw=.55+.45*Math.sin(T*(1.4+h*1.8)+h*20),X=Q.x[k]+Q.nx[k]*o,Y=Q.y[k]+Q.ny[k]*o+(n==='becuri'?leSagY(k,st,u):0);
+      leRot(SP.bulb[cols[(k/st|0)%cols.length]],X,Y,0,(day?1.15:.9)*(.8+.3*tw),Math.min(1,(day?.75:.55)+.45*tw));}x.globalCompositeOperation='source-over';}
+  else if(n==='fir'){const st=leStride(L,'becuri',u*.05);x.globalAlpha=1;x.strokeStyle=day?'#3a8a4a':'#2c6b38';x.lineWidth=Math.max(1,u*.0022);x.beginPath();let on=false;
+    for(let k=0;k<=LE_M;k++){const i=k%LE_M;if(!Q.ok[i]){on=false;continue;}const o=leSag(Q,i,u),X=Q.x[i]+Q.nx[i]*o,Y=Q.y[i]+Q.ny[i]*o+leSagY(i,st,u);on?x.lineTo(X,Y):x.moveTo(X,Y);on=true;}x.stroke();}
+  else if(n==='panglica'){const w=u*.024;for(let k=0;k<LE_M;k++){const j=(k+1)%LE_M;if(!Q.ok[k]||!Q.ok[j])continue;const s=k/LE_M*Q.len/(u*.075),tw=Math.cos(s*Math.PI),ww=w*(.35+.65*Math.abs(tw)),
+      br=.55+.45*Math.max(0,tw)*Math.max(0,tw),o=u*.004;x.globalAlpha=1;x.fillStyle='rgb('+Math.round(150+105*br)+','+Math.round(20+90*br*br)+','+Math.round(36+90*br*br)+')';
+      x.beginPath();x.moveTo(Q.x[k]+Q.nx[k]*(o+ww/2),Q.y[k]+Q.ny[k]*(o+ww/2));x.lineTo(Q.x[j]+Q.nx[j]*(o+ww/2),Q.y[j]+Q.ny[j]*(o+ww/2));x.lineTo(Q.x[j]+Q.nx[j]*(o-ww/2),Q.y[j]+Q.ny[j]*(o-ww/2));x.lineTo(Q.x[k]+Q.nx[k]*(o-ww/2),Q.y[k]+Q.ny[k]*(o-ww/2));x.closePath();x.fill();}}
+  else if(n==='funda'){let best=-1,by=1e9;for(let k=0;k<LE_M;k++)if(Q.ok[k]&&Q.y[k]<by){by=Q.y[k];best=k;}if(best>=0)leRot(SP.bow,Q.x[best],Q.y[best]+u*.075,0,1.5,1);}
+  else if(n==='aur'){const b=L.bb||[0,0,W,H],gr=x.createLinearGradient(b[0],b[1],b[2],b[3]);[['0','#8a6216'],['.18','#ffe39a'],['.36','#b8862a'],['.55','#fff0c0'],['.75','#a87a22'],['1','#ffd877']].forEach(([a,c])=>gr.addColorStop(+a,c));
+    x.globalAlpha=1;x.lineJoin='round';x.strokeStyle=gr;x.lineWidth=u*.016;lePath(Q,u*.012);x.stroke();x.lineWidth=u*.004;x.strokeStyle='#f3d17a';lePath(Q,-u*.002);x.stroke();
+    x.strokeStyle='rgba(90,60,10,.8)';x.lineWidth=Math.max(1,u*.002);lePath(Q,u*.021);x.stroke();
+    const st=leStride(L,n,u*.03);for(let k=0;k<LE_M;k+=st){if(!Q.ok[k])continue;const X=Q.x[k]+Q.nx[k]*u*.012,Y=Q.y[k]+Q.ny[k]*u*.012,r=u*.0055,g2=x.createRadialGradient(X-r*.3,Y-r*.3,0,X,Y,r);g2.addColorStop(0,'#fffbe0');g2.addColorStop(1,'#b88a28');x.fillStyle=g2;x.beginPath();x.arc(X,Y,r,0,TAU);x.fill();}}
+  else if(n==='sclipire'){const k=Math.floor(((T*.07)%1)*LE_M);x.globalCompositeOperation='lighter';for(let d=0;d<2;d++){const i=(k+d*LE_M/2)%LE_M;if(Q.ok[i])leRot(SP.star,Q.x[i]+Q.nx[i]*u*.012,Q.y[i]+Q.ny[i]*u*.012,T*.6,1.4,.9);}x.globalCompositeOperation='source-over';}
+  else if(n==='zapada'){x.globalAlpha=1;const run=[];const flush=()=>{if(run.length<3){run.length=0;return;}x.beginPath();run.forEach((i,j)=>{const up=Math.pow(Math.max(0,-Q.ny[i]),.6),th=u*(.006+.026*up*(.6+.4*Math.sin(i*.21)+.25*Math.sin(i*.67)));const X=Q.x[i]+Q.nx[i]*th,Y=Q.y[i]+Q.ny[i]*th;j?x.lineTo(X,Y):x.moveTo(X,Y);});
+      for(let j=run.length-1;j>=0;j--){const i=run[j];x.lineTo(Q.x[i]-Q.nx[i]*u*.004,Q.y[i]-Q.ny[i]*u*.004);}x.closePath();const gr=x.createLinearGradient(0,L.bb[1],0,L.bb[3]);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#cfe3ff');x.fillStyle=gr;x.fill();
+      x.strokeStyle='rgba(150,190,255,.6)';x.lineWidth=Math.max(1,u*.002);x.stroke();run.length=0;};
+    for(let k=0;k<=LE_M;k++){const i=k%LE_M;if(Q.ok[i]&&Q.ny[i]<-.12)run.push(i);else flush();}flush();}
+  else if(n==='frunze'||n==='iedera'){const iv=n==='iedera',st=leStride(L,n,u*(iv?.028:.016));
+    if(iv){x.globalAlpha=1;x.strokeStyle=day?'#4f8f3a':'#3d7a30';x.lineWidth=Math.max(1,u*.0035);x.beginPath();let on=false;for(let k=0;k<=LE_M;k++){const i=k%LE_M;if(!Q.ok[i]||Q.ny[i]>.82){on=false;continue;}const o=u*(.006+.007*Math.sin(i*.09)),X=Q.x[i]+Q.nx[i]*o,Y=Q.y[i]+Q.ny[i]*o;on?x.lineTo(X,Y):x.moveTo(X,Y);on=true;}x.stroke();}
+    for(let k=0;k<LE_M;k+=st){if(!Q.ok[k]||(iv&&Q.ny[k]>.82))continue;const h=leHash(k,iv?23:29),side=(k/st|0)%2?1:-1;
+      let s=(iv?.75:.6)+h*.5;if(iv){const lf=(T*.025+h)%1;s*=lf<.12?leSm(lf/.12):lf>.9?1-leSm((lf-.9)/.1):1;s*=.85+.15*Math.sin(T*.9+h*9);}
+      const o=u*(iv?.01+.007*Math.sin(k*.09):.004*side),ang=Q.a[k]+side*(Math.PI/2-.5)+(h-.5)*.5+(side<0?Math.PI:0)+Math.PI/2;
+      leRot(SP.leaf[(h*4)|0],Q.x[k]+Q.nx[k]*o,Q.y[k]+Q.ny[k]*o,Math.atan2(Q.ny[k],Q.nx[k])+Math.PI/2+side*.7+(h-.5)*.4,s,s>0?1:0);}}
+  else if(n==='flori'){const st=leStride(L,n,u*.055);for(let k=Math.round(st/3);k<LE_M;k+=st){if(!Q.ok[k])continue;const h=leHash(k,37);leRot(SP.flower[(h*5)|0],Q.x[k]+Q.nx[k]*u*.004,Q.y[k]+Q.ny[k]*u*.004,h*6,.8+h*.45,1);}}
+  else if(n==='stelute'){const st=leStride(L,n,u*.045);x.globalCompositeOperation='lighter';for(let k=0;k<LE_M;k+=st){if(!Q.ok[k])continue;const h=leHash(k,41),tw=Math.pow(Math.max(0,Math.sin(T*(.7+h*.9)+h*30)),6),o=u*(h-.3)*.03;
+      leRot(SP.star,Q.x[k]+Q.nx[k]*o,Q.y[k]+Q.ny[k]*o,h*3,(.5+h*.6)*(.6+.6*tw),Math.min(1,(day?.35:.18)+tw));}x.globalCompositeOperation='source-over';}
+  else if(n==='licurici'||n==='bule'||n==='fulgi')leParts(n,L,T,u,day,SP);
+  else if(n==='luciu'){if(!x.createConicGradient)return;const g=x.createConicGradient(T*.35,L.o.cx,L.o.cy);['#ff7ad8','#ffd36a','#7affb0','#6ad8ff','#b07aff','#ff7ad8'].forEach((c,i,a)=>g.addColorStop(i/(a.length-1),c));
+    x.strokeStyle=g;x.lineJoin='round';x.globalCompositeOperation='lighter';x.globalAlpha=day?.35:.22;x.lineWidth=u*.03;lePath(Q,u*.004);x.stroke();x.globalAlpha=day?1:.85;x.lineWidth=u*(day?.009:.006);x.stroke();x.globalCompositeOperation='source-over';}
+  x.globalAlpha=1;}
+function leSag(Q,k,u){return u*.012;}
+function leSagY(k,st,u){const f=(k%st)/st;return u*.014*Math.sin(Math.PI*f);}
+/* particule care apar și dispar pe margine */
+function leParts(n,L,T,u,day,SP){const Q=L.q,A=(L.parts||(L.parts={}))[n]||(L.parts[n]=[]),max=n==='licurici'?42:n==='bule'?18:60,dt=Math.min(.1,Math.max(0,T-(L.pT&&L.pT[n]||T)));(L.pT||(L.pT={}))[n]=T;
+  while(A.length<max){const k=(Math.random()*LE_M)|0;if(!Q.ok[k]&&Math.random()<.9)continue;
+    if(n==='fulgi')A.push({k:-1,x:Math.random()*W,y:Math.random()*H*-.1-Math.random()*H,vx:0,vy:u*(.02+Math.random()*.04),r:u*(.003+Math.random()*.005),t:0,life:1e9,p:Math.random()*9});
+    else{const o=u*(n==='bule'?.01:(Math.random()-.25)*.05);A.push({k,x:Q.x[k]+Q.nx[k]*o,y:Q.y[k]+Q.ny[k]*o,vx:Q.nx[k]*u*(n==='bule'?.02:.006),vy:Q.ny[k]*u*(n==='bule'?.02:.006)-(n==='bule'?u*.025:0),r:u*(n==='bule'?.018+Math.random()*.028:.6),t:-Math.random()*(A.length<max/2?4:1),life:n==='bule'?4+Math.random()*5:3+Math.random()*4,p:Math.random()*9});}}
+  x.globalCompositeOperation=n==='bule'?'source-over':'lighter';
+  for(let i=A.length-1;i>=0;i--){const q=A[i];q.t+=dt;if(q.t<0)continue;if(q.t>q.life||q.y>H+u*.05){A.splice(i,1);continue;}
+    q.x+=(q.vx+Math.sin(T*1.3+q.p)*u*.006)*dt;q.y+=(q.vy+Math.cos(T*1.1+q.p)*u*(n==='fulgi'?0:.005))*dt;if(n==='fulgi')q.x+=Math.sin(T*.8+q.p)*u*.01*dt;
+    const ph=q.t/q.life,fade=Math.min(1,q.t/.8,(q.life-q.t)/.8);
+    if(n==='licurici'){const tw=.5+.5*Math.sin(T*3+q.p*7);leRot(SP.bulb.galben,q.x,q.y,0,(day?.75:.6)*(.7+.4*tw),Math.max(0,fade)*(.5+.5*tw));}
+    else if(n==='fulgi'){x.globalAlpha=day?.9:.65;x.fillStyle='#fff';x.beginPath();x.arc(q.x,q.y,q.r,0,TAU);x.fill();}
+    else{const pop=q.life-q.t<.3,rr=q.r*(pop?1+(.3-(q.life-q.t))*2:1),al=pop?(q.life-q.t)/.3:Math.min(1,q.t/.6);x.globalAlpha=al*(day?.95:.75);
+      const g=x.createLinearGradient(q.x-rr,q.y-rr,q.x+rr,q.y+rr);g.addColorStop(0,'#9ff');g.addColorStop(.35,'#f9f');g.addColorStop(.7,'#ff9');g.addColorStop(1,'#9cf');x.strokeStyle=g;x.lineWidth=Math.max(1.5,u*.0045);
+      x.beginPath();x.arc(q.x,q.y,rr,0,TAU);x.stroke();x.fillStyle='rgba(200,230,255,.13)';x.fill();x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.ellipse(q.x-rr*.35,q.y-rr*.4,rr*.2,rr*.11,-.6,0,TAU);x.fill();}}
+  x.globalAlpha=1;x.globalCompositeOperation='source-over';}
+/* decorul: straturile fixe se desenează o dată într-un strat (dacă forma nu se deformează), cele vii în fiecare cadru */
+function leDeco(zn,T){const d=leDecoOf(S,zn.le||(zn.le={}));const lay=LE_LAY[d];if(!lay)return;const L=zn.le,u=Math.min(W,H),day=(S.day|0)>0,SP=leSpr(u,day),live=S.fLive||'off',deform=live==='val'||live==='forme';
+  const cur=leOutline(S,W,H,L,T,false);const bb=[1e9,1e9,-1e9,-1e9];for(let i=0;i<LE_N;i++){bb[0]=Math.min(bb[0],cur.px[i]);bb[1]=Math.min(bb[1],cur.py[i]);bb[2]=Math.max(bb[2],cur.px[i]);bb[3]=Math.max(bb[3],cur.py[i]);}L.bb=bb;
+  x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';
+  const still=lay.filter(n=>LE_STILL.has(n)),anim=lay.filter(n=>!LE_STILL.has(n));
+  if(still.length){if(deform){leResample(cur,L);for(const n of still)leLayer(n,L,T,u,day,SP);}
+    else{const key=[S.fShape,W,H,S.fFeather,d,day,u].join('|');if(L.sKey!==key){L.sKey=key;const so=leOutline(S,W,H,L.sL||(L.sL={}),T,true),c=L.sc||(L.sc=document.createElement('canvas'));c.width=W;c.height=H;
+        const X0=x;x=c.getContext('2d');try{const L2=L.sL;leResample(so,L2);L2.bb=bb;L2.o=so;for(const n of still)leLayer(n,L2,T,u,day,SP);}finally{x=X0;x.setTransform(1,0,0,1,0,0);}}
+      const s=cur.sc;x.drawImage(L.sc,(W-W*s)/2,(H-H*s)/2,W*s,H*s);}}
+  if(anim.length){leResample(cur,L);for(const n of anim)leLayer(n,L,T,u,day,SP);}
+  x.restore();}
+/* ---------- legătura cu redarea și meniul ---------- */
+function leSync(){document.querySelectorAll('[data-flive]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.flive===(S.fLive||'off'))));
+  document.querySelectorAll('[data-fdeco]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fdeco===(S.fDeco||'off'))));}
+{const _sf=syncFrame;syncFrame=function(){const r=_sf.apply(this,arguments);try{leSync();}catch(e){}return r;};}
+document.querySelectorAll('[data-flive]').forEach(b=>b.onclick=()=>{S.fLive=b.dataset.flive;if(!S.fOn)frameChanged(true);leSync();saveSoon();wake();
+  toast({off:'Marginea stă pe loc.',respira:'Forma respiră: crește la inspir, scade la expir (urmează ghidul de respirație, dacă e pornit).',val:'Ca o bulă: marginea respiră și se unduiește încet.',forme:'Se transformă: din 24 în 24 de secunde forma trece lin în alta.'}[S.fLive]||'',2600);});
+document.querySelectorAll('[data-fdeco]').forEach(b=>b.onclick=()=>{S.fDeco=b.dataset.fdeco;if(!S.fOn)frameChanged(true);for(const z of zones){if(z.le)z.le.autoD=null;}leSync();saveSoon();wake();
+  if(S.fDeco!=='auto')toast(LE_DECO[S.fDeco]+(S.fDeco==='off'?'':' pe conturul formei.'),1800);});
+try{leSync();}catch(e){}
 
 </script>
 </body>
