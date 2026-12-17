@@ -824,6 +824,13 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
     <p class="note" id="mdName">Se încarcă…</p>
     <div class="toggles"><button class="chip" id="mdPrev" aria-label="Presetul anterior">←</button><button class="chip" id="mdNext" aria-label="Presetul următor">→</button><button class="chip" id="mdRnd">🎲 Aleator</button><button class="chip" id="mdFavBtn">☆ Păstrează</button><button class="chip" id="mdAutoBtn" aria-pressed="true">Schimbă singur</button></div>
     <div class="toggles" id="mdFavs" style="margin-top:8px"></div>
+    <style>#mdList{margin-top:8px}#mdSearch,#mdText{width:100%;min-height:44px;border-radius:12px;padding:8px 12px;font-size:16px;background:rgba(255,255,255,.07);color:inherit;border:1px solid rgba(255,255,255,.18)}
+      #mdItems{max-height:46vh;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:4px;overscroll-behavior:contain}
+      .mdG{font-weight:700;font-size:13px;opacity:.65;margin:10px 2px 2px}.mdI{display:flex;gap:4px}.mdI .chip:first-child{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #mdTextRow{display:flex;gap:6px;margin-top:8px}#mdTextRow input{flex:1;min-width:0}</style>
+    <div class="toggles" style="margin-top:8px"><button class="chip" id="mdListBtn" aria-expanded="false">📜 Toate preseturile</button><button class="chip" id="mdFavOnlyBtn" aria-pressed="false">★ Rotește doar preferatele</button></div>
+    <div id="mdList" hidden><input id="mdSearch" type="search" placeholder="Caută după nume sau autor (ex. Geiss, nebula, fire)" autocomplete="off" aria-label="Caută preset"><div id="mdItems"></div></div>
+    <div id="mdTextRow"><input id="mdText" type="text" maxlength="40" placeholder="Text pe perete, în stil Milkdrop" aria-label="Text pe perete"><button class="chip" id="mdTextBtn">Arată</button></div>
     <p class="note">Motorul Milkdrop din Winamp, rescris pentru browser (Butterchurn), cu peste 200 de preseturi clasice. Ascultă microfonul sau <b>muzica aplicației</b>. În <b>Mod DJ</b> schimbă presetul pe frază, iar la drop face o tăietură rapidă. La prima pornire are nevoie de internet.</p>
   </div>
   <div data-only="video">
@@ -1188,7 +1195,7 @@ const DEFAULTS={scene:'cer',theme:'lactee',density:1,starSize:1,brightness:1,war
   style:'none',videoId:'',vPack:'',vOverlay:'none',vFit:'cover',vXfade:1.5,vSmooth:true,
   umbre:'off',umbreN:'putine',umbreAuto:true,umbreSet:[],umbSz:'normale',umbSurp:true,penOn:true,penBrush:'neon',penCol:'curcubeu',penSym:'off',penLife:'stinge',penLantern:true,chCast:'mix',chSync:'coregrafie',rama:'off',ramaPos:'auto',ramaK:1,ramaFit:true,ramaMat:'',ramaDrap:'rosu',ramaDet:true,ramaLum:.8,ramaSoft:.5,ramaXY:[.5,.35],dj:false,djPulse:'subtil',djPhrase:64,djChange:'tema',djDrop:true,amb:'off',ambK:.8,ambCam:[.3,.3,.7,.7],trans:'cerneala',brPulse:false,dayPal:false,depthFx:false,peaks:false,
   fOn:false,fW:1,fH:1,fX:.5,fY:.5,fRot:0,fZoom:1,fShape:'rect',fFeather:0,fFlip:false,fOff:[0,0,0,0,0,0,0,0],fLive:'off',fDeco:'off',fDeco2:'off',
-  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,genStyle:'house',genVol:.7};
+  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,mdFavOnly:false,genStyle:'house',genVol:.7};
 const FRAME_KEYS=['fOn','fW','fH','fX','fY','fRot','fZoom','fShape','fFeather','fFlip','fOff','fLive','fDeco','fDeco2'];
 /* ce ține de o zonă (imagine + încadrare); restul (sunet, respirație, stingere…) e comun */
 const ZONE_KEYS=['scene','theme','density','starSize','brightness','warm','twinkle','clouds','speed','depth','reverse',
@@ -14251,7 +14258,7 @@ function mdLoad(){
   }).catch(e=>{MD.st=3;MD.err=String(e&&e.message||e);
     toast(MD.err==='webgl'?'Tableta asta nu are WebGL 2, de care are nevoie Milkdrop.':'Milkdrop nu s-a încărcat. La prima pornire are nevoie de internet.',4200);syncV50();});
 }
-function mdRandName(){const L=MD.names;if(!L.length)return'';let n;do{n=L[Math.random()*L.length|0];}while(L.length>1&&n===MD.cur);return n;}
+function mdRandName(){const F=S.mdFavOnly?(S.mdFav||[]).filter(n=>MD.all[n]):[],L=F.length>=2?F:MD.names;if(!L.length)return'';let n;do{n=L[Math.random()*L.length|0];}while(L.length>1&&n===MD.cur);return n;}
 function mdShort(n){return String(n||'').replace(/^[_$\s]+/,'').replace(/\s*\((?:\d+)\)\s*$/,'').slice(0,60);}
 function mdPick(name,blend){
   if(MD.st!==2||!MD.all[name])return;
@@ -14297,7 +14304,7 @@ function mdOnlyZone(){return MD.st===2&&zones.length===1&&S.scene==='milkdrop';}
 function mdFavToggle(){
   if(MD.st!==2||!MD.cur)return;
   const L=(S.mdFav||[]).slice(),i=L.indexOf(MD.cur);
-  if(i>=0){L.splice(i,1);toast('Scos din preferate.',1500);}else{L.push(MD.cur);if(L.length>24)L.shift();toast('Păstrat: '+mdShort(MD.cur),2000);}
+  if(i>=0){L.splice(i,1);toast('Scos din preferate.',1500);}else{L.push(MD.cur);if(L.length>40)L.shift();toast('Păstrat: '+mdShort(MD.cur),2000);}
   S.mdFav=L;syncV50();saveSoon();
 }
 
@@ -14417,6 +14424,24 @@ function genStop(){
 {const _sm=stopMic;stopMic=function(){if(GEN.on)genStop();return _sm.apply(this,arguments);};}
 {const _st=startMic;startMic=function(){if(GEN.on)genStop();return _st.apply(this,arguments);};}
 
+/* ---- selectorul de preseturi: căutare, grupare pe autori, preferate ---- */
+function mdAuthor(n){const a=String(n).replace(/^[_$\s]+/,'').split(/\s+-\s+/)[0].trim();return a.length>1&&a.length<28?a:'Alții';}
+function mdRenderList(){
+  const box=$('mdItems');if(!box||$('mdList').hidden)return;
+  if(MD.st!==2){box.textContent='Se încarcă preseturile…';return;}
+  const q=($('mdSearch').value||'').trim().toLowerCase(),fav=S.mdFav||[],groups={};
+  MD.names.filter(n=>!q||n.toLowerCase().includes(q)).forEach(n=>{const a=mdAuthor(n);(groups[a]=groups[a]||[]).push(n);});
+  const keys=Object.keys(groups).sort((a,b)=>(a==='Alții')-(b==='Alții')||groups[b].length-groups[a].length||a.localeCompare(b));
+  box.innerHTML='';
+  if(!keys.length){box.textContent='Niciun preset cu „'+q+'”.';return;}
+  keys.forEach(a=>{const h=document.createElement('div');h.className='mdG';h.textContent=a+' · '+groups[a].length;box.appendChild(h);
+    groups[a].forEach(n=>{const r=document.createElement('div');r.className='mdI';
+      const b=document.createElement('button');b.className='chip';b.textContent=mdShort(n);b.title=n;b.setAttribute('aria-pressed',String(n===MD.cur));
+      b.onclick=()=>{mdPick(n,1.2);if(S.mdAuto){S.mdAuto=false;toast('Rămân pe presetul ăsta. „Schimbă singur” e oprit.',2200);}syncV50();wake();};
+      const st=document.createElement('button');st.className='chip';const on=fav.includes(n);st.textContent=on?'★':'☆';st.setAttribute('aria-label',on?'Scoate din preferate':'Păstrează');st.setAttribute('aria-pressed',String(on));
+      st.onclick=()=>{const L=(S.mdFav||[]).slice(),i=L.indexOf(n);if(i>=0)L.splice(i,1);else{L.push(n);if(L.length>40)L.shift();}S.mdFav=L;saveSoon();syncV50();};
+      r.append(b,st);box.appendChild(r);});});
+}
 /* ---- UI ---- */
 function syncV50(){
   const gen=GEN_SCENES.includes(S.scene),md=S.scene==='milkdrop';
@@ -14431,6 +14456,8 @@ function syncV50(){
   const mf=$('mdFavBtn');if(mf){const on=MD.cur&&(S.mdFav||[]).includes(MD.cur);mf.textContent=on?'★ Preferat':'☆ Păstrează';mf.setAttribute('aria-pressed',String(!!on));}
   const ml=$('mdFavs');if(ml){ml.innerHTML='';(S.mdFav||[]).forEach(nm=>{const b=document.createElement('button');b.className='chip';b.textContent='★ '+mdShort(nm).slice(0,28);b.title=nm;
     b.setAttribute('aria-pressed',String(nm===MD.cur));b.onclick=()=>{if(MD.st===2)mdPick(nm,1.2);else S.mdLast=nm;};ml.appendChild(b);});}
+  const fo=$('mdFavOnlyBtn');if(fo)fo.setAttribute('aria-pressed',String(!!S.mdFavOnly));
+  if($('mdList')&&!$('mdList').hidden){const sc=$('mdItems').scrollTop;mdRenderList();$('mdItems').scrollTop=sc;}
   const tr=$('trails');if(tr&&document.activeElement!==tr){tr.value=Math.round(S.trails*100);}
   const to=$('trailsOut');if(to)to.textContent=S.trails>0?Math.round(S.trails*100)+'%':'oprite';
   document.querySelectorAll('[data-gen]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gen===S.genStyle)));
@@ -14453,6 +14480,12 @@ $('mdRnd').onclick=()=>{if(MD.st===2)mdPick(mdRandName(),1.2);wake();};
 $('mdFavBtn').onclick=mdFavToggle;
 $('mdAutoBtn').onclick=()=>{S.mdAuto=!S.mdAuto;MD.lastAuto=performance.now();syncV50();saveSoon();
   toast(S.mdAuto?'Milkdrop schimbă singur presetul: pe frază în Mod DJ, altfel cam la 40 de secunde.':'Presetul rămâne până îl schimbi tu.',2600);};
+$('mdListBtn').onclick=()=>{const l=$('mdList'),open=l.hidden;l.hidden=!open;$('mdListBtn').setAttribute('aria-expanded',String(open));if(open){mdRenderList();const a=$('mdItems').querySelector('[aria-pressed="true"]');if(a)a.scrollIntoView({block:'center'});}wake();};
+$('mdSearch').oninput=()=>{mdRenderList();$('mdItems').scrollTop=0;};
+$('mdFavOnlyBtn').onclick=()=>{S.mdFavOnly=!S.mdFavOnly;syncV50();saveSoon();
+  const n=(S.mdFav||[]).length;toast(S.mdFavOnly?(n>=2?'Schimbările automate aleg doar din cele '+n+' preferate.':'Păstrează cel puțin 2 preseturi cu ☆, apoi rotația le folosește doar pe ele.'):'Rotația alege iar din toate preseturile.',2800);};
+$('mdTextBtn').onclick=()=>{const t=($('mdText').value||'').trim();if(!t)return;if(MD.st!==2){toast('Pornește întâi scena Milkdrop.',1800);return;}try{MD.viz.launchSongTitleAnim(t);}catch(e){}wake();};
+$('mdText').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('mdTextBtn').click();}};
 $('trails').oninput=e=>{S.trails=(+e.target.value)/100;syncV50();saveSoon();wake();};
 $('genBtn').onclick=()=>{if(GEN.on)genStop();else genStart(false);wake();};
 $('genNew').onclick=()=>{genStart(true);wake();};
