@@ -15389,6 +15389,19 @@ function ghidEnd(){const el=document.getElementById('ghTxt');GH.tm=setTimeout(()
 document.querySelectorAll('[data-ghid]').forEach(b=>b.onclick=()=>ghidStart(b.dataset.ghid));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&GH.id)ghidStop();});
 
+
+/* ================= v49.8 · Pornire din link (pentru widgetul de pe tabletă) =================
+   ?go=craciun | meditatie | seara | petrecere  ·  sau separat: ?p=<preset>&g=<ghidaj>&d=<decor1>,<decor2> */
+const GO_LINKS={craciun:{p:'b_craciun',d:['craciun','licurici']},meditatie:{g:'prezenta'},seara:{g:'vortex'},petrecere:{p:'b_club',d:['neon','praf']},oglinda:{g:'oglinda'},parinte:{g:'parinte'}};
+function goFromLink(){let q;try{q=new URLSearchParams(location.search);}catch(_){return;}if(![...q.keys()].length)return;
+  const o=Object.assign({},GO_LINKS[q.get('go')]||{});if(q.get('p'))o.p=q.get('p');if(q.get('g'))o.g=q.get('g');if(q.get('d'))o.d=q.get('d').split(',');
+  try{history.replaceState(null,'',location.pathname+location.hash);}catch(_){}
+  if(o.p&&PRESETS[o.p]&&!PRESETS[o.p].mic){try{applyState(PRESETS[o.p],o.p);}catch(e){}}
+  if(o.d&&o.d.length){const v=o.d.filter(k=>LE_LAY[k]).slice(0,2);if(v.length){S.fDeco=v[0];S.fDeco2=v[1]||'off';if(!S.fOn)frameChanged(true);try{leSync();saveSoon();}catch(_){}}}
+  if(o.g&&GHIDURI[o.g]){ghidStart(o.g);GH.pause=true;clearTimeout(GH.tm);GH.tok++;const pp=document.querySelector('#ghBar [data-g="pp"]');pp.textContent='▶';pp.setAttribute('aria-label','Pornește');
+    setTimeout(()=>{ghShow();try{toast('Atinge ▶ ca să pornească ghidajul cu voce.',4200);}catch(_){}},1500);}
+  try{wake();}catch(_){}}
+setTimeout(goFromLink,600);
 </script>
 </body>
 </html>
