@@ -674,6 +674,9 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
   <div class="toggles"><button class="chip" data-umbren="putine">Câteva (3)</button><button class="chip" data-umbren="normal">Normal (5)</button><button class="chip" data-umbren="multe">Multe (8)</button></div>
   <div class="wowL">Vizitatori surpriză</div>
   <div class="toggles"><button class="chip" data-umbsurp="1">🎁 Din când în când trece cineva neașteptat</button><button class="chip" data-umbsurp="0">Fără surprize</button></div>
+  <div class="wowL">♻️ Reîncarnare</div>
+  <div class="toggles"><button class="chip" id="umbReincBtn" aria-pressed="false">♻️ O singură creatură, care la 20 s renaște în alta</button></div>
+  <p class="note">Creatura se destramă în scântei, iar scânteile se strâng și formează următoarea. Lanțul folosește creaturile alese de tine (2 sau mai multe); altfel trece prin Creaturile de lumină: vidră, koi, libelulă, kitsune, pufuleț, dragon, cerb, scânteiel.</p>
   </div>
   <h3 id="jcCe">💡 Ce face fiecare <small class="sub">și ce se întâmplă când îl atingi</small></h3>
   <div class="umbHelp"></div>
@@ -1039,6 +1042,8 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
   <div class="leGrp">🌈 Contur</div><div class="toggles"><button class="chip" data-fdeco="luciu">🌈 Contur irizat</button><button class="chip" data-fdeco="aurora">🌌 Aurora</button><button class="chip" data-fdeco="halou">🌅 Halou care respiră</button><button class="chip" data-fdeco="unde">〰️ Unde de lumină</button></div>
   <div class="leGrp">🎀 Ornamente</div><div class="toggles"><button class="chip" data-fdeco="craciun">🎄 Ghirlandă de Crăciun</button><button class="chip" data-fdeco="panglica">🎀 Panglică cu fundă</button><button class="chip" data-fdeco="aur">🖼️ Ramă aurie</button><button class="chip" data-fdeco="iarna">❄️ Zăpadă pe margine</button><button class="chip" data-fdeco="iedera">🌿 Iederă</button><button class="chip" data-fdeco="flori">🌸 Coroniță de flori</button></div>
   <p class="note"><b>Poți pune 2 decoruri deodată</b>: apasă pe al doilea și se adaugă (ex. Beculețe + Licurici, Contur irizat + Praf de stele). Al treilea îl înlocuiește pe primul; apasă pe un decor aprins ca să-l scoți. Decorul stă pe marginea formei, jumătate pe imagine, jumătate pe perete, și se mișcă odată cu ea. <b>Potrivit automat</b> alege după sezon, formă și scenă. Merge și cu YouTube.</p>
+  <div class="leGrp">🫧 Rama vie</div><div class="toggles"><button class="chip" id="fLocBtn" aria-pressed="true">🐾 Personajele locuiesc în ramă</button><button class="chip" id="fSpBtn" aria-pressed="true">💥 Se sparge la drop (mod DJ)</button><button class="chip" id="fSpTry">▶ Sparge-o acum</button></div>
+  <p class="note"><b>Personajele locuiesc în ramă</b>: când o creatură trece prin margine, o trage după ea și marginea se unduiește ca o membrană. Din când în când una se așază pe margine și forma se lasă sub greutatea ei. <b>Se sparge la drop</b>: în modul DJ, la drop, marginea crapă în cioburi care sar, plutesc și se lipesc la loc pe rând, în 8 secunde. Merg pe orice formă, cu sau fără decor.</p>
   <div class="toggles"><button class="chip" id="frameResetBtn">Înapoi la ecran întreg</button></div>
   <p class="note">Pentru proiector: micșorezi și muți imaginea ca să cadă doar pe un poster, o pânză, o nișă sau un obiect, iar restul rămâne negru. <b>Potrivește colțurile</b> îți arată o grilă și 4 puncte: trage fiecare punct pe colțul real al suprafeței. Așa corectezi și proiectorul pus strâmb (keystone). Punctul roz din mijloc mută tot cadrul. <b>Oglindire</b> e pentru proiecție din spatele pânzei sau prin oglindă. Încadrarea rămâne aceeași când schimbi proiecția sau momentul.<br><b>Mai multe zone:</b> apasă <b>+ Zonă</b> sus. Fiecare zonă are proiecția, setările și colțurile ei (ex.: stele pe tot peretele, foc pe un poster, ocean într-o nișă). Zonele noi stau deasupra celor vechi. Zona 1 dă sunetul automat și cercul de respirație.</p>
 
@@ -1238,7 +1243,7 @@ const DEFAULTS={scene:'cer',theme:'lactee',density:1,starSize:1,brightness:1,war
   style:'none',videoId:'',vPack:'',vOverlay:'none',vFit:'cover',vXfade:1.5,vSmooth:true,
   umbre:'off',umbreN:'putine',umbreAuto:true,umbreSet:[],umbSz:'normale',umbSurp:true,penOn:true,penBrush:'neon',penCol:'curcubeu',penSym:'off',penLife:'stinge',penLantern:true,chCast:'mix',chSync:'coregrafie',rama:'off',ramaPos:'auto',ramaK:1,ramaFit:true,ramaMat:'',ramaDrap:'rosu',ramaDet:true,ramaLum:.8,ramaSoft:.5,ramaXY:[.5,.35],dj:false,djPulse:'subtil',djPhrase:64,djChange:'tema',djDrop:true,amb:'off',ambK:.8,ambCam:[.3,.3,.7,.7],trans:'cerneala',brPulse:false,dayPal:false,depthFx:false,peaks:false,
   fOn:false,fW:1,fH:1,fX:.5,fY:.5,fRot:0,fZoom:1,fShape:'rect',fFeather:0,fFlip:false,fOff:[0,0,0,0,0,0,0,0],fLive:'off',fDeco:'off',fDeco2:'off',
-  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,mdFavOnly:false,mdOver:0,fReact:true,fReactK:1,fMove:'off',avOff:0,umbOut:false,fRx:{},umbReact:true,umbK:1,umbEcho:true,umbCount:{},genStyle:'house',genVol:.7};
+  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,mdFavOnly:false,mdOver:0,fReact:true,fReactK:1,fMove:'off',avOff:0,umbOut:false,fRx:{},umbReact:true,umbK:1,umbEcho:true,umbCount:{},genStyle:'house',genVol:.7,umbReinc:false,fLocuit:true,fSparge:true};
 const FRAME_KEYS=['fOn','fW','fH','fX','fY','fRot','fZoom','fShape','fFeather','fFlip','fOff','fLive','fDeco','fDeco2'];
 /* ce ține de o zonă (imagine + încadrare); restul (sunet, respirație, stingere…) e comun */
 const ZONE_KEYS=['scene','theme','density','starSize','brightness','warm','twinkle','clouds','speed','depth','reverse',
@@ -1676,9 +1681,11 @@ function renderZone(zn,isMain,isSel,now,t,dt,sp,fx){
   applyGrain();S.grain=grS;
   if(sp<.98)applyDither();
   wowPost(zn,t,dt,sp);
-  {const T_=performance.now()/1000;if(S.fOn&&((S.fLive&&S.fLive!=='off')||(S.fDeco&&S.fDeco!=='off'))&&typeof leMask==='function')leMask(zn,T_);
+  {const T_=performance.now()/1000;if(S.fOn&&typeof lvStep==='function')try{lvStep(zn,T_);}catch(e){}
+  if(S.fOn&&((S.fLive&&S.fLive!=='off')||(S.fDeco&&S.fDeco!=='off')||(typeof lvNeedMask==='function'&&lvNeedMask(zn)))&&typeof leMask==='function')leMask(zn,T_);
   else if(maskCv){x.globalCompositeOperation='destination-in';x.drawImage(maskCv,0,0);x.globalCompositeOperation='source-over';}
-  if(S.fOn&&S.fDeco&&S.fDeco!=='off'&&typeof leDeco==='function')leDeco(zn,T_);}
+  if(S.fOn&&S.fDeco&&S.fDeco!=='off'&&typeof leDeco==='function')leDeco(zn,T_);
+  if(S.fOn&&typeof lvAfter==='function')lvAfter(zn,T_);}
   if(S.cut&&S.cut!=='off')drawCutouts(dt*spd);
   if(tvR())drawTvHole();
   if(tvEditing&&isSel)tvEditDraw();
@@ -14281,7 +14288,7 @@ function leParts(n,L,T,u,day,SP){const Q=L.q,A=(L.parts||(L.parts={}))[n]||(L.pa
       x.beginPath();x.arc(q.x,q.y,rr,0,TAU);x.stroke();x.fillStyle='rgba(200,230,255,.13)';x.fill();x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.ellipse(q.x-rr*.35,q.y-rr*.4,rr*.2,rr*.11,-.6,0,TAU);x.fill();}}
   x.globalAlpha=1;x.globalCompositeOperation='source-over';}
 /* decorul: straturile fixe se desenează o dată într-un strat (dacă forma nu se deformează), cele vii în fiecare cadru */
-function leDeco(zn,T){const ds=leDecos(S,zn.le||(zn.le={}));if(!ds.length)return;const d=ds.join('+'),lay=[...new Set([].concat(...ds.map(v=>LE_LAY[v])))];const L=zn.le,u=Math.min(W,H),day=(S.day|0)>0,SP=leSpr(u,day),live=S.fLive||'off',deform=live==='val'||live==='forme'||live==='lichid'||live==='rorschach';
+function leDeco(zn,T){const ds=leDecos(S,zn.le||(zn.le={}));if(!ds.length)return;const d=ds.join('+'),lay=[...new Set([].concat(...ds.map(v=>LE_LAY[v])))];const L=zn.le,u=Math.min(W,H),day=(S.day|0)>0,SP=leSpr(u,day),live=S.fLive||'off',deform=live==='val'||live==='forme'||live==='lichid'||live==='rorschach'||!!(L.mb&&L.mb.amp>.3&&L.mb.polar);
   const cur=leOutline(S,W,H,L,T,false);if(window.LM){LM.act=false;LM.cx=cur.cx;LM.cy=cur.cy;}const bb=[1e9,1e9,-1e9,-1e9];for(let i=0;i<LE_N;i++){bb[0]=Math.min(bb[0],cur.px[i]);bb[1]=Math.min(bb[1],cur.py[i]);bb[2]=Math.max(bb[2],cur.px[i]);bb[3]=Math.max(bb[3],cur.py[i]);}L.bb=bb;
   x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';
   const still=lay.filter(n=>LE_STILL.has(n)),anim=lay.filter(n=>!LE_STILL.has(n));
@@ -15684,6 +15691,160 @@ function lotRender(){const box=$('lotList');if(!box)return;box.innerHTML='';cons
 lotIdb('readonly',st=>st.getAll()).then(all=>{(all||[]).sort((a,b)=>a.added-b.added).forEach(lotReg);lotRender();
   if(LOT.defs.size){const on=umbCast();for(const id of LOT.defs.keys())if(on.includes(id))lotReady(id).catch(()=>{});try{umbSync();}catch(_){}}}).catch(()=>lotRender());
 
+
+/* ================= v58 · Rama vie + Reîncarnare =================
+   1. Personajele locuiesc în ramă: conturul formei e o membrană elastică (180 de puncte pe rază, ecuația undei pe inel).
+      Cine trece prin margine o trage după el, iar marginea se unduiește în urma lui; din când în când o creatură
+      se așază pe margine și forma se lasă sub greutatea ei. Masca imaginii și decorul urmează aceeași margine.
+   2. Rama se sparge la drop (mod DJ): marginea, cu tot cu imagine și decor, crapă în cioburi care sar, plutesc
+      și se lipesc la loc pe rând, în 8 secunde.
+   3. Reîncarnare: o singură creatură; la 20 s se destramă în scântei, iar scânteile se strâng în următoarea. */
+let LV_REQ=0;
+const LV_C=.45,LV_W2=26,LV_G=2.6,LV_KD=5;
+function lvMb(L){return L.mb||(L.mb={D:new Float32Array(LE_N),V:new Float32Array(LE_N),F:new Float32Array(LE_N),A:new Float32Array(LE_N),bx:null,by:null,amp:0,T:0,nextP:0,perch:null,pos:null,off:0,on:false,polar:false});}
+/* conturul primește deplasarea membranei, pe direcția razei, înainte să-l folosească masca și decorul */
+{const _lo=leOutline;leOutline=function(st,cw,ch,L,T,still){const o=_lo.apply(this,arguments);const M=L&&L.mb;
+  if(still||!M||cw!==W||ch!==H)return o;M.polar=!!o.polar;
+  if(!M.bx||M.bx.length!==LE_N){M.bx=new Float32Array(LE_N);M.by=new Float32Array(LE_N);}
+  let per=0;for(let i=0;i<LE_N;i++){M.bx[i]=o.px[i];M.by[i]=o.py[i];}
+  for(let i=0;i<LE_N;i++){const j=(i+1)%LE_N;per+=Math.hypot(M.bx[j]-M.bx[i],M.by[j]-M.by[i]);}
+  M.perim=per;M.cx=o.cx;M.cy=o.cy;M.hw=o.hw*o.sc;M.hh=o.hh*o.sc;
+  if(M.amp>.3&&o.polar){const D=M.D;for(let i=0;i<LE_N;i++){const dx=o.px[i]-o.cx,dy=o.py[i]-o.cy,r=Math.hypot(dx,dy)||1;o.px[i]+=dx/r*D[i];o.py[i]+=dy/r*D[i];}}
+  return o;};}
+function lvOk(o){const c=UMB_CAT[o.id];return!!c&&c.t!=='ledge'&&c.t!=='owl'&&o.k!=='licurici'&&!o.fo&&!o.dead&&(o.fa||0)>.3&&(o.vis==null||o.vis>.3)&&!((o.k==='pasare'||o.k==='bufnita')&&o.st==='plecat');}
+function lvG(F,ic,s,f){const N=LE_N,r=Math.ceil(s*2.6);for(let j=-r;j<=r;j++)F[(ic+j+N*4)%N]+=f*Math.exp(-j*j/(2*s*s));}
+function lvIdx(M,ang){let a=Math.atan2(Math.sin(ang)*M.hw,Math.cos(ang)*M.hh);if(a<0)a+=TAU;return Math.round(a/TAU*LE_N)%LE_N;}
+function lvStep(zn,T){const L=zn.le||(zn.le={}),M=lvMb(L),U=zn.umb;
+  let dt=Math.min(.05,Math.max(0,T-(M.T||T)));M.T=T;if(S.paused)dt=0;
+  const want=S.fOn&&S.fLocuit!==false&&umbOn()&&U&&U.list.length;
+  if(want||M.amp>.3)leOutline(S,W,H,L,T,false);
+  const F=M.F;F.fill(0);M.on=!!(want&&M.polar&&M.bx);
+  const u=Math.min(W,H),N=LE_N,dx=Math.max(1,(M.perim||u*3)/N);
+  if(M.on){U._zn=zn;const off=zn.umbW&&zn.umbW>W?(zn.umbW-W)/2:0;M.off=off;const cx=M.cx,cy=M.cy,P=M.perch;
+    /* cine trece prin margine o trage după el (doar componenta pe rază a vitezei) */
+    for(const o of U.list){if(!lvOk(o)||(P&&P.o===o)){o._lv=null;continue;}const px=o.x-off,py=o.y-off,pv=o._lv;o._lv=[px,py];if(!pv||dt<=0)continue;
+      const mx=px-pv[0],my=py-pv[1];if(Math.hypot(mx,my)>H*.2)continue;
+      const rx=px-cx,ry=py-cy,rc=Math.hypot(rx,ry)||1,ic=lvIdx(M,Math.atan2(ry,rx));
+      const ro=Math.hypot(M.bx[ic]-cx,M.by[ic]-cy)+M.D[ic],g=rc-ro,rb=o.h*(o.id==='vidra'?.45:.35)+u*.01;if(Math.abs(g)>rb*1.6)continue;
+      const vr=(mx*rx+my*ry)/rc/dt,b=1-Math.abs(g)/(rb*1.6);lvG(F,ic,Math.max(2,rb*1.8/dx),LV_KD*clamp(vr,-H*.5,H*.5)*b*b);}
+    /* din când în când o creatură se așază pe margine: înăuntru jos (forma se lasă) sau, dacă ies din ramă, sus pe ea */
+    if(!M.nextP)M.nextP=T+UMB_RND(10,20);
+    if(!P&&T>M.nextP&&!S.umbReinc){const cand=U.list.filter(o=>lvOk(o)&&UMB_CAT[o.id].t==='wander'&&o.id!=='vidra'&&o.h<H*.14&&!o.held);
+      if(cand.length){const o=cand[Math.random()*cand.length|0],out=off>0,sd=Math.random()<.5?-1:1,ang=out?-Math.PI/2+sd*UMB_RND(0,.55):Math.PI/2+sd*UMB_RND(.35,.95);
+        M.perch={o,i:lvIdx(M,ang),side:out?-1:1,ph:'go',t:0,dur:UMB_RND(7,12),from:[o.x-off,o.y-off]};}
+      M.nextP=T+UMB_RND(22,45);}
+    const Q=M.perch;
+    if(Q){if(!U.list.includes(Q.o)||Q.o.fo||Q.o.dead)M.perch=null;
+      else{Q.t+=dt;const i=Q.i,bx=M.bx[i],by=M.by[i],dX=bx-cx,dY=by-cy,r=Math.hypot(dX,dY)||1,ux=dX/r,uy=dY/r,wx=bx+ux*M.D[i],wy=by+uy*M.D[i],rs=Q.o.h*.34,
+          sx=wx-Q.side*ux*rs,sy=wy-Q.side*uy*rs;
+        if(Q.ph==='go'){const k=leSm(Math.min(1,Q.t/2.2));M.pos=[Q.from[0]+(sx-Q.from[0])*k,Q.from[1]+(sy-Q.from[1])*k-Math.sin(Math.PI*k)*Q.o.h*.6];if(Q.t>=2.2){Q.ph='sit';Q.t=0;}}
+        else{M.pos=[sx,sy];const w=Math.min(1,Q.t/.5);lvG(F,i,Math.max(2,rs*1.6/dx),Q.side*LV_W2*rs*2.2*w);
+          if(Q.t>Q.dur){M.perch=null;Q.o.vy=-H*.25;Q.o.next=0;}}}}
+    if(!M.perch)M.pos=null;}
+  else{M.perch=null;M.pos=null;}
+  /* membrana: undă pe inel + arc spre poziția de repaus + frecare */
+  const D=M.D,V=M.V,A=M.A,c=LV_C*u,Dm=u*.055;let amp=0;
+  if(dt>0&&(M.on||M.amp>.05)){const n=Math.min(40,Math.ceil(dt*Math.max(120,2.2*c/dx))),h=dt/n,c2=(c/dx)*(c/dx);
+    for(let s=0;s<n;s++){for(let i=0;i<N;i++){const a=D[(i+N-1)%N],b=D[(i+1)%N];A[i]=c2*(a+b-2*D[i])-LV_W2*D[i]-LV_G*V[i]+F[i];}
+      for(let i=0;i<N;i++){V[i]+=A[i]*h;D[i]+=V[i]*h;if(D[i]>Dm){D[i]=Dm;if(V[i]>0)V[i]=0;}else if(D[i]<-Dm){D[i]=-Dm;if(V[i]<0)V[i]=0;}}}}
+  for(let i=0;i<N;i++){const v=Math.abs(D[i]);if(v>amp)amp=v;}
+  if(!M.on&&amp<.3){D.fill(0);V.fill(0);amp=0;}
+  M.amp=amp;}
+function lvNeedMask(zn){const M=zn.le&&zn.le.mb;return!!(M&&M.amp>.3&&M.polar);}
+/* creatura așezată stă pe margine (poziția e calculată de membrană, cu un cadru întârziere) */
+{const _uu=umbUpdate;umbUpdate=function(U,o,dt,L,T,beat){_uu.apply(this,arguments);const zn=U._zn,M=zn&&zn.le&&zn.le.mb,P=M&&M.perch;
+  if(P&&P.o===o&&M.pos&&M.on){o.x=M.pos[0]+M.off;o.y=M.pos[1]+M.off;o.tx=o.x;o.ty=o.y;if(P.ph==='sit'){o.vx=0;o.vy=0;o.rot=0;}}};}
+
+/* ---------- 2. Rama se sparge la drop ---------- */
+function lvShatter(zn,L,T){const o=leOutline(S,W,H,L,T,false);const Q=leResample(o,L),u=Math.min(W,H),M=LE_M,bi=u*.055,bo=u*.085;
+  const n=26+(Math.random()*8|0),ks=[];for(let j=0;j<n;j++)ks.push(Math.round((j+UMB_RND(-.32,.32))/n*M+M)%M);ks.sort((a,b)=>a-b);
+  const P=(k,off)=>[Q.x[k]+Q.nx[k]*off,Q.y[k]+Q.ny[k]*off];
+  const cuts=ks.map(k=>{const mid=UMB_RND(-.35,.35)*(bo-bi)/2+(bo-bi)/2,tj=UMB_RND(-1,1)*u*.018;return{k,i:P(k,-bi),o:P(k,bo),m:[Q.x[k]+Q.nx[k]*mid+Math.cos(Q.a[k])*tj,Q.y[k]+Q.ny[k]*mid+Math.sin(Q.a[k])*tj]};});
+  const src=x.canvas,shards=[];
+  for(let j=0;j<n;j++){const A=cuts[j],B=cuts[(j+1)%n],k0=A.k,k1=B.k<=k0?B.k+M:B.k,pts=[A.o];
+    for(let k=k0+4;k<k1;k+=4)pts.push(P(k%M,bo));pts.push(B.o,B.m,B.i);for(let k=k1-4;k>k0;k-=4)pts.push(P(k%M,-bi));pts.push(A.i,A.m);
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,cx=0,cy=0;for(const p of pts){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);cx+=p[0];cy+=p[1];}
+    cx/=pts.length;cy/=pts.length;x0=Math.floor(x0)-2;y0=Math.floor(y0)-2;const w=Math.max(2,Math.ceil(x1)-x0+2),h=Math.max(2,Math.ceil(y1)-y0+2);
+    const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.translate(-x0,-y0);g.beginPath();pts.forEach((p,q)=>q?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();
+    g.save();g.clip();g.drawImage(src,0,0);g.restore();g.beginPath();g.moveTo(A.o[0],A.o[1]);g.lineTo(A.m[0],A.m[1]);g.lineTo(A.i[0],A.i[1]);g.moveTo(B.o[0],B.o[1]);g.lineTo(B.m[0],B.m[1]);g.lineTo(B.i[0],B.i[1]);
+    g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=Math.max(1,u*.0016);g.stroke();
+    const km=Math.round((k0+k1)/2)%M,sp=UMB_RND(.25,.6)*u;
+    shards.push({c,ox:x0-cx,oy:y0-cy,hx:cx,hy:cy,x:cx,y:cy,a:0,vx:Q.nx[km]*sp+UMB_RND(-.15,.15)*u,vy:Q.ny[km]*sp-UMB_RND(.05,.3)*u,va:UMB_RND(-3,3),
+      d:UMB_RND(1.7,5.6),du:UMB_RND(1.1,1.7),fx:0,fy:0,fa:0,home:false,fl:0});}
+  /* inelul care se golește cât timp cioburile sunt plecate */
+  const ring=new Path2D();ring.moveTo(Q.x[0]+Q.nx[0]*bo*1.05,Q.y[0]+Q.ny[0]*bo*1.05);for(let k=1;k<M;k+=2)ring.lineTo(Q.x[k]+Q.nx[k]*bo*1.05,Q.y[k]+Q.ny[k]*bo*1.05);ring.closePath();
+  ring.moveTo(Q.x[0]-Q.nx[0]*bi*1.02,Q.y[0]-Q.ny[0]*bi*1.02);for(let k=M-1;k>0;k-=2)ring.lineTo(Q.x[k]-Q.nx[k]*bi*1.02,Q.y[k]-Q.ny[k]*bi*1.02);ring.closePath();
+  const crack=new Path2D();for(const C of cuts){crack.moveTo(C.i[0],C.i[1]);crack.lineTo(C.m[0],C.m[1]);crack.lineTo(C.o[0],C.o[1]);}
+  L.sh={t0:T,last:T,shards,ring,crack,W,H,end:Math.max(...shards.map(s=>s.d+s.du))+.25};}
+const lvEase=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+function lvShDraw(zn,L,T){const sh=L.sh;if(sh.W!==W||sh.H!==H){L.sh=null;return;}const t=T-sh.t0,dt=Math.min(.05,Math.max(0,T-sh.last));sh.last=T;const u=Math.min(W,H);
+  const fade=t>sh.end?Math.max(0,1-(t-sh.end)/.7):1;if(fade<=0){L.sh=null;return;}
+  x.save();x.setTransform(1,0,0,1,0,0);
+  if(t<.16){x.globalCompositeOperation='lighter';x.globalAlpha=1-t/.16;x.strokeStyle='#fff';x.lineWidth=Math.max(1.5,u*.004);x.shadowColor='#fff';x.shadowBlur=u*.02;x.stroke(sh.crack);x.restore();return;}
+  x.globalCompositeOperation='destination-out';x.globalAlpha=fade;x.fillStyle='#000';x.fill(sh.ring,'evenodd');
+  x.globalCompositeOperation='source-over';
+  for(const s of sh.shards){const st=t-.16;
+    if(st<s.d){const fl=st<1;const drag=fl?.6:2.4,gr=fl?u*1.2:u*.05;s.vy+=gr*dt;s.vx*=Math.exp(-drag*dt);s.vy*=Math.exp(-drag*dt);s.va*=Math.exp(-(fl?.3:1.2)*dt);
+      s.x+=s.vx*dt;s.y+=s.vy*dt;s.a+=s.va*dt;s.fx=s.x;s.fy=s.y;s.fa=s.a;}
+    else{const k=Math.min(1,(st-s.d)/s.du),e=lvEase(k);s.x=s.fx+(s.hx-s.fx)*e;s.y=s.fy+(s.hy-s.fy)*e;s.a=s.fa*(1-e);if(k>=1&&!s.home){s.home=true;s.fl=1;}}
+    x.globalAlpha=fade;x.setTransform(Math.cos(s.a),Math.sin(s.a),-Math.sin(s.a),Math.cos(s.a),s.x,s.y);x.drawImage(s.c,s.ox,s.oy);
+    if(s.fl>0){x.globalCompositeOperation='lighter';x.globalAlpha=s.fl*.6*fade;x.drawImage(s.c,s.ox,s.oy);x.globalCompositeOperation='source-over';s.fl=Math.max(0,s.fl-dt*3);}}
+  x.restore();}
+function lvAfter(zn,T){const L=zn.le||(zn.le={}),M=lvMb(L);
+  if(M.lastDrop==null)M.lastDrop=LM.dropAt;let go=false;
+  if(LM.dropAt!==M.lastDrop){M.lastDrop=LM.dropAt;if(S.fSparge!==false&&S.dj&&S.fOn)go=true;}
+  if(LV_REQ&&S.fOn&&zn===zones[sel]){LV_REQ=0;go=true;}
+  if(go&&!L.sh){try{lvShatter(zn,L,T);}catch(e){L.sh=null;}}
+  if(L.sh)lvShDraw(zn,L,T);}
+
+/* ---------- 3. Reîncarnare ---------- */
+const RE={cur:null,t0:0,born:false,at:null,ps:[],life:20};
+function reChain(){const def=['vidra','koi','libelula','kitsune','pufulet','dragon_l','cerb_l','scanteiel'];
+  let l=(S.umbreAuto===false&&Array.isArray(S.umbreSet)?S.umbreSet:[]).filter(i=>UMB_CAT[i]&&UMB_CAT[i].t==='wander'&&i!=='licurici'&&i!=='molii');
+  if(l.length<2)l=def.filter(i=>UMB_CAT[i]);return l;}
+{const _uc=umbCast;umbCast=function(){if(S.umbReinc&&RE.cur&&UMB_CAT[RE.cur])return[RE.cur];return _uc.apply(this,arguments);};}
+{const _gn=umbGroupN;umbGroupN=function(id){return S.umbReinc?1:_gn.apply(this,arguments);};}
+{const _un=umbNew;umbNew=function(id,L,i,n){const o=_un.apply(this,arguments);
+  if(S.umbReinc&&RE.born&&id===RE.cur){RE.born=false;o.fa=-1.3;o.reNew=1;
+    if(RE.at){o.x=RE.at[0]+UMB_RND(-.5,.5)*o.h;o.y=RE.at[1]+UMB_RND(-.3,.3)*o.h;o.tx=o.x;o.ty=o.y;if(UBX_INIT[id])UBX_INIT[id](o,L);}}
+  return o;};}
+{const _ud=umbDraw;umbDraw=function(zn,t,dt,sp){
+  if(S.umbReinc&&umbOn()){const now=performance.now()/1000,ch=reChain();
+    if(!RE.cur||!ch.includes(RE.cur)){RE.cur=ch[0];RE.t0=now;}
+    else if(S.paused)RE.t0+=Math.min(.1,dt||0);
+    else if(now-RE.t0>RE.life){const U=zn.umb;RE.at=null;if(U)for(const o of U.list)if(o.id===RE.cur&&!o.fo){o.reDiss=1;RE.at=[o.x,o.y];}
+      RE.cur=ch[(ch.indexOf(RE.cur)+1)%ch.length];RE.t0=now;RE.born=true;}}
+  const r=_ud.apply(this,arguments);
+  if(zn.umb&&(S.umbReinc||RE.ps.length))reFx(zn.umb,Math.min(.1,S.paused?0:dt||0));
+  return r;};}
+function reFx(U,dt){const P=RE.ps,tg=U.list.find(o=>o.reNew&&!o.fo);
+  for(const o of U.list){if(!o.reDiss||!o.fo||o.fo>1.3)continue;const n=Math.round(160*dt*(1-o.fo/1.3)),rx=o.h*(o.id==='vidra'?1.05:.5),ry=o.h*(o.id==='vidra'?.25:.3),ca=Math.cos(o.rot||0),sa=Math.sin(o.rot||0);
+    for(let k=0;k<n&&P.length<520;k++){const a=Math.random()*TAU,r=Math.sqrt(Math.random()),ex=Math.cos(a)*r*rx,ey=Math.sin(a)*r*ry,px=o.x+ex*ca-ey*sa,py=o.y+ex*sa+ey*ca,sp=UMB_RND(.05,.2)*H;
+      P.push({x:px,y:py,vx:Math.cos(a)*sp+(o.vx||0)*.4,vy:Math.sin(a)*sp+(o.vy||0)*.4-H*.03,t:0,hue:Math.random()});}}
+  if(!P.length)return;
+  x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='lighter';const s=Math.max(1.5,Math.min(W,H)*.0035);
+  for(let i=P.length-1;i>=0;i--){const p=P[i];p.t+=dt;
+    if(p.t>.55&&tg){const dx=tg.x-p.x,dy=tg.y-p.y,d=Math.hypot(dx,dy)||1,k=Math.min(1,dt*(2+3*Math.min(1,(p.t-.55)/.8))),sp=Math.max(H*.35,d*2.2);
+      p.vx+=(dx/d*sp-dy/d*sp*.45-p.vx)*k;p.vy+=(dy/d*sp+dx/d*sp*.45-p.vy)*k;if(d<tg.h*.18){P.splice(i,1);continue;}}
+    else{p.vx*=Math.exp(-1.6*dt);p.vy*=Math.exp(-1.6*dt);}
+    if(p.t>4.2){P.splice(i,1);continue;}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;const a=Math.min(1,p.t/.15)*Math.min(1,(4.2-p.t)/.6);
+    x.globalAlpha=a*.9;x.fillStyle=p.hue<.55?'rgb(255,236,180)':p.hue<.8?'rgb(150,235,255)':'rgb(215,170,255)';x.fillRect(p.x-s/2,p.y-s/2,s,s);
+    x.globalAlpha=a*.25;x.fillRect(p.x-s*1.5,p.y-s*1.5,s*3,s*3);}
+  x.restore();}
+
+/* ---------- butoane ---------- */
+function lvSync(){const a=(id,v)=>{const b=$(id);if(b)b.setAttribute('aria-pressed',String(!!v));};
+  a('fLocBtn',S.fLocuit!==false);a('fSpBtn',S.fSparge!==false);a('umbReincBtn',!!S.umbReinc);}
+{const _s=umbSync;umbSync=function(){const r=_s.apply(this,arguments);try{lvSync();}catch(e){}return r;};}
+{const b=$('fLocBtn');if(b)b.onclick=()=>{S.fLocuit=S.fLocuit===false;lvSync();saveSoon();wake();
+  toast(S.fLocuit?(S.fOn?'Personajele împing marginea când trec prin ea, iar din când în când unul se așază pe ea.':'Merge când proiecția e într-o formă: pornește încadrarea și alege o formă.'):'Marginea nu mai reacționează la personaje.',3200);};}
+{const b=$('fSpBtn');if(b)b.onclick=()=>{S.fSparge=S.fSparge===false;lvSync();saveSoon();wake();
+  toast(S.fSparge?'La drop, în modul DJ, rama se sparge în cioburi și se lipește la loc în 8 secunde.':'Rama nu se mai sparge la drop.',3000);};}
+{const b=$('fSpTry');if(b)b.onclick=()=>{if(!S.fOn){toast('Merge când proiecția e într-o formă: pornește încadrarea și alege o formă.',3200);return;}LV_REQ=1;wake();try{closePanels();}catch(e){}};}
+{const b=$('umbReincBtn');if(b)b.onclick=()=>{S.umbReinc=!S.umbReinc;RE.cur=null;RE.ps.length=0;if(S.umbReinc&&!umbOn())S.umbre='lumina';umbSync();saveSoon();wake();
+  toast(S.umbReinc?'Reîncarnare: o singură creatură. La 20 de secunde se destramă în scântei și renaște ca următoarea. Alege 2 sau mai multe creaturi ca să faci tu lanțul.':'Gata cu reîncarnarea: revin creaturile alese.',4200);};}
+try{lvSync();}catch(e){}
 </script>
 </body>
 </html>
