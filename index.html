@@ -14432,9 +14432,11 @@ SCENE_DRAW.milkdrop=drawMilkdrop;
 CTX.milkdrop={clouds:'Intensitatea culorilor',density:null,starSize:null,speed:'Viteza animației (doar pentru restul efectelor)'};
 /* pe Milkdrop, schimbările pe frază (Mod DJ, petrecere) trec la alt preset, nu la altă scenă */
 function mdOnlyZone(){return MD.st===2&&zones.length===1&&S.scene==='milkdrop';}
+/* pe Milkdrop, schimbarea automată (la 3 minute sau pe frază) nu pleacă niciodată din Milkdrop: trece la alt preset sau nu face nimic */
+function mdStay(){return zones.length===1&&S.scene==='milkdrop';}
 function mdOverOn(){return S.mdOver>0&&MD.st===2&&S.mdAuto;}
-{const _ca=cycleAllZones;cycleAllZones=function(){if(mdOnlyZone()&&S.mdAuto){mdPick(mdRandName(),2.2,true);return;}if(mdOverOn())mdPick(mdRandName(),2.2,true);return _ca.apply(this,arguments);};}
-{const _dc=djChange;djChange=function(big,t){if(big)LM.dropAt=performance.now()/1000;if(mdOnlyZone()&&S.mdAuto){lastCycle=t;mdPick(mdRandName(),big?.6:2.4,true);if(big)toast('🎧 Drop!',1200);return;}if(mdOverOn())mdPick(mdRandName(),big?.6:2.4,true);return _dc.apply(this,arguments);};}
+{const _ca=cycleAllZones;cycleAllZones=function(){if(mdStay()){if(MD.st===2&&S.mdAuto)mdPick(mdRandName(),2.2,true);return;}if(mdOverOn())mdPick(mdRandName(),2.2,true);return _ca.apply(this,arguments);};}
+{const _dc=djChange;djChange=function(big,t){if(big)LM.dropAt=performance.now()/1000;if(mdStay()){lastCycle=t;if(MD.st===2&&S.mdAuto)mdPick(mdRandName(),big?.6:2.4,true);if(big)toast('🎧 Drop!',1200);return;}if(mdOverOn())mdPick(mdRandName(),big?.6:2.4,true);return _dc.apply(this,arguments);};}
 function mdFavToggle(){
   if(MD.st!==2||!MD.cur)return;
   const L=(S.mdFav||[]).slice(),i=L.indexOf(MD.cur);
@@ -15222,32 +15224,29 @@ function vidraTail(o){const ar=VIDRA_IMG.naturalWidth?VIDRA_IMG.naturalWidth/VID
   return[o.x+lx*c-ly*s,o.y+lx*s+ly*c];}
 Object.assign(UBX_INIT,{vidra(o){o.next=0;o.sw=Math.random()*6;o.st='zbor';o.stT=UMB_RND(14,26);o.loopT=UMB_RND(10,20);o.lp=0;o.vis=1;o.sp=0;o.ph0=Math.random()*6;
   o.hd=o.dir<0?Math.PI:0;o.roll=o.dir<0?-1:1;o.dir=1;o.spd=0;o.av=0;o.sk=0;o.bk=UMB_RND(1.5,4);o.burst=0;}});
-/* zbor ca un înotător: direcția (hd) se rotește cu viteză unghiulară limitată, deci virajele sunt arcuri, nu întoarceri pe loc.
-   Când direcția trece de verticală, vidra se rostogolește pe axa corpului (roll) ca să rămână cu burta în jos.
-   Bucla e o traiectorie reală, un cerc parcurs cu viteză, iar corpul urmează direcția de mers. */
+/* v58.1: zbor dintr-o parte în alta, mereu în aceeași direcție, cu urcări și coborâri line; se întoarce doar în afara ecranului.
+   Fără bucle și fără rostogoliri (pe o imagine plată arătau ca și cum își schimbă forma). */
 Object.assign(UMBX,{vidra(U,o,dt,L,T){const m=umbM(o);o.stT-=dt;if(o.hd==null)UBX_INIT.vidra(o);
-  o.next-=dt;if(!T&&Math.hypot(o.tx-o.x,o.ty-o.y)<H*.12)o.next=Math.min(o.next,0);
-  if(o.next<0){/* ținta nouă e mereu departe, ca să nu dea roate în jurul unui punct */
-    for(let k=0;k<8;k++){const q=umbPickBright(U);o.tx=clamp(q[0]+UMB_RND(-.25,.25)*W,W*.1,W*.9);o.ty=clamp(q[1]+UMB_RND(-.18,.18)*H,H*.12,H*.78);if(Math.hypot(o.tx-o.x,o.ty-o.y)>W*.35)break;}
-    if(Math.hypot(o.tx-o.x,o.ty-o.y)<W*.35)o.tx=o.x<W*.5?W*.82:W*.18;o.next=UMB_RND(5,10);}
-  let gx=o.tx,gy=o.ty;if(T){const a=o.tt*.8;gx=T.x+Math.cos(a)*H*.16;gy=T.y-H*.05+Math.sin(a)*H*.09;}
+  if(o.dx==null){o.dx=Math.cos(o.hd||0)>=0?1:-1;o.ty=clamp(o.y,H*.15,H*.75);o.wait=0;o.pitch=0;}
   if(m.dropNow&&o.lastDrop!==LM.dropAt){o.lastDrop=LM.dropAt;o.burst=1;}
-  const dist=Math.hypot(gx-o.x,gy-o.y),want=Math.atan2(gy-o.y,gx-o.x),vmax=H*.17*(1+.5*m.en)*(o.st==='vine'?.6:1)*(1+.8*o.burst);
-  if(o.lp>0){o.lp-=dt;o.av+=((o.ldir||1)*6.283/2.6-o.av)*Math.min(1,dt*4);}
-  else{let d=want-o.hd;d-=Math.round(d/6.283)*6.283;const wmax=1.5*(1+.4*m.en);o.av+=(clamp(d*2,-wmax,wmax)-o.av)*Math.min(1,dt*2.5);
-    o.loopT-=dt;if(o.st==='zbor'&&!T&&(o.loopT<0||(m.dropNow&&Math.random()<.5))&&o.y>H*.3&&o.y<H*.75&&o.x>W*.2&&o.x<W*.8){o.lp=2.6;o.loopT=UMB_RND(16,30);o.ldir=Math.cos(o.hd)>=0?-1:1;}}
-  o.hd+=o.av*dt;
-  const al=Math.cos(want-o.hd),tsp=o.lp>0?vmax*1.05:vmax*clamp(dist/(H*.3),.3,1)*(.5+.5*Math.max(0,al));
-  o.spd+=(tsp-o.spd)*Math.min(1,dt*(tsp>o.spd?1.2:.8));o.burst=Math.max(0,o.burst-dt*.7);
-  o.vx=Math.cos(o.hd)*o.spd;o.vy=Math.sin(o.hd)*o.spd;const mv=o.st==='ceata'?.4:1;o.x+=o.vx*dt*mv;o.y+=o.vy*dt*mv;
-  if(!isFinite(o.hd+o.av+o.spd+o.x+o.y)){o.hd=0;o.av=0;o.spd=0;o.lp=0;o.x=W*.5;o.y=H*.45;}
-  /* burta în jos: rostogolire lină când direcția trece de verticală (înghețată în buclă) */
-  const rt=o.lp>0?(o.roll>=0?1:-1):(Math.cos(o.hd)>=0?1:-1);o.roll=(o.roll==null?rt:o.roll)+clamp(rt-(o.roll==null?rt:o.roll),-dt*3,dt*3);
+  const vmax=H*.17*(1+.5*m.en)*(o.st==='vine'?.6:1)*(1+.8*o.burst),mg=o.h*2.8;
+  /* merge mereu într-o singură direcție, dintr-o parte în alta; se întoarce doar în afara ecranului, unde nu se vede */
+  if(o.wait>0){o.wait-=dt;o.spd=vmax*.7;if(o.wait<=0){o.ty=H*UMB_RND(.15,.75);o.y=clamp(o.ty+UMB_RND(-.08,.08)*H,H*.1,H*.85);o.x=o.dx>0?-mg:W+mg;o.pitch=0;}}
+  else if(o.st==='zbor'&&((o.dx>0&&o.x>W+mg)||(o.dx<0&&o.x<-mg))){o.dx=-o.dx;o.wait=UMB_RND(1,4);o.x=o.dx>0?-mg:W+mg;}
+  o.next-=dt;if(o.next<0){o.ty=clamp(o.ty+UMB_RND(-.2,.2)*H,H*.12,H*.78);o.next=UMB_RND(4,8);}
+  const gy=T?T.y:o.ty+Math.sin(o.tt*.45+(o.ph0||0))*H*.06;
+  o.spd+=(vmax*(T?.8:1)-o.spd)*Math.min(1,dt*1.2);o.burst=Math.max(0,o.burst-dt*.7);
+  /* urcă și coboară lin (cel mult ~20°), fără viraje și fără răsturnări */
+  const pt=Math.atan2(clamp((gy-o.y)*1.1,-o.spd*.38,o.spd*.38),Math.max(1,o.spd)),p0=o.pitch||0;o.pitch=p0+(pt-p0)*Math.min(1,dt*2);
+  const hd0=o.hd;o.hd=(o.dx>0?0:Math.PI)+o.dx*o.pitch;let dh=o.hd-hd0;dh-=Math.round(dh/6.283)*6.283;o.av+=((dt>0?clamp(dh/dt,-1.5,1.5):0)-o.av)*Math.min(1,dt*4);
+  o.vx=Math.cos(o.hd)*o.spd;o.vy=Math.sin(o.hd)*o.spd;const mv=o.st==='ceata'?.4:1;if(!(o.wait>0)){o.x+=o.vx*dt*mv;o.y+=o.vy*dt*mv;}
+  if(!isFinite(o.hd+o.av+o.spd+o.x+o.y)){o.hd=0;o.dx=1;o.av=0;o.spd=0;o.pitch=0;o.x=-mg;o.y=H*.45;}
+  o.roll=o.dx;o.lp=0;const tsp=o.spd+(Math.sin(o.tt*.35+(o.ph0||0))>.3?H*.02:0);
   o.rot=o.hd;o.dir=1;o.rc=0;
   /* vâslit când accelerează, virează strâns sau pe kick; altfel plutește cu labele strânse */
   o.sk+=(((tsp-o.spd)>H*.015||o.lp>0||Math.abs(o.av)>.9||m.kick>.6?1:0)-o.sk)*Math.min(1,dt*2.2);
   o.bk-=dt;if(o.bk<-.2)o.bk=Math.random()<.22?.28:UMB_RND(2.5,6.5);
-  if(o.st==='zbor'){if(o.stT<0&&!T&&o.lp<=0){o.st='ceata';o.stT=1.6;for(let k=0;k<26;k++){const a=Math.random()*6.283,r=UMB_RND(.1,1)*o.h;U.sparks.push({x:o.x+Math.cos(a)*r*1.4,y:o.y+Math.sin(a)*r*.6,vx:Math.cos(a)*H*.03,vy:Math.sin(a)*H*.02-H*.01,a:1});}}}
+  if(o.st==='zbor'){if(o.stT<0&&!T&&o.lp<=0&&!(o.wait>0)&&o.x>W*.1&&o.x<W*.9){o.st='ceata';o.stT=1.6;for(let k=0;k<26;k++){const a=Math.random()*6.283,r=UMB_RND(.1,1)*o.h;U.sparks.push({x:o.x+Math.cos(a)*r*1.4,y:o.y+Math.sin(a)*r*.6,vx:Math.cos(a)*H*.03,vy:Math.sin(a)*H*.02-H*.01,a:1});}}}
   else if(o.st==='ceata'){o.vis=Math.max(0,o.stT/1.6);
     if(o.stT<0){const q=umbPickBright(U);o.x=clamp(q[0]+UMB_RND(-.3,.3)*W,W*.1,W*.9);o.y=clamp(q[1]+UMB_RND(-.2,.2)*H,H*.15,H*.75);o.spd=0;o.next=0;o.st='vine';o.stT=2.2;}}
   else{o.vis=1-Math.max(0,o.stT/2.2);if(o.stT<0){o.st='zbor';o.vis=1;o.stT=UMB_RND(18,34);}}
