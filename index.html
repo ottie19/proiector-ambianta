@@ -15203,7 +15203,7 @@ const VIDRA_SRC="data:image/webp;base64,UklGRqqcAABXRUJQVlA4IJ6cAABwugKdASpMBCkC
 const VIDRA_IMG=new Image();VIDRA_IMG.decoding='async';VIDRA_IMG.src=VIDRA_SRC;
 function vidraTail(o){const ar=VIDRA_IMG.naturalWidth?VIDRA_IMG.naturalWidth/VIDRA_IMG.naturalHeight:2,w=o.h*ar,c=Math.cos(o.rot||0),s=Math.sin(o.rot||0),lx=-w*.46*o.dir,ly=o.h*.12;
   return[o.x+lx*c-ly*s,o.y+lx*s+ly*c];}
-Object.assign(UBX_INIT,{vidra(o){o.next=0;o.sw=Math.random()*6;o.st='zbor';o.stT=UMB_RND(14,26);o.loopT=UMB_RND(9,18);o.lp=0;o.vis=1;o.sp=0;}});
+Object.assign(UBX_INIT,{vidra(o){o.next=0;o.sw=Math.random()*6;o.st='zbor';o.stT=UMB_RND(14,26);o.loopT=UMB_RND(9,18);o.lp=0;o.vis=1;o.sp=0;o.ph0=Math.random()*6;}});
 Object.assign(UMBX,{vidra(U,o,dt,L,T){const m=umbM(o);o.stT-=dt;
   if(o.st==='zbor'){sprFly(U,o,dt,T,H*.16*(1+.5*m.en),.75,m);o.loopT-=dt;
     if(o.lp>0){o.lp-=dt;}
@@ -15221,51 +15221,94 @@ Object.assign(UMBX,{vidra(U,o,dt,L,T){const m=umbM(o);o.stT-=dt;
   if(burst)for(let k=0;k<burst;k++)U.sparks.push({x:tl[0],y:tl[1],vx:UMB_RND(-1,1)*H*.05,vy:UMB_RND(-1,1)*H*.05,a:o.vis});}});
 Object.assign(UMB_SHAPE,{vidra(){return[];}});
 Object.assign(UBX_W,{vidra(o,a0,light,c){x.globalCompositeOperation='lighter';u53Glow(o.x,o.y,o.h*1.5,'rgba(90,200,220,'+(a0*.16)+')','rgba(120,90,220,0)');}});
-/* marioneta: imaginea se taie o singură dată în părți cu margini estompate (cap, panglici, labe față, labe spate,
-   coadă din două segmente, corp). Suma părților refăcute = imaginea originală, deci în repaus nu se vede nicio tăietură. */
+/* coada-panglică: linia de mijloc a cozii (0..1 pe imagine), de la bază (în corp) până după vârf */
+const VIDRA_TL=[[.40,.37],[.33,.39],[.26,.43],[.205,.48],[.175,.55],[.165,.62],[.17,.69],[.19,.75],[.225,.80],[.27,.825],[.31,.815],[.352,.78],[.38,.76]];
+function vidraTailRig(w,h){const P=VIDRA_TL.map(p=>[p[0]*w,p[1]*h]),N=26,out=[];
+  const cr=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);};
+  for(let i=0;i<N;i++){const f=i/(N-1)*(P.length-1),k=Math.min(P.length-2,Math.floor(f)),t=f-k,a=P[Math.max(0,k-1)],b=P[k],c=P[k+1],d=P[Math.min(P.length-1,k+2)];
+    out.push([cr(a[0],b[0],c[0],d[0],t),cr(a[1],b[1],c[1],d[1],t)]);}
+  const L=[],A=[];let tot=0;for(let i=0;i<N-1;i++){const dx=out[i+1][0]-out[i][0],dy=out[i+1][1]-out[i][1];L.push(Math.hypot(dx,dy));tot+=L[i];A.push(Math.atan2(dy,dx));}
+  for(let i=1;i<A.length;i++){while(A[i]-A[i-1]>Math.PI)A[i]-=6.283;while(A[i]-A[i-1]<-Math.PI)A[i]+=6.283;}
+  const S=[0];for(let i=0;i<N-1;i++)S.push(S[i]+L[i]/tot);
+  const sm=(a,b,v)=>{const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q);};
+  const Rin=w*.052,Rout=S.map(s=>w*(.05+.1*sm(.08,.35,s)));
+  const RN=[];for(let i=0;i<N;i++){const q=i===0?A[0]:i===N-1?A[N-2]:(A[i-1]+A[i])/2;RN.push([-Math.sin(q),Math.cos(q)]);}
+  return{R:out,L,A,S,N,Rin,Rout,RN,sm};}
+/* poziția cozii la momentul t: unghiurile de repaus se „descolăcesc” (c), baza se ridică (lift), iar un val trece spre vârf */
+function vidraTailPose(G,c,lift,ph,amp){const{R,L,A,S,N,sm}=G,pts=[[R[0][0],R[0][1]]],ang=[];
+  for(let i=0;i<N-1;i++){const s=(S[i]+S[i+1])/2;ang.push(A[0]+c*(A[i]-A[0])+lift*sm(.04,.4,s)+amp*(.15+.55*s)*sm(0,.22,s)*Math.sin(ph-7*s));
+    pts.push([pts[i][0]+L[i]*Math.cos(ang[i]),pts[i][1]+L[i]*Math.sin(ang[i])]);}
+  const nrm=[];for(let i=0;i<N;i++){const a=i===0?ang[0]:i===N-1?ang[N-2]:(ang[i-1]+ang[i])/2;nrm.push([-Math.sin(a),Math.cos(a)]);}
+  return{pts,nrm};}
+function vidraTri(ctx,img,s0,s1,s2,d0,d1,d2){
+  const du1=s1[0]-s0[0],dv1=s1[1]-s0[1],du2=s2[0]-s0[0],dv2=s2[1]-s0[1],det=du1*dv2-du2*dv1;if(Math.abs(det)<1e-6)return;
+  const dx1=d1[0]-d0[0],dx2=d2[0]-d0[0],dy1=d1[1]-d0[1],dy2=d2[1]-d0[1];
+  const a=(dx1*dv2-dx2*dv1)/det,c=(dx2*du1-dx1*du2)/det,b=(dy1*dv2-dy2*dv1)/det,d=(dy2*du1-dy1*du2)/det,e=d0[0]-a*s0[0]-c*s0[1],f=d0[1]-b*s0[0]-d*s0[1];
+  const cx=(d0[0]+d1[0]+d2[0])/3,cy=(d0[1]+d1[1]+d2[1])/3,ex=p=>{const vx=p[0]-cx,vy=p[1]-cy,l=Math.hypot(vx,vy)||1;return[p[0]+vx/l*1.5,p[1]+vy/l*1.5];};
+  const q0=ex(d0),q1=ex(d1),q2=ex(d2);
+  ctx.save();ctx.beginPath();ctx.moveTo(q0[0],q0[1]);ctx.lineTo(q1[0],q1[1]);ctx.lineTo(q2[0],q2[1]);ctx.closePath();ctx.clip();ctx.transform(a,b,c,d,e,f);
+  const x0=Math.max(0,Math.min(s0[0],s1[0],s2[0])-3|0),y0=Math.max(0,Math.min(s0[1],s1[1],s2[1])-3|0),x1=Math.min(img.width,Math.max(s0[0],s1[0],s2[0])+3|0),y1=Math.min(img.height,Math.max(s0[1],s1[1],s2[1])+3|0);
+  if(x1>x0&&y1>y0)ctx.drawImage(img,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);ctx.restore();}
+/* marioneta: imaginea se taie o singură dată în părți cu margini estompate (cap, panglici, labe, coadă, corp).
+   Suma părților = imaginea originală, deci în repaus nu se vede nicio tăietură. */
 const VIDRA_PARTS=[ /* [nume, formă (coordonate 0..1 pe imagine), pivot] — ordinea = prioritatea la suprapuneri */
   ['labeF',['e',.73,.44,.075,.095],[.71,.38]],
   ['labeS',['e',.31,.51,.08,.075],[.37,.46]],
-  ['coadaB',['r',0,.63,.41,1],[.14,.63]],
-  ['coadaA',['r',0,.2,.315,.63],[.31,.40]],
   ['cap',['r',.80,0,1,.55],[.80,.30]],
   ['panglici',['p',[[.27,0],[.80,0],[.80,.14],[.68,.21],[.52,.255],[.40,.28],[.27,.29]]],null]];
 let VIDRA_P=null;
-function vidraParts(){const I=VIDRA_IMG,w=I.naturalWidth,h=I.naturalHeight,src=document.createElement('canvas');src.width=w;src.height=h;
-  const sg=src.getContext('2d');sg.drawImage(I,0,0);const SD=sg.getImageData(0,0,w,h).data,N=w*h,used=new Float32Array(N),P={w,h,parts:{}};
+function vidraParts(){const I=VIDRA_IMG,w=Math.min(I.naturalWidth,720),h=Math.round(I.naturalHeight*w/I.naturalWidth),src=document.createElement('canvas');src.width=w;src.height=h;
+  const sg=src.getContext('2d');sg.imageSmoothingQuality='high';sg.drawImage(I,0,0,w,h);const SD=sg.getImageData(0,0,w,h).data,N=w*h,used=new Float32Array(N),P={w,h,parts:{}};
   const blur=Math.max(4,w*.012);
   const mk=(sh)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');if('filter' in g)g.filter='blur('+blur+'px)';g.fillStyle='#fff';g.beginPath();
     if(sh[0]==='e')g.ellipse(sh[1]*w,sh[2]*h,sh[3]*w,sh[4]*h,0,0,6.283);else if(sh[0]==='r')g.rect(sh[1]*w,sh[2]*h,(sh[3]-sh[1])*w,(sh[4]-sh[2])*h);
-    else{sh[1].forEach((q,i)=>i?g.lineTo(q[0]*w,q[1]*h):g.moveTo(q[0]*w,q[1]*h));g.closePath();}g.fill();return g.getImageData(0,0,w,h).data;};
+    else{sh[1].forEach((q,i)=>i?g.lineTo(q[0]*w,q[1]*h):g.moveTo(q[0]*w,q[1]*h));g.closePath();}g.fill();const D=g.getImageData(0,0,w,h).data,M=new Float32Array(N);for(let k=0;k<N;k++)M[k]=D[k*4+3]/255;return M;};
   const out=(name,M,piv)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),D=g.createImageData(w,h),d=D.data;
     for(let k=0;k<N;k++){const m=M[k],o=k*4;d[o]=SD[o]*m;d[o+1]=SD[o+1]*m;d[o+2]=SD[o+2]*m;d[o+3]=255;}g.putImageData(D,0,0);P.parts[name]={c,piv:piv&&[piv[0]*w,piv[1]*h]};};
-  for(const [name,sh,piv] of VIDRA_PARTS){const A=mk(sh),M=new Float32Array(N);for(let k=0;k<N;k++){const m=Math.min(A[k*4+3]/255,1-used[k]);M[k]=m;used[k]+=m;}out(name,M,piv);}
+  const take=(A)=>{const M=new Float32Array(N);for(let k=0;k<N;k++){const m=Math.min(A[k],1-used[k]);M[k]=m;used[k]+=m;}return M;};
+  for(const [name,sh,piv] of VIDRA_PARTS)out(name,take(mk(sh)),piv);
+  /* coada: fiecare pixel aflat în banda din jurul liniei de mijloc; spre bază trece lin în corp */
+  const G=vidraTailRig(w,h),T=new Float32Array(N),fe=w*.012;P.tail=G;
+  for(let y=0;y<h;y++)for(let x=0;x<w*.5;x++){let bd=1e9,bs=0,bo=0,bi=-1,bt=0;
+    for(let i=0;i<G.N-1;i++){const a=G.R[i],b=G.R[i+1],vx=b[0]-a[0],vy=b[1]-a[1],l2=vx*vx+vy*vy,t=((x-a[0])*vx+(y-a[1])*vy)/l2,tc=Math.max(0,Math.min(1,t)),px=a[0]+vx*tc,py=a[1]+vy*tc,d=(x-px)**2+(y-py)**2;
+      if(d<bd){bd=d;bi=i;bt=t;bs=G.S[i]+(G.S[i+1]-G.S[i])*tc;const l=Math.sqrt(l2);bo=((x-px)*(-vy/l)+(y-py)*(vx/l));}}
+    if(bi<0||(bi===0&&bt<0)||(bi===G.N-2&&bt>1))continue;
+    const ro=G.Rout[bi]+(G.Rout[bi+1]-G.Rout[bi])*Math.max(0,Math.min(1,bt));
+    const lim=bo>=0?ro*.93:G.Rin*.93,av=Math.abs(bo),m=Math.max(0,Math.min(1,(lim-av)/fe+.5))*G.sm(.02,.14,bs);
+    T[y*w+x]=m;}
+  out('coada',take(T),null);
   const B=new Float32Array(N);for(let k=0;k<N;k++)B[k]=Math.max(0,1-used[k]);out('corp',B,null);return P;}
 Object.assign(UBX_FX,{vidra(o,h,a0){const I=VIDRA_IMG;if(!I.naturalWidth)return;if(!VIDRA_P){try{VIDRA_P=vidraParts();}catch(e){VIDRA_P={err:1};}}
   if(VIDRA_P.err)return;const P=VIDRA_P,iw=P.w,ih=P.h,br=1+.03*Math.sin(o.tt*1.4),dh=h*br,dw=dh*iw/ih,k=dw/iw;
-  const m=umbM(o),ph=o.sw,en=1+.8*m.p,mx=Math.ceil(dw*.18),my=Math.ceil(dh*.3),cw=Math.ceil(dw)+mx*2,ch=Math.ceil(dh)+my*2;
+  const m=umbM(o),ph=o.sw,en=1+.8*m.p,mx=Math.ceil(dw*.32),my=Math.ceil(dh*.6),cw=Math.ceil(dw)+mx*2,ch=Math.ceil(dh)+my*2;
   const C=o.cv||(o.cv=document.createElement('canvas'));if(C.width<cw||C.height<ch||C.width>cw*1.5){C.width=cw;C.height=ch;}
   const T=o.cv2||(o.cv2=document.createElement('canvas'));if(T.width!==C.width||T.height!==C.height){T.width=C.width;T.height=C.height;}
-  const g=C.getContext('2d'),t=T.getContext('2d');
-  /* coloana corpului: un val lent care pleacă din cap spre coadă */
+  const g=C.getContext('2d'),t=T.getContext('2d'),base=[k,0,0,k,mx,my];
   const bodyY=u=>Math.sin(ph-u*3)*ih*.035*Math.max(0,(.85-u)/.85)*en;
   const slices=(ctx,img,n,yfn)=>{const sw=iw/n;for(let i=0;i<n;i++){const u=(i+.5)/n;ctx.drawImage(img,Math.max(0,i*sw-1),0,sw+2,ih,i*sw-1,yfn(u),sw+2,ih);}};
   const rig=(ctx,p,a,dy)=>{const q=p.piv;ctx.save();ctx.translate(q[0],q[1]+dy);ctx.rotate(a);ctx.translate(-q[0],-q[1]);ctx.drawImage(p.c,0,0);ctx.restore();};
-  const base=[k,0,0,k,mx,my];
-  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,C.width,C.height);
-  /* corpul și panglicile se taie în fâșii; fâșiile se compun cu „lighten” (maxim), ca să nu apară dungi */
-  g.setTransform(...base);g.globalCompositeOperation='lighten';slices(g,P.parts.corp.c,30,bodyY);
-  t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='source-over';t.clearRect(0,0,T.width,T.height);t.setTransform(...base);t.globalCompositeOperation='lighten';
-  slices(t,P.parts.panglici.c,34,u=>bodyY(u)+Math.sin(ph*1.25+o.tt*1.1-u*11)*ih*.045*Math.pow(Math.max(0,Math.min(1,(.8-u)/.5)),1.15)*en);
+  const clr=c=>{const q=c.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,c.width,c.height);q.setTransform(...base);q.globalCompositeOperation='lighten';return q;};
+  /* corpul și panglicile: fâșii compuse cu „lighten” (maxim), ca să nu apară dungi */
+  clr(C);slices(g,P.parts.corp.c,30,bodyY);
+  clr(T);slices(t,P.parts.panglici.c,34,u=>bodyY(u)+Math.sin(ph*1.25+o.tt*1.1-u*11)*ih*.045*Math.pow(Math.max(0,Math.min(1,(.8-u)/.5)),1.15)*en);
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='lighter';g.drawImage(T,0,0);
+  /* coada-panglică: se descolăcește și urcă lent (un ciclu cam la 16 s, mai sus când vidra coboară), iar un val îi trece spre vârf */
+  const G=P.tail;o.tl=(o.tl||0)+((.5-.5*Math.cos(o.tt*.39+(o.ph0||0)))*1+clamp(o.vy/(H*.25),-.4,.6)-(o.tl||0))*.04;
+  const lift=clamp(o.tl,0,1.2),pose=vidraTailPose(G,1-.42*Math.min(1,lift),1.75*lift,o.tt*2.3+ph*.6,(.4+.12*m.p)*en);
+  clr(T);t.translate(0,bodyY(.40));const img=P.parts.coada.c;
+  for(let i=0;i<G.N-1;i++){const r0=G.R[i],r1=G.R[i+1],d0=pose.pts[i],d1=pose.pts[i+1];
+    const ro0=G.Rout[i],ro1=G.Rout[i+1],ri=G.Rin;
+    const rn0=G.RN[i],rn1=G.RN[i+1],dn0=pose.nrm[i],dn1=pose.nrm[i+1];
+    const so0=[r0[0]+rn0[0]*ro0,r0[1]+rn0[1]*ro0],so1=[r1[0]+rn1[0]*ro1,r1[1]+rn1[1]*ro1],si0=[r0[0]-rn0[0]*ri,r0[1]-rn0[1]*ri],si1=[r1[0]-rn1[0]*ri,r1[1]-rn1[1]*ri];
+    const do0=[d0[0]+dn0[0]*ro0,d0[1]+dn0[1]*ro0],do1=[d1[0]+dn1[0]*ro1,d1[1]+dn1[1]*ro1],di0=[d0[0]-dn0[0]*ri,d0[1]-dn0[1]*ri],di1=[d1[0]-dn1[0]*ri,d1[1]-dn1[1]*ri];
+    vidraTri(t,img,r0,so0,so1,d0,do0,do1);vidraTri(t,img,r0,so1,r1,d0,do1,d1);
+    vidraTri(t,img,r0,r1,si1,d0,d1,di1);vidraTri(t,img,r0,si1,si0,d0,di1,di0);}
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='lighter';g.drawImage(T,0,0);g.setTransform(...base);
-  /* părțile rigide se rotesc în jurul încheieturii lor și urmează valul corpului */
-  const P2=P.parts,a1=Math.sin(ph-1.1)*.2*en,a2=Math.sin(ph-2.2)*.32*en;
-  {const q=P2.coadaA.piv;g.save();g.translate(q[0],q[1]+bodyY(.31));g.rotate(a1);g.translate(-q[0],-q[1]);g.drawImage(P2.coadaA.c,0,0);
-   const r=P2.coadaB.piv;g.translate(r[0],r[1]);g.rotate(a2);g.translate(-r[0],-r[1]);g.drawImage(P2.coadaB.c,0,0);g.restore();}
-  rig(g,P2.labeS,Math.sin(ph*1.6+Math.PI)*.28*en,bodyY(.37));
-  rig(g,P2.labeF,Math.sin(ph*1.6)*.34*en,bodyY(.71));
+  /* părțile rigide se rotesc în jurul încheieturii și urmează valul corpului */
+  const P2=P.parts;rig(g,P2.labeS,Math.sin(ph*1.6+Math.PI)*.28*en,bodyY(.37));rig(g,P2.labeF,Math.sin(ph*1.6)*.34*en,bodyY(.71));
   rig(g,P2.cap,Math.sin(o.tt*.75)*.07+(o.ly||0)*.08,bodyY(.8));
   x.globalCompositeOperation='lighter';x.globalAlpha=Math.min(1,a0*1.05);x.drawImage(C,0,0,cw,ch,-dw/2-mx,-dh/2-my,cw,ch);x.globalAlpha=1;}});
+
 
 /* ---- UI ---- */
 function syncV50(){
