@@ -14296,7 +14296,8 @@ function leDeco(zn,T){const ds=leDecos(S,zn.le||(zn.le={}));if(!ds.length)return
     else{const key=[S.fShape,W,H,S.fFeather,d,day,u].join('|');if(L.sKey!==key){L.sKey=key;const so=leOutline(S,W,H,L.sL||(L.sL={}),T,true),c=L.sc||(L.sc=document.createElement('canvas'));c.width=W;c.height=H;
         const X0=x;x=c.getContext('2d');try{const L2=L.sL;leResample(so,L2);L2.bb=bb;L2.o=so;for(const n of still)leLayer(n,L2,T,u,day,SP);}finally{x=X0;x.setTransform(1,0,0,1,0,0);}}
       const s=cur.sc;x.drawImage(L.sc,(W-W*s)/2,(H-H*s)/2,W*s,H*s);}}
-  if(anim.length){leResample(cur,L);if(window.LM){LM.act=S.fReact!==false;LM.idx=0;LM.u=u;}for(const n of anim)leLayer(n,L,T,u,day,SP);if(window.LM)LM.act=false;}
+  if(anim.length){leResample(cur,L);if(window.LM){LM.act=S.fReact!==false;LM.idx=0;LM.u=u;}const lit=typeof leGlowDraw==='function'&&S.leBloom!==false?anim.filter(n=>LE_GLOW.has(n)):[];
+    for(const n of anim)if(!lit.includes(n))leLayer(n,L,T,u,day,SP);if(lit.length)leGlowDraw(lit,L,T,u,day,SP);if(window.LM)LM.act=false;}
   x.restore();}
 /* ---------- legătura cu redarea și meniul ---------- */
 function leSync(){document.querySelectorAll('[data-flive]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.flive===(S.fLive||'off'))));
@@ -15874,6 +15875,90 @@ function leBecPic(L,T,u,day,SP){const Q=L.q,st=leStride(L,'becuriPic',u*.07);x.g
   for(let k=0;k<LE_M;k+=st){if(!Q.ok[k])continue;const h=leHash(k,23),o=u*(h-.45)*.075,tw=.5+.5*Math.sin(T*(1.1+h*1.6)+h*30),X=Q.x[k]+Q.nx[k]*o,Y=Q.y[k]+Q.ny[k]*o;
     leRot(SP.bulb.cald,X,Y,0,(day?.75:.55)*(.75+.35*tw),Math.min(1,(day?.6:.4)+.5*tw));}x.globalCompositeOperation='source-over';}
 {const _ll=leLayer;leLayer=function(n,L,T,u,day,SP){if(n==='bradPic')return leGhirlanda(L,u,day);if(n==='becuriPic')return leBecPic(L,T,u,day,SP);return _ll.apply(this,arguments);};}
+
+/* ================= v60 · Lumini de calitate =================
+   Toate decorurile luminoase se desenează într-un strat separat, din care se face o strălucire reală (bloom):
+   o copie micșorată și estompată, pusă înapoi peste imagine. Pe deasupra: licurici cu sclipiri ca ale licuricilor
+   adevărați (aprindere scurtă, stingere lentă, uneori sincronizați în val), comete cu coadă de praf și coadă de ioni,
+   aurora din raze care se mișcă în falduri, neon care se aprinde pâlpâind, steluțe cu raze de difracție, contur irizat. */
+const LE_GLOW=new Set(['becuri','becuriCald','becuriW','becuriPic','alearga','retro','led','neon','cometa','praf','stelute','licurici','licuriciC','aurora','halou','unde','luciu']);
+const LE_BL={};
+function leBuf(k,w,h){w=Math.max(2,Math.round(w));h=Math.max(2,Math.round(h));let b=LE_BL[k];if(!b){b=LE_BL[k]={c:document.createElement('canvas')};b.g=b.c.getContext('2d');}if(b.c.width!==w||b.c.height!==h){b.c.width=w;b.c.height=h;}return b;}
+function leGlowDraw(lit,L,T,u,day,SP){const G=leBuf('g',W,H),X0=x,g0=G.g;g0.setTransform(1,0,0,1,0,0);g0.globalCompositeOperation='source-over';g0.globalAlpha=1;g0.clearRect(0,0,W,H);
+  x=g0;try{for(const n of lit)leLayer(n,L,T,u,day,SP);}finally{x=X0;}
+  const fl='filter' in g0,b1=leBuf('b1',W/4,H/4),b2=leBuf('b2',W/12,H/12);
+  for(const [b,src] of [[b1,G.c],[b2,b1.c]]){const g=b.g;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,b.c.width,b.c.height);
+    if(fl)g.filter='blur(1.5px)';g.imageSmoothingEnabled=true;g.drawImage(src,0,0,b.c.width,b.c.height);if(fl)g.filter='none';}
+  x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='lighter';x.globalAlpha=1;x.drawImage(G.c,0,0);x.imageSmoothingEnabled=true;
+  x.globalAlpha=day?.45:.85;x.drawImage(b1.c,0,0,W,H);x.globalAlpha=day?.35:.7;x.drawImage(b2.c,0,0,W,H);x.restore();}
+/* sprite-uri noi: stea cu raze de difracție, licurici, raze de aurora */
+{const _ls=leSpr;leSpr=function(u,day){const O=_ls.apply(this,arguments);if(O.v60)return O;O.v60=1;
+  const mk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=Math.max(2,Math.ceil(w));c.height=Math.max(2,Math.ceil(h));fn(c.getContext('2d'),c.width,c.height);return c;};
+  const star=(tint)=>mk(u*.085,u*.085,(g,w)=>{const c=w/2;let gr=g.createRadialGradient(c,c,0,c,c,c*.5);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.09,'rgba(255,255,255,.95)');gr.addColorStop(.26,'rgba('+tint+',.38)');gr.addColorStop(1,'rgba('+tint+',0)');g.fillStyle=gr;g.fillRect(0,0,w,w);
+    const sp=(a,len,wd,al)=>{g.save();g.translate(c,c);g.rotate(a);const lg=g.createLinearGradient(0,0,len,0);lg.addColorStop(0,'rgba(255,255,255,'+al+')');lg.addColorStop(.35,'rgba('+tint+','+al*.5+')');lg.addColorStop(1,'rgba('+tint+',0)');g.fillStyle=lg;g.beginPath();g.moveTo(0,-wd);g.lineTo(len,0);g.lineTo(0,wd);g.closePath();g.fill();g.restore();};
+    for(let i=0;i<4;i++)sp(i*Math.PI/2,c*.98,w*.014,1);for(let i=0;i<4;i++)sp(Math.PI/4+i*Math.PI/2,c*.42,w*.009,.5);});
+  O.star=star('255,240,210');O.starB=star('170,205,255');O.starG=star('255,205,120');
+  const ff=(col)=>mk(u*.07,u*.07,(g,w)=>{const c=w/2,gr=g.createRadialGradient(c,c,0,c,c,c);gr.addColorStop(0,'rgba(255,255,235,1)');gr.addColorStop(.06,'rgba(255,255,220,1)');gr.addColorStop(.13,'rgba('+col+',.85)');gr.addColorStop(.32,'rgba('+col+',.22)');gr.addColorStop(.6,'rgba('+col+',.06)');gr.addColorStop(1,'rgba('+col+',0)');g.fillStyle=gr;g.fillRect(0,0,w,w);});
+  O.ffY=ff('190,255,90');O.ffC=['255,80,100','90,255,140','90,170,255','255,226,90','255,120,224','255,200,130'].map(ff);
+  const ray=(top)=>mk(u*.022,u*.17,(g,w,h)=>{const gr=g.createLinearGradient(0,h,0,0);gr.addColorStop(0,'rgba(120,255,190,0)');gr.addColorStop(.06,'rgba(120,255,190,.9)');gr.addColorStop(.3,'rgba(70,245,190,.5)');gr.addColorStop(.62,top);gr.addColorStop(1,'rgba(150,90,255,0)');
+    g.fillStyle=gr;g.fillRect(0,0,w,h);g.globalCompositeOperation='destination-in';const m=g.createLinearGradient(0,0,w,0);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(.5,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=m;g.fillRect(0,0,w,h);});
+  O.ray=[ray('rgba(160,100,255,.28)'),ray('rgba(255,90,170,.3)')];
+  return O;};}
+/* licurici: zbor lin pe lângă margine; sclipire ca la licuricii reali: aprindere scurtă, stingere lentă; la ~48 s se sincronizează un val */
+function leFF(n,L,T,u,day,SP){const Q=L.q,key='ff'+n,A=L[key]||(L[key]=Array.from({length:48},(_,i)=>({s:Math.random(),v:(Math.random()-.5)*.008,o:(Math.random()-.25)*.07,p:Math.random()*100,P:1.6+Math.random()*2.2,z:.7+Math.random()*.7,c:i%6})));
+  const cy=(T%48)/48,sy=leSm((cy-.68)/.06)*(1-leSm((cy-.94)/.06)),env=f=>f<.05?f/.05:f<.1?1:f<.4?Math.exp(-(f-.1)*13):0;
+  x.globalCompositeOperation='lighter';
+  for(const q of A){const s=((q.s+q.v*T)%1+1)%1,k=Math.floor(s*LE_M)%LE_M;if(!Q.ok[k])continue;
+    const fi=((T/q.P+q.p)%1+1)%1,fs=((T/1.9-s*1.3)%1+1)%1,e=env(fi)*(1-sy)+env(fs)*sy,oo=u*(q.o+.014*Math.sin(T*.6+q.p)),tg=u*.016*Math.sin(T*.43+q.p*2),ta=Q.a[k];
+    const X=Q.x[k]+Q.nx[k]*oo+Math.cos(ta)*tg,Y=Q.y[k]+Q.ny[k]*oo+Math.sin(ta)*tg-u*.006*Math.sin(T*.9+q.p);
+    leRot(n==='licurici'?SP.ffY:SP.ffC[q.c],X,Y,0,q.z*(.3+.85*e),Math.min(1,(day?.35:.28)+.9*e));}
+  x.globalCompositeOperation='source-over';}
+/* comete: cap luminos cu raze, coadă de praf care se lățește spre exterior, coadă de ioni dreaptă și albăstruie, scântei care se desprind */
+function leComet(L,T,u,day,SP){const Q=L.q,cs=[['#ffd28a','cald',.055],['#7ab8ff','albastru',-.07],['#ff8ad8','roz',.085]],tail=Math.round(LE_M*.2),o=u*.008,dt=Math.min(.1,Math.max(0,T-(L.cmT||T)));L.cmT=T;const P=L.cmP||(L.cmP=[]);
+  x.globalCompositeOperation='lighter';x.lineCap='round';
+  for(let i=0;i<3;i++){const [col,bc,v]=cs[i],dir=v>0?1:-1,hd=Math.floor(((((T*v+i/3)%1)+1)%1)*LE_M)%LE_M;
+    for(let t=0;t<tail;t+=2){const a=(hd-dir*t+LE_M*2)%LE_M,b=(a-dir*2+LE_M*2)%LE_M;if(!Q.ok[a]||!Q.ok[b])continue;const f=1-t/tail,oa=o+u*.016*(1-f)*(1-f),ob=o+u*.016*Math.pow(1-f+2/tail,2);
+      x.strokeStyle=t<tail*.1?'#fff6e8':col;x.globalAlpha=Math.pow(f,1.5)*(day?1:.85);x.lineWidth=u*(.0018+.013*f*f);
+      x.beginPath();x.moveTo(Q.x[a]+Q.nx[a]*oa,Q.y[a]+Q.ny[a]*oa);x.lineTo(Q.x[b]+Q.nx[b]*ob,Q.y[b]+Q.ny[b]*ob);x.stroke();}
+    x.strokeStyle='#9fd0ff';for(let t=0;t<tail*1.3;t+=3){const a=(hd-dir*t+LE_M*2)%LE_M,b=(a-dir*3+LE_M*2)%LE_M;if(!Q.ok[a]||!Q.ok[b])continue;const f=1-t/(tail*1.3),oa=o+u*.03*(t/tail),ob=o+u*.03*((t+3)/tail);
+      x.globalAlpha=.32*f*(day?1.2:1);x.lineWidth=Math.max(1,u*.0016);x.beginPath();x.moveTo(Q.x[a]+Q.nx[a]*oa,Q.y[a]+Q.ny[a]*oa);x.lineTo(Q.x[b]+Q.nx[b]*ob,Q.y[b]+Q.ny[b]*ob);x.stroke();}
+    if(Q.ok[hd]){const X=Q.x[hd]+Q.nx[hd]*o,Y=Q.y[hd]+Q.ny[hd]*o;leRot(SP.bulb[bc],X,Y,0,day?1.6:1.35,1);leRot(SP.star,X,Y,T*.8+i,1.25,1);
+      const ta=Q.a[hd];let n=dt*28;while(n>0&&P.length<160){if(n<1&&Math.random()>n)break;n--;const sp=u*(.02+Math.random()*.05);
+        P.push({x:X,y:Y,vx:Q.nx[hd]*sp*.7-Math.cos(ta)*dir*sp,vy:Q.ny[hd]*sp*.7-Math.sin(ta)*dir*sp,a:1,c:i});}}}
+  for(let j=P.length-1;j>=0;j--){const p=P[j];p.a-=dt*.85;if(p.a<=0){P.splice(j,1);continue;}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-dt*.8;p.vy*=1-dt*.8;
+    leRot([SP.starG,SP.starB,SP.star][p.c],p.x,p.y,p.a*3,.16+.18*p.a,p.a*(day?1:.9));}
+  x.lineCap='butt';x.globalCompositeOperation='source-over';}
+/* aurora: raze verticale care pleacă din margine spre perete, cu falduri care se plimbă încet de-a lungul conturului */
+function leAurora(L,T,u,day,SP){const Q=L.q,R=SP.ray;x.globalCompositeOperation='lighter';x.lineJoin='round';
+  x.strokeStyle='rgb(90,255,180)';x.globalAlpha=day?.35:.2;x.lineWidth=u*.012;lePath(Q,u*.005);x.stroke();
+  const st=Math.max(1,Math.round(u*.0055/(Q.len/LE_M))),rw=R[0].width,rh=R[0].height;
+  for(let k=0;k<LE_M;k+=st){if(!Q.ok[k])continue;const s=k/LE_M,I=.5+.5*Math.sin(s*TAU*3+T*.35)*Math.sin(s*TAU*7-T*.6+1.3)+.25*Math.sin(s*TAU*13+T*1.1),i=Math.max(0,Math.min(1,I));if(i<.06)continue;
+    const len=(.5+.7*(.5+.5*Math.sin(s*TAU*5+T*.27)))*(.6+.4*i),ang=Math.atan2(Q.ny[k],Q.nx[k])+.1*Math.sin(s*TAU*9+T*.8),h=rh*len,X=Q.x[k]+Math.cos(ang)*(u*.003+h/2),Y=Q.y[k]+Math.sin(ang)*(u*.003+h/2);
+    x.globalAlpha=i*i*(day?.6:.36);x.translate(X,Y);x.rotate(ang+Math.PI/2);x.drawImage(R[(Math.floor(s*5+T*.02)%2+2)%2],-rw/2,-h/2,rw,h);x.setTransform(1,0,0,1,0,0);}
+  x.globalAlpha=1;x.globalCompositeOperation='source-over';}
+/* neon: două tuburi; la pornire se aprind pâlpâind pe bucăți, apoi doar rar câte o bucată tremură, ca un neon adevărat */
+function leNeon(L,T,u,day){const Q=L.q,NR=6;if(L.neT0==null||T-L.neT0<0)L.neT0=T;const ig=T-L.neT0;x.globalCompositeOperation='lighter';x.lineJoin='round';x.lineCap='butt';
+  for(const [col,core,o,id] of [['#ff3fb4','255,205,240',u*.016,1],['#3fe6ff','215,252,255',u*.002,2]])for(let r=0;r<NR;r++){
+    let f=ig<1.6?(leHash(Math.floor(T*16)+r*7,id)<ig/1.6?1:.06):(leHash(Math.floor(T*8),id*13+r)<.01?.3:1);f*=.94+.06*Math.sin(T*2.1+id+r);
+    const k0=Math.floor(r*LE_M/NR),k1=Math.floor((r+1)*LE_M/NR);x.beginPath();let on=false;
+    for(let k=k0;k<=k1;k++){const i=k%LE_M;if(!Q.ok[i]){on=false;continue;}const X=Q.x[i]+Q.nx[i]*o,Y=Q.y[i]+Q.ny[i]*o;on?x.lineTo(X,Y):x.moveTo(X,Y);on=true;}
+    x.strokeStyle=col;for(const [w,a] of [[u*.014,.28],[u*.0065,.9]]){x.lineWidth=w;x.globalAlpha=a*f*(day?1.2:1);x.stroke();}
+    x.strokeStyle='rgb('+core+')';x.lineWidth=Math.max(1,u*.0024);x.globalAlpha=.95*f;x.stroke();}
+  x.globalAlpha=1;x.globalCompositeOperation='source-over';}
+/* steluțe: raze de difracție, unele reci, altele aurii; sclipesc rar și tremură fin, ca stelele văzute prin aer */
+function leStars(L,T,u,day,SP){const Q=L.q,st=leStride(L,'stelute',u*.045);x.globalCompositeOperation='lighter';
+  for(let k=0;k<LE_M;k+=st){if(!Q.ok[k])continue;const h=leHash(k,41),tw=Math.pow(Math.max(0,Math.sin(T*(.7+h*.9)+h*30)),6),sc=.92+.08*Math.sin(T*(17+h*9)+h*50),o=u*(h-.3)*.03;
+    leRot(h<.3?SP.starB:h>.78?SP.starG:SP.star,Q.x[k]+Q.nx[k]*o,Q.y[k]+Q.ny[k]*o,h*.4,(.6+h*.6)*(.6+.75*tw),Math.min(1,((day?.5:.4)+tw)*sc));}
+  x.globalCompositeOperation='source-over';}
+/* contur irizat: o peliculă subțire ca de săpun, cu culori care curg încet și un luciu care se plimbă pe margine */
+function leLuciu(L,T,u,day){const Q=L.q,c=4,o=u*.004,sh=((T*.07)%1+1)%1;x.globalCompositeOperation='lighter';x.lineCap='round';
+  for(const [w,a] of [[u*.012,day?.35:.2],[u*.0035,day?1:.85]]){x.lineWidth=w;for(let k=0;k<LE_M;k+=c){const j=(k+c)%LE_M;if(!Q.ok[k]||!Q.ok[j])continue;const s=k/LE_M,d=Math.min(Math.abs(s-sh),1-Math.abs(s-sh)),gl=Math.exp(-d*d*180);
+    x.strokeStyle='hsl('+(((200+90*Math.sin(s*TAU*2+T*.25)+60*Math.sin(s*TAU*5-T*.18))%360+360)%360|0)+',90%,'+(62+30*gl|0)+'%)';x.globalAlpha=a*(.7+.6*gl);
+    x.beginPath();x.moveTo(Q.x[k]+Q.nx[k]*o,Q.y[k]+Q.ny[k]*o);x.lineTo(Q.x[j]+Q.nx[j]*o,Q.y[j]+Q.ny[j]*o);x.stroke();}}
+  x.lineCap='butt';x.globalAlpha=1;x.globalCompositeOperation='source-over';}
+{const _ll=leLayer;leLayer=function(n,L,T,u,day,SP){
+  if(n==='licurici'||n==='licuriciC')return leFF(n,L,T,u,day,SP);if(n==='cometa')return leComet(L,T,u,day,SP);if(n==='aurora')return leAurora(L,T,u,day,SP);
+  if(n==='neon')return leNeon(L,T,u,day);if(n==='stelute')return leStars(L,T,u,day,SP);if(n==='luciu')return leLuciu(L,T,u,day);return _ll.apply(this,arguments);};}
 </script>
 </body>
 </html>
