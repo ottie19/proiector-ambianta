@@ -15234,12 +15234,23 @@ function vidraTailRig(w,h){const P=VIDRA_TL.map(p=>[p[0]*w,p[1]*h]),N=26,out=[];
   const Rin=w*.052,Rout=S.map(s=>w*(.05+.1*sm(.08,.35,s)));
   const RN=[];for(let i=0;i<N;i++){const q=i===0?A[0]:i===N-1?A[N-2]:(A[i-1]+A[i])/2;RN.push([-Math.sin(q),Math.cos(q)]);}
   return{R:out,L,A,S,N,Rin,Rout,RN,sm};}
-/* poziția cozii la momentul t: unghiurile de repaus se „descolăcesc” (c), baza se ridică (lift), iar un val trece spre vârf */
-function vidraTailPose(G,c,lift,ph,amp){const{R,L,A,S,N,sm}=G,pts=[[R[0][0],R[0][1]]],ang=[];
-  for(let i=0;i<N-1;i++){const s=(S[i]+S[i+1])/2;ang.push(A[0]+c*(A[i]-A[0])+lift*sm(.04,.4,s)+amp*(.15+.55*s)*sm(0,.22,s)*Math.sin(ph-7*s));
-    pts.push([pts[i][0]+L[i]*Math.cos(ang[i]),pts[i][1]+L[i]*Math.sin(ang[i])]);}
-  const nrm=[];for(let i=0;i<N;i++){const a=i===0?ang[0]:i===N-1?ang[N-2]:(ang[i-1]+ang[i])/2;nrm.push([-Math.sin(a),Math.cos(a)]);}
-  return{pts,nrm};}
+/* forma-țintă a cozii: între colacul din desen (lift 0) și arcul ridicat, cu vârful în sus (lift 1); peste ea trece un val de șarpe */
+function vidraTailTarget(G,lift,ph,amp){const{R,L,A,S,N,sm}=G,pts=[[R[0][0],R[0][1]]];
+  for(let i=0;i<N-1;i++){const s=(S[i]+S[i+1])/2,up=A[0]+.3+1.75*Math.pow(s,.85),a=A[i]+(up-A[i])*lift+amp*(.3+.7*lift)*(.25+.75*s)*sm(0,.18,s)*Math.sin(ph-9*s);
+    pts.push([pts[i][0]+L[i]*Math.cos(a),pts[i][1]+L[i]*Math.sin(a)]);}return pts;}
+/* coada ca lanț cu masă (Verlet): arc spre forma-țintă (mai slab spre vârf), gravitație ușoară și inerția corpului care o trage */
+function vidraTailSim(o,G,tg,dt,fx,fy){const N=G.N;
+  if(!o.tp||o.tp.length!==N){o.tp=tg.map(p=>[p[0],p[1]]);o.tq=tg.map(p=>[p[0],p[1]]);}
+  const P=o.tp,Q=o.tq,n=dt>.034?2:1,h=dt/n;
+  for(let s=0;s<n;s++){for(let i=0;i<N;i++){const sv=G.S[i];
+      if(sv<.07){P[i][0]=Q[i][0]=tg[i][0];P[i][1]=Q[i][1]=tg[i][1];continue;}
+      const kk=46*(1-.62*sv),dm=Math.exp(-2.2*h),vx=(P[i][0]-Q[i][0])*dm,vy=(P[i][1]-Q[i][1])*dm;
+      const ax=(tg[i][0]-P[i][0])*kk+fx*sv,ay=(tg[i][1]-P[i][1])*kk+fy*sv;
+      Q[i][0]=P[i][0];Q[i][1]=P[i][1];P[i][0]+=vx+ax*h*h;P[i][1]+=vy+ay*h*h;}
+    for(let it=0;it<3;it++)for(let i=0;i<N-1;i++){const a=P[i],b=P[i+1],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,e=(d-G.L[i])/d;
+      if(G.S[i]<.07){b[0]-=dx*e;b[1]-=dy*e;}else{a[0]+=dx*e*.5;a[1]+=dy*e*.5;b[0]-=dx*e*.5;b[1]-=dy*e*.5;}}}
+  const nrm=[];for(let i=0;i<N;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(N-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;nrm.push([-dy/l,dx/l]);}
+  return{pts:P,nrm};}
 function vidraTri(ctx,img,s0,s1,s2,d0,d1,d2){
   const du1=s1[0]-s0[0],dv1=s1[1]-s0[1],du2=s2[0]-s0[0],dv2=s2[1]-s0[1],det=du1*dv2-du2*dv1;if(Math.abs(det)<1e-6)return;
   const dx1=d1[0]-d0[0],dx2=d2[0]-d0[0],dy1=d1[1]-d0[1],dy2=d2[1]-d0[1];
@@ -15292,9 +15303,14 @@ Object.assign(UBX_FX,{vidra(o,h,a0){const I=VIDRA_IMG;if(!I.naturalWidth)return;
   clr(C);slices(g,P.parts.corp.c,30,bodyY);
   clr(T);slices(t,P.parts.panglici.c,34,u=>bodyY(u)+Math.sin(ph*1.25+o.tt*1.1-u*11)*ih*.045*Math.pow(Math.max(0,Math.min(1,(.8-u)/.5)),1.15)*en);
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='lighter';g.drawImage(T,0,0);
-  /* coada-panglică: se descolăcește și urcă lent (un ciclu cam la 16 s, mai sus când vidra coboară), iar un val îi trece spre vârf */
-  const G=P.tail;o.tl=(o.tl||0)+((.5-.5*Math.cos(o.tt*.39+(o.ph0||0)))*1+clamp(o.vy/(H*.25),-.4,.6)-(o.tl||0))*.04;
-  const lift=clamp(o.tl,0,1.2),pose=vidraTailPose(G,1-.42*Math.min(1,lift),1.75*lift,o.tt*2.3+ph*.6,(.4+.12*m.p)*en);
+  /* coada: lanț cu masă. Ținta alternează lent între colac și arcul ridicat; gravitația și inerția corpului vin în sistemul vidrei */
+  const G=P.tail,dt=clamp(o.tt-(o.tsT==null?o.tt-.016:o.tsT),0,.05);o.tsT=o.tt;
+  const avx=dt>0?(o.vx-(o.pvx||0))/dt:0,avy=dt>0?(o.vy-(o.pvy||0))/dt:0;o.pvx=o.vx;o.pvy=o.vy;
+  o.acx=(o.acx||0)+(clamp(avx,-H*3,H*3)-(o.acx||0))*.2;o.acy=(o.acy||0)+(clamp(avy,-H*3,H*3)-(o.acy||0))*.2;
+  const goal=(.5-.5*Math.cos(o.tt*.39+(o.ph0||0)))+clamp(o.vy/(H*.25),-.35,.45);o.tl=(o.tl||0)+(goal-(o.tl||0))*Math.min(1,dt*1.6);
+  const lift=clamp(o.tl,0,1),rc=Math.cos(-(o.rot||0)),rs=Math.sin(-(o.rot||0)),toL=(vx,vy)=>[(vx*rc-vy*rs)*o.dir/k,(vx*rs+vy*rc)/k];
+  const gL=toL(0,H*.55),iL=toL(-o.acx*.55,-o.acy*.55);
+  const tg=vidraTailTarget(G,lift,o.tt*2.6+ph*.5,(.36+.14*m.p)*en),pose=vidraTailSim(o,G,tg,dt,gL[0]+iL[0],gL[1]+iL[1]);
   clr(T);t.translate(0,bodyY(.40));const img=P.parts.coada.c;
   for(let i=0;i<G.N-1;i++){const r0=G.R[i],r1=G.R[i+1],d0=pose.pts[i],d1=pose.pts[i+1];
     const ro0=G.Rout[i],ro1=G.Rout[i+1],ri=G.Rin;
