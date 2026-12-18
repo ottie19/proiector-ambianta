@@ -299,6 +299,11 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
 @media (max-width:1400px){#timLbl,#fsLbl{display:none}}
 @media (max-width:1150px) and (min-width:561px){#ui > button{flex-direction:column;justify-content:center;gap:2px;font-size:11.5px;padding:3px 9px;min-height:50px}#ui > button svg{width:17px;height:17px}}
 @media (max-width:900px) and (min-width:561px){#ui > button{padding:3px 6px;font-size:11px}#nowLbl{max-width:80px}#ui #nowBtn{max-width:88px}}
+.lotAdd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.lotAdd input[type=url]{flex:1 1 260px;min-height:40px;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(10,12,28,.7);color:#e8eaff;font:inherit;font-size:14px}
+.lotRow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:4px 6px;border-radius:12px;background:rgba(255,255,255,.05)}
+.lotRow b{font-weight:600;margin-right:4px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lotHow summary{cursor:pointer;color:#c9cdf5}
 </style>
 </head>
 <body>
@@ -637,13 +642,18 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
 
 <section class="panel" id="charPanel" hidden aria-label="Personaje">
   <h2>Personaje</h2>
-  <div class="jump"><button data-j="jcLumi">🌍 Lumi</button><button data-j="jcCine">🎭 Cine apare</button><button data-j="jcSet">⚙️ Reglaje</button><button data-j="jcCe">💡 Ce face fiecare</button></div>
+  <div class="jump"><button data-j="jcLumi">🌍 Lumi</button><button data-j="jcCine">🎭 Cine apare</button><button data-j="jcMele">🧩 Ale mele</button><button data-j="jcSet">⚙️ Reglaje</button><button data-j="jcCe">💡 Ce face fiecare</button></div>
   <p class="note">Personaje vii peste orice scenă: stau pe marginea TV-ului, zboară prin cameră, se joacă între ele și reacționează la deget. Alege o lume întreagă sau compune-ți singur gașca.</p>
   <div class="wowL">Cum arată personajele</div>
   <div class="toggles"><button class="chip" data-umbre="off">Fără personaje</button><button class="chip" data-umbre="umbre">🐈‍⬛ Umbre cu ochi</button><button class="chip" data-umbre="lumina">✨ Spirite de lumină</button><button class="chip" data-umbre="neon">⚡ Neon</button><button class="chip" data-umbre="desen">🎞️ Desen animat vechi</button><button class="chip" data-umbre="hartie">✂️ Hârtie decupată</button><button class="chip" data-umbre="holo">🔷 Hologramă</button><button class="chip" data-umbre="creta">🖍️ Cretă</button><button class="chip" data-umbre="pixel">👾 Pixel</button><button class="chip" data-umbre="puncte">💠 Puncte de lumină</button><button class="chip" data-umbre="irizat">🫧 Irizat</button><button class="chip" data-umbre="aura">🔮 Aură</button><button class="chip" data-umbre="cerneala">🖋️ Cerneală</button></div>
   <h3 id="jcLumi">🌍 Lumi de personaje <small class="sub">o atingere = o gașcă întreagă, cu personaje care se joacă între ele</small></h3>
   <div class="presets umbPacks" role="group" aria-label="Lumi de personaje"></div>
   <div class="toggles" style="margin-top:8px"><button class="chip" id="umbVisitNow">🛸 Cheamă un vizitator acum</button><button class="chip" data-umbauto="1">🎭 Automat, după scenă</button></div>
+  <h3 id="jcMele">🧩 Creaturile mele <small class="sub">animații Lottie gratuite, de exemplu de pe LottieFiles, care zboară pe perete</small></h3>
+  <div class="lotAdd"><input id="lotUrl" type="url" inputmode="url" autocomplete="off" placeholder="Lipește linkul animației (.json sau .lottie)" aria-label="Linkul animației Lottie"><button class="chip preset" id="lotAddBtn">+ Adaugă creatură</button><button class="chip" id="lotFileBtn">📁 Din fișier</button><input id="lotFile" type="file" accept=".json,.lottie,application/json" hidden></div>
+  <p class="note lotMsg" id="lotMsg" aria-live="polite"></p>
+  <div class="toggles" id="lotList" role="list" aria-label="Creaturile mele"></div>
+  <details class="note lotHow"><summary>Cum iau linkul de pe LottieFiles</summary>Deschide animația pe lottiefiles.com, apoi caută la Download sau Share varianta <b>Lottie JSON</b> sau <b>dotLottie</b> și copiază linkul. Linkul bun se termină de obicei în <b>.json</b> sau <b>.lottie</b> (de pe lottie.host). Linkul paginii animației nu merge. Dacă nu găsești linkul, descarcă fișierul pe tabletă și alege-l cu <b>📁 Din fișier</b>. Evită personajele din filme sau branduri cunoscute.</details>
   <div class="umbMore">
   <h3 id="jcCine">🎭 Cine apare <small class="sub">atinge ca să adaugi sau să scoți pe cineva</small></h3>
   <p class="note umbNow" style="margin:4px 0 6px"></p>
@@ -15539,6 +15549,100 @@ function goFromLink(){let q;try{q=new URLSearchParams(location.search);}catch(_)
     setTimeout(()=>{ghShow();try{toast('Atinge ▶ ca să pornească ghidajul cu voce.',4200);}catch(_){}},1500);}
   try{wake();}catch(_){}}
 setTimeout(goFromLink,600);
+
+/* ================= v56: Creaturile mele (animații Lottie din link sau din fișier) =================
+   Animația se salvează în IndexedDB (merge și fără net după prima adăugare). Playerul lottie-web se încarcă
+   de pe jsdelivr doar când există cel puțin o creatură. Fiecare creatură devine un personaj „wander”:
+   zboară cu aceeași logică de zbor ca celelalte, se întoarce după direcție și se grăbește pe muzică. */
+const LOT={db:null,defs:new Map(),lib:null,libSt:0};
+const LOT_CDN='https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie_canvas.min.js';
+function lotMsg(t,err){const e=$('lotMsg');if(e){e.textContent=t||'';e.style.color=err?'#ffb4a8':'';}}
+function lotLib(){if(window.lottie)return Promise.resolve(window.lottie);if(LOT.lib)return LOT.lib;
+  LOT.lib=new Promise((ok,no)=>{const s=document.createElement('script');s.src=LOT_CDN;s.async=true;s.onload=()=>window.lottie?ok(window.lottie):no(new Error('lib'));s.onerror=()=>{LOT.lib=null;no(new Error('net'));};document.head.appendChild(s);});
+  return LOT.lib;}
+function lotIdb(mode,fn){return new Promise((ok,no)=>{const go=db=>{const tx=db.transaction('c',mode),st=tx.objectStore('c'),q=fn(st);tx.oncomplete=()=>ok(q&&q.result);tx.onerror=tx.onabort=()=>no(tx.error);};
+  if(LOT.db)return go(LOT.db);if(!window.indexedDB)return no(new Error('idb'));const r=indexedDB.open('proiector-creaturi',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('c',{keyPath:'id'});r.onsuccess=()=>{LOT.db=r.result;go(LOT.db);};r.onerror=()=>no(r.error);});}
+/* .lottie = arhivă zip: scoatem animația JSON și punem imaginile din arhivă direct în ea */
+async function lotUnzip(buf){const u8=new Uint8Array(buf),dv=new DataView(buf);let e=-1;for(let i=u8.length-22;i>=Math.max(0,u8.length-65557);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break;}
+  if(e<0)throw new Error('zip');const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={};
+  for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));files[name]={meth,cs,lo};p+=46+nl+xl+cl;}
+  const read=async f=>{const nl=dv.getUint16(f.lo+26,true),xl=dv.getUint16(f.lo+28,true),st=f.lo+30+nl+xl,raw=u8.slice(st,st+f.cs);if(f.meth===0)return raw;
+    if(f.meth!==8||!window.DecompressionStream)throw new Error('zipm');return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());};
+  const names=Object.keys(files),jn=names.find(x=>/^animations\/.+\.json$/i.test(x))||names.find(x=>/\.json$/i.test(x)&&!/manifest\.json$/i.test(x));if(!jn)throw new Error('nojson');
+  const data=JSON.parse(new TextDecoder().decode(await read(files[jn])));
+  for(const a of data.assets||[]){if(!a.p||a.e===1||/^data:/.test(a.p))continue;const f=names.find(x=>x.endsWith('/'+a.p)||x===a.p);if(!f)continue;
+    const b=await read(files[f]);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));
+    const ext=(a.p.split('.').pop()||'png').toLowerCase();a.p='data:image/'+(ext==='jpg'?'jpeg':ext)+';base64,'+btoa(s);a.u='';a.e=1;}
+  return data;}
+async function lotParse(buf){const u8=new Uint8Array(buf,0,Math.min(4,buf.byteLength));if(u8[0]===0x50&&u8[1]===0x4b)return lotUnzip(buf);
+  const d=JSON.parse(new TextDecoder().decode(buf));if(!d||!Array.isArray(d.layers)||!(d.w>0)||!(d.op>d.ip))throw new Error('notlottie');return d;}
+function lotErr(e){const m=String(e&&e.message||e);
+  return m==='notlottie'||m==='nojson'||m==='zip'||/JSON/.test(m)?'Fișierul nu e o animație Lottie. Caută varianta Lottie JSON sau dotLottie.':
+    m==='zipm'?'Browserul nu poate deschide fișierul .lottie. Încearcă varianta .json.':m==='big'?'Animația e prea mare (peste 4 MB). Alege una mai simplă.':
+    m==='page'?'Ăsta e linkul paginii, nu al animației. Caută linkul care se termină în .json sau .lottie, sau descarcă fișierul și folosește 📁 Din fișier.':
+    m==='net'||/fetch|Failed|NetworkError|cors/i.test(m)?'Nu am putut descărca linkul (fără net sau site-ul nu permite). Descarcă fișierul și alege-l cu 📁 Din fișier.':'Nu a mers: '+m.slice(0,80);}
+async function lotAdd(src){let buf,label='';
+  if(typeof src==='string'){const u=src.trim();if(!/^https?:\/\//i.test(u))throw new Error('Lipește un link care începe cu https://');
+    if(/lottiefiles\.com\/(free-animation|animation|animations)\//i.test(u)&&!/\.(json|lottie)(\?|$)/i.test(u))throw new Error('page');
+    let r;try{r=await fetch(u,{mode:'cors'});}catch(_){throw new Error('net');}if(!r.ok)throw new Error('net');buf=await r.arrayBuffer();label=decodeURIComponent(u.split('?')[0].split('/').pop()||'');}
+  else{buf=await src.arrayBuffer();label=src.name||'';}
+  if(buf.byteLength>4e6)throw new Error('big');const data=await lotParse(buf);
+  const name=(String(data.nm||'').trim()&&!/^(comp|composition|lottie|animation|untitled)\s*\d*$/i.test(String(data.nm).trim())?String(data.nm):label.replace(/\.(json|lottie)$/i,'').replace(/[-_]+/g,' ')).trim().slice(0,28)||'Creatura '+(LOT.defs.size+1);
+  const rec={id:'lot_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,json:JSON.stringify(data),flip:false,sz:1,added:Date.now(),src:typeof src==='string'?src.slice(0,300):'fișier'};
+  await lotIdb('readwrite',st=>st.put(rec));lotReg(rec);await lotReady(rec.id);
+  S.umbreAuto=false;S.umbreSet=(Array.isArray(S.umbreSet)?S.umbreSet:[]).filter(i=>UMB_CAT[i]).concat(rec.id);if(!umbOn())S.umbre='lumina';umbSync();lotRender();saveSoon();wake();
+  return rec;}
+function lotReg(rec){if(LOT.defs.has(rec.id))return;const d={rec,anim:null,cv:null,fr:30,n:60,st:0};LOT.defs.set(rec.id,d);
+  UMB_CAT[rec.id]={e:'🧩',n:rec.name,t:'wander',h:.12*rec.sz};UMB_DESC[rec.id]='creatura ta (animație Lottie): zboară prin cameră, se întoarce după direcție și se grăbește pe muzică';
+  if(!UMB_IDS.includes(rec.id))UMB_IDS.push(rec.id);
+  UBX_INIT[rec.id]=o=>{o.next=0;o.ft=Math.random()*20;};
+  UMBX[rec.id]=(U,o,dt,L,T)=>{const m=umbM(o),c=UMB_CAT[o.id];if(c)o.h=H*c.h*ubxSz();sprFly(U,o,dt,T,H*.13*(1+.5*m.en),.7,m);
+    o.ft+=dt*(1+.7*m.en+.5*m.kick);o.rot=clamp(Math.atan2(o.vy,Math.abs(o.vx)+1)*.4,-.35,.35)*o.dir;o.rc=0;};
+  UMB_SHAPE[rec.id]=()=>[];
+  UBX_W[rec.id]=(o,a0)=>{const D=LOT.defs.get(o.id);if(!D||!D.anim)return;x.globalCompositeOperation='lighter';u53Glow(o.x,o.y,o.h*1.1,'rgba(200,215,255,'+(a0*.12)+')','rgba(200,215,255,0)');};
+  UBX_FX[rec.id]=(o,h,a0)=>{const D=LOT.defs.get(o.id);if(!D||!D.anim){if(D&&!D.st)lotReady(o.id).catch(()=>{});return;}
+    const f=(o.ft*D.fr)%D.n;try{D.anim.goToAndStop(D.ip+f,true);}catch(_){return;}
+    const r=D.cv.width/D.cv.height,hh=h*1.15,ww=hh*r,fl=D.rec.flip?-1:1;
+    x.save();x.scale(fl,1);x.globalCompositeOperation='source-over';x.globalAlpha=a0;x.drawImage(D.cv,-ww/2,-hh/2,ww,hh);x.restore();};}
+async function lotReady(id){const D=LOT.defs.get(id);if(!D)return;if(D.anim)return;if(D.st===1)return D.p;D.st=1;
+  D.p=(async()=>{const lottie=await lotLib(),data=JSON.parse(D.rec.json),k=Math.min(1,360/Math.max(data.w,data.h)),cv=document.createElement('canvas');
+    cv.width=Math.max(8,Math.round(data.w*k));cv.height=Math.max(8,Math.round(data.h*k));const ctx=cv.getContext('2d');
+    const anim=lottie.loadAnimation({renderer:'canvas',loop:true,autoplay:false,animationData:data,rendererSettings:{context:ctx,clearCanvas:true,preserveAspectRatio:'xMidYMid meet'}});
+    anim.resize&&anim.resize(cv.width,cv.height);
+    D.cv=cv;D.fr=data.fr||30;D.ip=data.ip||0;D.n=Math.max(1,(data.op||60)-(data.ip||0)-.01);D.anim=anim;D.st=2;})().catch(e=>{D.st=0;throw e;});
+  return D.p;}
+async function lotDel(id){const D=LOT.defs.get(id);if(!D)return;
+  S.umbreSet=(S.umbreSet||[]).filter(i=>i!==id);umbSync();saveSoon();
+  try{await lotIdb('readwrite',st=>st.delete(id));}catch(_){}
+  D.gone=true;LOT.defs.delete(id);const j=UMB_IDS.indexOf(id);if(j>=0)UMB_IDS.splice(j,1);
+  lotRender();}
+async function lotSave(rec){try{await lotIdb('readwrite',st=>st.put(rec));}catch(_){}}
+function lotRender(){const box=$('lotList');if(!box)return;box.innerHTML='';const on=umbCast();
+  if(!LOT.defs.size){const p=document.createElement('p');p.className='note';p.style.margin='2px 0';p.textContent='Încă nu ai creaturi. Adaugă prima din link sau din fișier.';box.appendChild(p);}
+  for(const [id,D] of LOT.defs){const r=D.rec,row=document.createElement('div');row.className='lotRow';row.setAttribute('role','listitem');
+    const b=document.createElement('button');b.className='chip';b.dataset.umbc=id;b.textContent='🧩 '+r.name;b.setAttribute('aria-pressed',String(on.includes(id)));
+    b.onclick=()=>{let l=umbCast().slice();S.umbreAuto=false;l=l.includes(id)?l.filter(i=>i!==id):l.concat(id);S.umbreSet=l;if(!umbOn())S.umbre='lumina';umbSync();lotRender();saveSoon();wake();};
+    const fb=document.createElement('button');fb.className='chip';fb.textContent='↔ Întoarce';fb.title='Dacă zboară cu spatele, întoarce desenul';fb.setAttribute('aria-pressed',String(!!r.flip));
+    fb.onclick=()=>{r.flip=!r.flip;lotSave(r);lotRender();wake();};
+    row.append(b,fb);
+    [['S',.7],['M',1],['L',1.5]].forEach(([t,v])=>{const sb=document.createElement('button');sb.className='chip';sb.textContent=t;sb.setAttribute('aria-label','Mărime '+t);sb.setAttribute('aria-pressed',String(r.sz===v));
+      sb.onclick=()=>{r.sz=v;UMB_CAT[id].h=.12*v;lotSave(r);lotRender();wake();};row.appendChild(sb);});
+    const db=document.createElement('button');db.className='chip';db.textContent='🗑';db.setAttribute('aria-label','Șterge '+r.name);
+    db.onclick=()=>{if(db.dataset.sure){lotDel(id);toast('Am șters '+r.name,1600);}else{db.dataset.sure='1';db.textContent='Sigur? 🗑';setTimeout(()=>{if(db.isConnected){delete db.dataset.sure;db.textContent='🗑';}},2500);}};
+    row.appendChild(db);box.appendChild(row);}}
+{const go=async(src)=>{const btn=$('lotAddBtn');if(btn)btn.disabled=true;lotMsg('Se încarcă animația…');
+    try{const r=await lotAdd(src);lotMsg('Gata: '+r.name+' zboară pe perete. ↔ dacă zboară cu spatele.');const u=$('lotUrl');if(u&&typeof src==='string')u.value='';toast('🧩 '+r.name+' a venit pe perete',2200);}
+    catch(e){lotMsg(lotErr(e),true);}finally{if(btn)btn.disabled=false;}};
+  const ab=$('lotAddBtn'),fb=$('lotFileBtn'),fi=$('lotFile'),ui=$('lotUrl');
+  if(ab)ab.onclick=()=>{const v=(ui&&ui.value||'').trim();if(!v){lotMsg('Lipește întâi linkul animației.',true);ui&&ui.focus();return;}go(v);};
+  if(ui){ui.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')ab&&ab.click();});['pointerdown','click'].forEach(t=>ui.addEventListener(t,e=>e.stopPropagation()));}
+  if(fb&&fi){fb.onclick=()=>fi.click();fi.onchange=()=>{const f=fi.files&&fi.files[0];fi.value='';if(f)go(f);};}}
+{const _ls=umbSync;umbSync=function(){const r=_ls.apply(this,arguments);try{const on=umbCast();document.querySelectorAll('#lotList [data-umbc]').forEach(b=>b.setAttribute('aria-pressed',String(on.includes(b.dataset.umbc))));}catch(_){}return r;};}
+lotIdb('readonly',st=>st.getAll()).then(all=>{(all||[]).sort((a,b)=>a.added-b.added).forEach(lotReg);lotRender();
+  if(LOT.defs.size){const on=umbCast();for(const id of LOT.defs.keys())if(on.includes(id))lotReady(id).catch(()=>{});try{umbSync();}catch(_){}}}).catch(()=>lotRender());
+
 </script>
 </body>
 </html>
