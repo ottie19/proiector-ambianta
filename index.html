@@ -1267,7 +1267,7 @@ function sanitizeZone(o){
   const z=pickZone(DEFAULTS);
   if(o)ZONE_KEYS.forEach(k=>{if(k in o&&typeof o[k]===typeof DEFAULTS[k])z[k]=o[k];});
   if(!THEMES.some(t=>t.id===z.theme))z.theme='lactee';
-  if(z.scene!=='cer'&&z.scene!=='video'&&!SCENES.some(s=>s.id===z.scene))z.scene='cer';
+  if(z.scene!=='cer'&&z.scene!=='video'&&z.scene!=='corp_lumina'&&!SCENES.some(s=>s.id===z.scene))z.scene='cer';
   if(!OVERLAYS.includes(z.vOverlay))z.vOverlay='none';if(z.vFit!=='contain')z.vFit='cover';
   if(!Array.isArray(z.fOff)||z.fOff.length!==8||z.fOff.some(v=>typeof v!=='number'))z.fOff=[0,0,0,0,0,0,0,0];
   else z.fOff=z.fOff.slice();
@@ -12799,10 +12799,10 @@ function u48BBox(U){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=(a,b,c,d)=>{if(a
 /* T = masca dilatată cu r (contur gros), din masca albă M */
 function u48Dil(L,B,r){const t=L.tx,d=[[r,0],[-r,0],[0,r],[0,-r],[r*.7,r*.7],[-r*.7,r*.7],[r*.7,-r*.7],[-r*.7,-r*.7]];
   for(const [dx,dy] of d)t.drawImage(L.m,B[0],B[1],B[2],B[3],B[0]+dx,B[1]+dy,B[2],B[3]);}
-function u48DotPat(T,day){const k=(day?'d':'n')+Math.round(Math.min(W,H));if(u48DotPat.k===k)return u48DotPat.v;
+function u48DotPat(T,day){const k=(day?'d':'n')+Math.round(Math.min(W,H));const C=u48DotPat.c||(u48DotPat.c=new Map());if(C.has(k))return C.get(k);
   const n=128,mk=(cnt,rad,seed)=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');let a=seed;const R=()=>{a=(a*16807)%2147483647;return a/2147483647;};
     g.fillStyle='#fff';for(let i=0;i<cnt;i++){g.beginPath();g.arc(R()*n,R()*n,rad*(.7+.6*R()),0,Math.PI*2);g.fill();}return T.createPattern(c,'repeat');};
-  const rd=Math.max(1,Math.min(W,H)*.0016)*(day?1.8:1);u48DotPat.k=k;return u48DotPat.v={n,rd,a:mk(day?70:150,rd,7),b:mk(day?200:480,rd*1.05,13)};}
+  const rd=Math.max(1,Math.min(W,H)*.0016)*(day?1.8:1);const v={n,rd,a:mk(day?70:150,rd,7),b:mk(day?200:480,rd*1.05,13)};C.set(k,v);if(C.size>6)C.delete(C.keys().next().value);return v;}
 function u48Compose(zn,st,t){const U=zn.umb;if(!U)return;const L=zn.u48,B=u48BBox(U);if(!B)return;const T=L.tx,M=L.mx,r=Math.max(1.5,Math.min(W,H)*.0028);
   const pal=(zn.wow&&zn.wow.pal)||wowFallback(),col=wowRgb(pal[0])||'120,200,255',col2=wowRgb(pal[1]||pal[0])||col;
   const cb=[B[0]-r*3,B[1]-r*3,B[2]+r*6,B[3]+r*6];
@@ -13411,7 +13411,7 @@ const M={on:false};
 let J={scan:[],body:[],arh:[],pete:[],sun:null,voice:true,scanMin:10,peteCol:'lumina'};
 try{const o=JSON.parse(localStorage.getItem('pa_mind')||'{}');J=Object.assign(J,o);if(!Array.isArray(J.body))J.body=[];}catch(_){}
 function jsave(){for(const k of ['scan','body','arh','pete'])if(J[k].length>300)J[k]=J[k].slice(-300);try{localStorage.setItem('pa_mind',JSON.stringify(J));}catch(_){try{toast('Memoria tabletei e plină: exportă jurnalul.',3000);}catch(e){}}}
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const dayOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>dayOf(new Date()),locDay=s=>{const d=new Date(s);return isNaN(d)?String(s).slice(0,10):dayOf(d);};
 const fdate=s=>{const d=new Date(s);return isNaN(d)?s:d.toLocaleDateString('ro-RO',{day:'numeric',month:'short'});};
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 /* ---------- sunet ---------- */
@@ -13702,7 +13702,7 @@ function bmHist(){mode='body';BM.phase='hist';BM.cur=-1;pad.hidden=true;cv.style
   h+=ord.slice(0,8).map(([k,o])=>'<div class="mbar"><span>'+esc(k)+'</span><i style="--w:'+Math.round(o.n/mx*100)+'%;--c:rgb('+vcol(o.v/o.n)+')"></i><b>'+o.n+'</b></div>').join('');
   const words=Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,12);
   if(words.length)h+='<p><b>Cuvinte care revin:</b> '+words.map(([w,n])=>esc(w)+(n>1?' <small class="gdim">×'+n+'</small>':'')).join(', ')+'</p>';
-  h+='<p><b>Ultimele:</b></p><div class="mgal">'+L.slice(-10).map((e,k)=>[e,off+k]).reverse().map(([e,i])=>'<button class="gc" data-f="bv:'+i+'">'+fdate(e.d)+' · '+esc(e.m.map(q=>q.r).filter((v,j,a)=>a.indexOf(v)===j).slice(0,2).join(', '))+'</button>').join('')+'</div></div>';
+  h+='<p><b>Ultimele:</b></p><div class="mgal">'+L.slice(-10).map((e,k,A)=>[e,off+L.length-A.length+k]).reverse().map(([e,i])=>'<button class="gc" data-f="bv:'+i+'">'+fdate(e.d)+' · '+esc(e.m.map(q=>q.r).filter((v,j,a)=>a.indexOf(v)===j).slice(0,2).join(', '))+'</button>').join('')+'</div></div>';
   mid.innerHTML=h;btns([['Hartă nouă',()=>bodyStart(),'go'],['Meniu',menu]]);}
 function bodyFrame(t,dt){camStep(dt);dust(t,.22);drawBody(t,{tint:BM.T,rot:BM.phase==='hist'||BM.phase==='sum'?.05*Math.sin(t*.2):0});
   if(BM.phase==='hist')return;
@@ -13743,7 +13743,7 @@ const ROMAN=['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','
 const POS3=['Ce las în urmă','Ce trăiesc acum','Spre ce merg'];
 const ARS={ids:[],spread:'1',t0:0,focus:0,q:[],phase:'setup'};
 function arhSetup(){mode='arh';ARS.phase='setup';ARS.ids=[];hideIn();root.className='dim';cv.style.pointerEvents='none';setTop('');
-  const td=J.arh.filter(a=>a.d.slice(0,10)===today()&&a.spread==='1').pop();
+  const td=J.arh.filter(a=>locDay(a.d)===today()&&a.spread==='1').pop();
   const cnt={};J.arh.forEach(a=>a.ids.forEach(i=>cnt[i]=(cnt[i]||0)+1));const fav=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
   mid.innerHTML='<div class="gcard"><h2>🃏 Arhetipuri</h2><p>22 de arhetipuri, ca niște oglinzi. Nu prezic nimic: fiecare carte vine cu o întrebare pentru tine.</p>'+
    '<div class="gpick"><button class="gbig" data-f="arh:1"><span>🂠</span>Cartea zilei<small>'+(td?'Azi ai tras deja: <b>'+esc(ARH[td.ids[0]].n)+'</b>. O poți revedea.':'O singură carte, o singură întrebare.')+'</small></button>'+
@@ -13751,7 +13751,7 @@ function arhSetup(){mode='arh';ARS.phase='setup';ARS.ids=[];hideIn();root.classN
    (J.arh.length?'<div class="grow"><button class="gc" data-f="arhist">📖 Cărțile tale ('+J.arh.length+')</button></div>':'')+
    (fav&&fav[1]>=3?'<p class="gdim">Cartea care îți apare cel mai des: <b>'+esc(ARH[fav[0]].n)+'</b> ('+fav[1]+' ori).</p>':'')+'</div>';
   btns([['Meniu',menu]]);}
-function arhDraw(sp){ARS.spread=sp;const td=J.arh.filter(a=>a.d.slice(0,10)===today()&&a.spread==='1').pop();
+function arhDraw(sp){ARS.spread=sp;const td=J.arh.filter(a=>locDay(a.d)===today()&&a.spread==='1').pop();
   if(sp==='1'&&td){ARS.ids=td.ids.slice();ARS.q=td.q.slice();ARS.saved=J.arh.indexOf(td);}
   else{const pool=ARH.map((_,i)=>i);ARS.ids=[];for(let k=0;k<+sp;k++){const j=Math.floor(Math.random()*pool.length);ARS.ids.push(pool.splice(j,1)[0]);}
     ARS.q=ARS.ids.map(i=>Math.floor(Math.random()*3));ARS.saved=-1;}
@@ -13766,7 +13766,7 @@ function arhText(){const i=ARS.ids[ARS.focus],a=ARH[i],q=a.q[ARS.q[ARS.focus]];c
   btns([['↻ Altă întrebare',()=>{ARS.q[ARS.focus]=(ARS.q[ARS.focus]+1)%3;arhText();}],['💾 Păstrează în jurnal',arhSave,'go'],['Meniu',menu]]);}
 function arhSave(){const ta=$m('mAns'),v=ta?ta.value.trim():'';let ent=ARS.saved>=0?J.arh[ARS.saved]:null;
   if(!ent){ent={d:new Date().toISOString(),spread:ARS.spread,ids:ARS.ids.slice(),q:ARS.q.slice(),ans:[]};J.arh.push(ent);ARS.saved=J.arh.length-1;}
-  ent.q=ARS.q.slice();ent.ans=ent.ans||[];ent.ans[ARS.focus]=v;jsave();try{toast('Păstrat în jurnal.',1400);}catch(_){}
+  ent.q=ARS.q.slice();ent.ans=ent.ans||[];ent.ans[ARS.focus]=v;jsave();ARS.saved=J.arh.indexOf(ent);try{toast('Păstrat în jurnal.',1400);}catch(_){}
   if(ARS.ids.length>1&&ARS.focus<ARS.ids.length-1){ARS.focus++;arhText();}}
 function arhHistory(){ARS.phase='hist';hideIn();const L=J.arh.slice(-30).reverse();
   mid.innerHTML='<div class="gcard mtext"><h2>📖 Cărțile tale</h2>'+L.map(a=>'<div class="mrow"><b>'+fdate(a.d)+'</b> · '+a.ids.map((i,k)=>esc(ARH[i].n)+(a.ans&&a.ans[k]?': <i>„'+esc(a.ans[k])+'”</i>':'')).join(' · ')+'</div>').join('')+'</div>';
@@ -13853,7 +13853,7 @@ function vnoise(GW,GH,seed){const r=rng(seed),o=new Float32Array(GW*GH);const oc
 function burnTap(e){if(BR.phase!=='light')return;const r=paperRect(),x=e.clientX-r.x,y=e.clientY-r.y;if(x<0||y<0||x>r.w||y>r.h)return;
   const GW=180,GH=Math.round(180*r.h/r.w),N=vnoise(GW,GH,Math.random()*1e9|0),map=new Float32Array(GW*GH),ix=x/r.w*GW,iy=y/r.h*GH,md=Math.hypot(GW,GH);let mx=0;
   for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const d=Math.hypot(i-ix,(j-iy)*1.15)/md,up=(j<iy?(iy-j)/GH*-.12:0);const v=d*1.25+N[j*GW+i]*.38+up;map[j*GW+i]=v;if(v>mx)mx=v;}
-  BR.map=map;BR.GW=GW;BR.GH=GH;BR.max=mx;BR.p=Math.max(0,(N[Math.floor(iy)*GW+Math.floor(ix)]*.38)-.02);BR.phase='burn';BR.mask=document.createElement('canvas');BR.mask.width=GW;BR.mask.height=GH;BR.mg=BR.mask.getContext('2d');
+  BR.map=map;BR.GW=GW;BR.GH=GH;BR.max=mx;BR.p=Math.max(0,(N[Math.min(GH-1,Math.floor(iy))*GW+Math.min(GW-1,Math.floor(ix))]*.38)-.02);BR.phase='burn';BR.mask=document.createElement('canvas');BR.mask.width=GW;BR.mask.height=GH;BR.mg=BR.mask.getContext('2d');
   BR.img=BR.mg.createImageData(GW,GH);BR.chc=document.createElement('canvas');BR.chc.width=GW;BR.chc.height=GH;BR.cg=BR.chc.getContext('2d');BR.cimg=BR.cg.createImageData(GW,GH);BR.emc=document.createElement('canvas');BR.emc.width=GW;BR.emc.height=GH;BR.eg=BR.emc.getContext('2d');BR.eimg=BR.eg.createImageData(GW,GH);
   setTop('');btns([['Meniu',menu]]);burnSound();}
 function burnFrame(t,dt){const r=paperRect();
@@ -13993,7 +13993,7 @@ let CL=null;
 function drawCorpLumina(t,dt){if(!window.MIND||!MIND.BODY){x.fillStyle='#03040a';x.fillRect(0,0,W,H);return;}
   const B=MIND.BODY(),n=B.n;if(!CL||CL.n!==n||CL.W!==W||CL.H!==H){CL={n,W,H,sx:new Float32Array(n),sy:new Float32Array(n),w:new Float32Array(n),
     bg:(()=>{const g=x.createRadialGradient(W/2,H*.5,0,W/2,H*.5,Math.max(W,H)*.65);g.addColorStop(0,'#0b0f26');g.addColorStop(1,'#010208');return g;})()};}
-  const day=(S.day|0)>0,sp=Math.max(.05,S.speed||1),tb=breathState(performance.now())?t:t*sp,s=breathLevel(tb),warmK=Math.min(2.2,S.clouds==null?1:S.clouds);
+  const day=(S.day|0)>0,s=breathLevel(t),warmK=Math.min(2.2,S.clouds==null?1:S.clouds);
   const u=Math.min(H*.84,W*1.45)*(1+.028*s),ax=W/2,ay=H*.52,rot=.17*Math.sin(t*.09),cr=Math.cos(rot),sr=Math.sin(rot),j=.0011;
   x.globalAlpha=1;x.globalCompositeOperation='source-over';x.fillStyle=day?'#000':CL.bg;x.fillRect(0,0,W,H);
   /* aură care crește la inspir */
@@ -14086,7 +14086,8 @@ function leResample(o,L){const n=LE_N,cum=L.cum||(L.cum=new Float32Array(n+1));c
 function leMask(zn,T){const L=zn.le||(zn.le={}),o=leOutline(S,W,H,L,T,false),k=.34,mw=Math.max(8,Math.round(W*k)),mh=Math.max(8,Math.round(H*k));
   let c=L.mc;if(!c||c.width!==mw||c.height!==mh){c=L.mc=document.createElement('canvas');c.width=mw;c.height=mh;L.mg=c.getContext('2d');}
   const g=L.mg,f=(S.fFeather||0)*Math.min(W,H)*.12;g.setTransform(1,0,0,1,0,0);g.filter='none';g.clearRect(0,0,mw,mh);
-  if(o.polar||!maskCv){if(f>0)g.filter='blur('+Math.max(.5,f/2*k).toFixed(1)+'px)';g.fillStyle='#fff';g.beginPath();for(let i=0;i<LE_N;i++){const X=o.px[i]*k,Y=o.py[i]*k;i?g.lineTo(X,Y):g.moveTo(X,Y);}g.closePath();g.fill();g.filter='none';}
+  if(o.polar||!maskCv){const nf=f>0&&!('filter' in g),dx=nf?mw*3:0;if(f>0&&!nf)g.filter='blur('+Math.max(.5,f/2*k).toFixed(1)+'px)';
+    if(nf){g.shadowColor='#fff';g.shadowBlur=Math.max(1,f*k);g.shadowOffsetX=dx;}g.fillStyle='#fff';g.beginPath();for(let i=0;i<LE_N;i++){const X=o.px[i]*k-dx,Y=o.py[i]*k;i?g.lineTo(X,Y):g.moveTo(X,Y);}g.closePath();g.fill();g.filter='none';g.shadowBlur=0;g.shadowOffsetX=0;}
   else{const sx=o.sc*o.kx,sy=o.sc*o.ky;g.drawImage(maskCv,(W-W*sx)/2*k,(H-H*sy)/2*k,W*sx*k,H*sy*k);}
   x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.imageSmoothingEnabled=true;x.drawImage(c,0,0,W,H);x.restore();}
 /* YouTube: aceeași formă, ca poligon în clip-path */
@@ -14103,7 +14104,7 @@ function leDecos(st,L){const a=leDecoOf(st,L);if(!LE_LAY[a])return[];const b=st.
 function leDecoOf(st,L){let d=st.fDeco||'off';if(d==='auto'){d=leAuto(st);if(L&&L.autoD!==d){L.autoD=d;try{toast('Decor potrivit automat: '+LE_DECO[d],2200);}catch(e){}}}return d;}
 /* ---------- sprite-uri (desenate o dată, pe mărimea ecranului) ---------- */
 let LE_SPR=null;
-function leSpr(u,day){const key=Math.round(u/24)+'|'+day+'|'+(window.LE_REAL!==false);if(LE_SPR&&LE_SPR.key===key)return LE_SPR;const O={key},mk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=Math.max(2,Math.ceil(w));c.height=Math.max(2,Math.ceil(h));fn(c.getContext('2d'),c.width,c.height);return c;};
+function leSpr(u,day){const key=Math.round(u/24)+'|'+day+'|'+(window.LE_REAL!==false),C=LE_SPR instanceof Map?LE_SPR:(LE_SPR=new Map());if(C.has(key))return C.get(key);const O={key},mk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=Math.max(2,Math.ceil(w));c.height=Math.max(2,Math.ceil(h));fn(c.getContext('2d'),c.width,c.height);return c;};
   /* smoc de brad: tulpină + ace, verde luminos ca să se vadă proiectat */
   O.tuft=[0,1,2].map(v=>mk(u*.09,u*.09,(g,w,h)=>{const r=leRng(31+v*7),cx=w/2,cy=h/2;g.lineCap='round';
     const cols=day?['#2f8f3e','#47b04f','#7fd67a','#a8f0a0']:['#1f6b2c','#2f8f3e','#55b85a','#8fdc88'];
@@ -14147,7 +14148,7 @@ function leSpr(u,day){const key=Math.round(u/24)+'|'+day+'|'+(window.LE_REAL!==f
       g.fillStyle=red();g.beginPath();g.moveTo(cx-s*rr*.12,cy+rr*.1);g.quadraticCurveTo(cx+s*rr*.6,cy+rr*1.4,cx+s*rr*.75,cy+rr*2.3);g.lineTo(cx+s*rr*1.05,cy+rr*2.05);g.quadraticCurveTo(cx+s*rr*.7,cy+rr*1.3,cx+s*rr*.12,cy+rr*.1);g.fill();}
     g.fillStyle='#c0122a';g.beginPath();g.ellipse(cx,cy,rr*.34,rr*.3,0,0,TAU);g.fill();g.fillStyle='rgba(255,170,170,.6)';g.beginPath();g.ellipse(cx-rr*.08,cy-rr*.1,rr*.14,rr*.08,0,0,TAU);g.fill();});
   O.pearl=mk(u*.016,u*.016,(g,w)=>{const c=w/2,gr=g.createRadialGradient(c*.7,c*.7,0,c,c,c);gr.addColorStop(0,'#ffffff');gr.addColorStop(.6,'#fbf6ff');gr.addColorStop(.88,'#e4dcff');gr.addColorStop(1,'rgba(200,190,230,0)');g.fillStyle=gr;g.beginPath();g.arc(c,c,c,0,TAU);g.fill();});
-  return LE_SPR=O;}
+  C.set(key,O);if(C.size>6)C.delete(C.keys().next().value);return O;}
 /* ---------- straturile de decor ---------- */
 function leRot(img,X,Y,a,s,al){if(window.LM&&LM.act){lmItem(X,Y,a,s,al);X=LQ[0];Y=LQ[1];a=LQ[2];s=LQ[3];al=LQ[4];}if(al<=0)return;x.globalAlpha=al;const w=img.width*s,h=img.height*s;if(!a){x.drawImage(img,X-w/2,Y-h/2,w,h);return;}x.translate(X,Y);x.rotate(a);x.drawImage(img,-w/2,-h/2,w,h);x.setTransform(1,0,0,1,0,0);}
 function leStride(L,name,sp){const Q=L.q,want=Math.max(1,Math.round(sp/(Q.len/LE_M))),c=L.str||(L.str={});const o=c[name];if(!o||Math.abs(want-o)/o>.2)c[name]=want;return c[name];}
