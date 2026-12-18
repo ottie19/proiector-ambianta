@@ -327,6 +327,8 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
     <div class="ytBody">
     <p class="note ytFileNote" hidden><b>Acum aplicația e deschisă ca fișier</b>, iar YouTube nu acceptă redarea așa. Deschide-o de pe linkul ei web (de exemplu GitHub Pages) și merge. Până atunci, „Deschide în YouTube” funcționează.</p>
     <div class="qbar"><input id="ytIn" type="url" inputmode="url" placeholder="Lipește linkul: video, playlist sau canal…" aria-label="Link YouTube" autocomplete="off"><button class="chip" id="ytPaste" aria-label="Lipește din clipboard">📋</button><button class="chip" id="ytGo">▶️ Pornește</button></div>
+    <div class="ytRow" role="group" aria-label="Filme"><button class="chip" id="castRecvBtn">💻 Primește de pe laptop</button><label class="chip" for="filmIn" tabindex="0" style="display:inline-flex;align-items:center">📁 Film de pe tabletă</label><input type="file" id="filmIn" accept="video/*,.mkv" hidden><span class="chip castCodeOut" aria-label="Codul pentru laptop" style="font-size:20px;letter-spacing:.15em"></span></div>
+    <p class="note castOut" aria-live="polite">Filmele intră în același cadru ca YouTube: colțuri, formă, gaura TV-ului. <b>💻</b>: pe laptop deschizi aceeași adresă cu <b>#trimite</b> la final, scrii codul și alegi filmul.</p>
     <p class="note ytNowT" aria-live="polite"></p>
     <div class="ytRow" role="group" aria-label="Control YouTube">
       <button class="chip" data-ytact="prev" aria-label="Videoclipul anterior">⏮</button><button class="chip" data-ytact="play">▶️ Redă</button><button class="chip" data-ytact="next" aria-label="Videoclipul următor">⏭</button>
@@ -1241,7 +1243,7 @@ function themeDef(){
 /* ---------------- stare ---------------- */
 const DEFAULTS={scene:'cer',theme:'lactee',density:1,starSize:1,brightness:1,warm:0,twinkle:reduced?.25:.7,clouds:1,
   speed:reduced?.35:1,depth:reduced?0:.6,bloom:.45,dither:true,ultra:false,grain:0,chroma:0,calBlack:0,calGamma:1,calCon:1,calSat:1,calSharp:0,calWall:'#ffffff',mix:{},mixName:'',reverb:.35,touchWater:true,touchLight:false,day:0,hd:true,vFlow:true,evolve:true,flashOn:true,reverse:false,meteors:.35,constellations:false,moon:false,snow:false,
-  paused:false,ytCur:'',ytSaved:[],ytVol:70,ytFit:'cover',ytQ:'hd',ytLook:'natural',ytRate:1,ytRep1:false,ytShuf:false,ytMute:false,cycle:false,colA:'#5a7bff',colB:'#ff5aa8',decCol:'tema',bkShape:'cerc',bkPal:'pastel',tvHole:'off',tvShape:'tv',tvBreath:false,cut:'off',cutShape:'stea',cutInv:false,tvRect:[.28,.5,.72,1.05],
+  paused:false,ytCur:'',ytSaved:[],ytVol:70,ytFit:'cover',ytQ:'hd',ytLook:'natural',ytRate:1,ytRep1:false,ytShuf:false,ytMute:false,castCode:'',cycle:false,colA:'#5a7bff',colB:'#ff5aa8',decCol:'tema',bkShape:'cerc',bkPal:'pastel',tvHole:'off',tvShape:'tv',tvBreath:false,cut:'off',cutShape:'stea',cutInv:false,tvRect:[.28,.5,.72,1.05],
   gl:true,sound:'off',volume:.5,breath:'off',breathDur:6,breathStyle:'inel',breathCue:true,react:.6,
   style:'none',videoId:'',vPack:'',vOverlay:'none',vFit:'cover',vXfade:1.5,vSmooth:true,
   umbre:'off',umbreN:'putine',umbreAuto:true,umbreSet:[],umbSz:'normale',umbSurp:true,penOn:true,penBrush:'neon',penCol:'curcubeu',penSym:'off',penLife:'stinge',penLantern:true,chCast:'mix',chSync:'coregrafie',rama:'off',ramaPos:'auto',ramaK:1,ramaFit:true,ramaMat:'',ramaDrap:'rosu',ramaDet:true,ramaLum:.8,ramaSoft:.5,ramaXY:[.5,.35],dj:false,djPulse:'subtil',djPhrase:64,djChange:'tema',djDrop:true,amb:'off',ambK:.8,ambCam:[.3,.3,.7,.7],trans:'cerneala',brPulse:false,dayPal:false,depthFx:false,peaks:false,
@@ -16076,6 +16078,138 @@ function duoSync(){const a=(id,v)=>{const b=$(id);if(b)b.setAttribute('aria-pres
   toast(S.umbDuo!==false?'Vidra și ochiul se joacă: alege-i pe amândoi la personaje.':'Vidra și ochiul își văd fiecare de drumul lui.',3200);};}
 {const b=$('duoTry');if(b)b.onclick=()=>{S.umbreAuto=false;S.umbreSet=['vidra','ochi'];S.umbReinc=false;S.umbDuo=true;if(!umbOn())S.umbre='lumina';for(const z of zones)if(z.umb)z.umb.castKey='';umbSync();saveSoon();wake();try{closePanels();}catch(e){}};}
 try{duoSync();}catch(e){}
+
+/* ================= v62 · Filme pe perete: de pe laptop (fără fir) sau de pe tabletă =================
+   Filmul trece prin același cadru ca YouTube: colțuri, formă, gaura TV-ului, ramă, personaje.
+   Laptopul: deschide aceeași adresă cu #trimite, scrie codul de pe perete și alege filmul (sau o fereastră, de ex. VLC).
+   Imaginea și sunetul vin împreună (WebRTC, direct prin Wi-Fi-ul casei), deci nu se decalează între ele. */
+const CAST={peer:null,conn:null,call:null,v:null,sub:null,st:'',t:0,tAt:0,dur:0,title:'',lib:0};
+const CAST_LIB='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',CAST_PFX='proiector-ambianta-';
+function castOpt(){return window.CAST_PEER_OPT||{debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]}};}
+function castLib(cb){if(window.Peer){cb();return;}(CAST.q=CAST.q||[]).push(cb);if(CAST.lib)return;CAST.lib=1;
+  const s=document.createElement('script');s.src=window.CAST_LIB_URL||CAST_LIB;s.onload=()=>{CAST.q.splice(0).forEach(f=>{try{f();}catch(e){}});};
+  s.onerror=()=>{CAST.lib=0;CAST.q=[];castMsg('Nu pot încărca modulul de conectare: verifică internetul.');};document.head.appendChild(s);}
+function castMsg(t){CAST.st=t;document.querySelectorAll('.castOut').forEach(e=>e.textContent=t);}
+function castVideo(){const b=ytBoxEl();let v=CAST.v;if(!v){v=CAST.v=document.createElement('video');v.playsInline=true;v.autoplay=true;v.setAttribute('playsinline','');
+    v.addEventListener('playing',()=>{YT_.state=1;ytSyncUI();});v.addEventListener('waiting',()=>{YT_.state=3;});v.addEventListener('pause',()=>{YT_.state=2;});
+    v.addEventListener('loadedmetadata',()=>ytFit());v.addEventListener('resize',()=>ytFit());
+    v.addEventListener('error',()=>{if(/^film:/.test(YT_.src)){toast('Tableta nu poate reda filmul ăsta (de obicei sunetul AC3/DTS sau formatul). Trimite-l de pe laptop: 💻.',6000);}});
+    const s=CAST.sub=document.createElement('div');s.className='castSub';s.style.cssText='position:absolute;left:6%;right:6%;bottom:7%;text-align:center;color:#fff;font:600 clamp(16px,3.6vh,40px)/1.25 system-ui,sans-serif;text-shadow:0 0 6px #000,0 2px 3px #000;white-space:pre-line;pointer-events:none';}
+  b.innerHTML='';b.appendChild(v);b.appendChild(CAST.sub);CAST.sub.textContent='';YT_.ifr=v;return v;}
+function castShim(v,remote){const send=o=>{try{if(CAST.conn&&CAST.conn.open)CAST.conn.send(o);}catch(e){}};
+  return{playVideo(){remote?send({c:'play'}):0;const p=v.play();if(p&&p.catch)p.catch(()=>{});},pauseVideo(){remote?send({c:'pause'}):v.pause();},
+    seekTo(t){if(remote)send({c:'seek',t:t});else v.currentTime=t;},
+    getCurrentTime(){return remote?CAST.t+(CAST.playing?(performance.now()-CAST.tAt)/1000:0):v.currentTime;},getDuration(){return remote?CAST.dur:(isFinite(v.duration)?v.duration:0);},
+    setVolume(n){v.volume=clamp(n/100,0,1);},mute(){v.muted=true;},unMute(){v.muted=false;},isMuted(){return v.muted;},
+    getPlayerState(){return YT_.state;},getVideoData(){return{title:YT_.title};},getPlaylist(){return[];},getPlaylistIndex(){return 0;},
+    setPlaybackRate(r){if(!remote)v.playbackRate=r;},getPlaybackRate(){return v.playbackRate||1;},getPlaybackQuality(){return v.videoHeight?v.videoHeight+'p':'';},
+    nextVideo(){},previousVideo(){},playVideoAt(){},setShuffle(){},setLoop(){},destroy(){try{v.pause();}catch(e){}v.srcObject=null;v.removeAttribute('src');try{v.load();}catch(e){}}};}
+{const _yl=ytLoad;ytLoad=function(src){
+  if(!/^(film|cast):/.test(src||'')){if(YT_.ifr&&YT_.ifr===CAST.v){try{YT_.player&&YT_.player.destroy();}catch(e){}YT_.player=null;}return _yl.apply(this,arguments);}
+  YT_.src=src;YT_.ready=false;YT_.state=3;YT_.want=null;YT_.vol=-1;YT_.autoMuted=false;YT_.dead=false;YT_.t0=performance.now();
+  try{YT_.player&&YT_.player.destroy&&YT_.player.destroy();}catch(e){}
+  const v=castVideo(),box=ytBoxEl();box.style.opacity='';
+  if(src.startsWith('film:')){const u=CAST.fileUrl;if(!u){YT_.dead=true;toast('Filmul de pe tabletă trebuie ales din nou după repornire: 📁 Film de pe tabletă.',4500);S.ytCur='';saveSoon();return;}
+    v.srcObject=null;v.src=u;YT_.title=CAST.fileName||'Film';YT_.player=castShim(v,false);YT_.ready=true;ytFit();ytSyncUI();try{applyCtx();}catch(e){}return;}
+  YT_.title='Film de pe laptop';YT_.player=castShim(v,true);YT_.ready=true;castListen();ytFit();ytSyncUI();};}
+{const _yf=ytFit;ytFit=function(){const b=YT_.box,f=YT_.ifr;if(!f||f!==CAST.v||!b)return _yf.apply(this,arguments);
+  const w=b.clientWidth||innerWidth,h=b.clientHeight||innerHeight,ar=f.videoWidth&&f.videoHeight?f.videoWidth/f.videoHeight:16/9;let fw=w,fh=h;
+  if(S.ytFit==='contain'){if(w/h>ar)fw=h*ar;else fh=w/ar;}else{if(w/h>ar)fh=w/ar;else fw=h*ar;}
+  f.style.cssText='position:absolute;left:'+((w-fw)/2)+'px;top:'+((h-fh)/2)+'px;width:'+fw+'px;height:'+fh+'px;pointer-events:none;background:#000';};}
+/* tableta: ascultă cu un cod de 5 cifre */
+function castCode(){if(!/^\d{5}$/.test(S.castCode||'')){S.castCode=String(10000+Math.floor(Math.random()*90000));saveSoon();}return S.castCode;}
+function castListen(){if(CAST.peer&&!CAST.peer.destroyed&&CAST.pid===CAST_PFX+castCode()){castMsg(CAST.call?'Conectat la laptop.':'Aștept laptopul. Cod: '+castCode());return;}
+  castMsg('Pregătesc conexiunea…');
+  castLib(()=>{try{CAST.peer&&CAST.peer.destroy();}catch(e){}
+    CAST.pid=CAST_PFX+castCode();const P=CAST.peer=new Peer(CAST.pid,castOpt());
+    P.on('open',()=>castMsg('Pe laptop deschide '+castLink()+' și scrie codul '+castCode()+'.'));
+    P.on('error',e=>{if(e&&e.type==='unavailable-id'){CAST.pid='';S.castCode='';castCode();setTimeout(castListen,300);return;}
+      if(e&&/network|server-error|socket/.test(e.type||''))castMsg('Nu ajung la serverul de conectare. Reîncerc…'),setTimeout(()=>{if(/^cast:/.test(YT_.src)){CAST.peer=null;CAST.pid='';castListen();}},4000);});
+    P.on('disconnected',()=>{try{P.reconnect();}catch(e){}});
+    P.on('connection',c=>{try{CAST.conn&&CAST.conn!==c&&CAST.conn.close();}catch(e){}CAST.conn=c;
+      c.on('data',d=>{if(!d||typeof d!=='object')return;
+        if(d.t!=null){CAST.t=+d.t||0;CAST.tAt=performance.now();CAST.playing=!!d.p;if(d.d)CAST.dur=+d.d||0;}
+        if(d.title!=null){YT_.title=String(d.title).slice(0,80)||'Film de pe laptop';ytSyncUI();try{applyCtx();}catch(e){}}
+        if(d.sub!=null&&CAST.sub)CAST.sub.textContent=String(d.sub).slice(0,300);});
+      c.on('close',()=>{if(CAST.conn===c)CAST.conn=null;});});
+    P.on('call',call=>{try{CAST.call&&CAST.call!==call&&CAST.call.close();}catch(e){}CAST.call=call;call.answer();
+      call.on('stream',s=>{if(!/^cast:/.test(YT_.src))return;const v=CAST.v||castVideo();v.removeAttribute('src');v.srcObject=s;v.muted=!!S.ytMute;v.volume=clamp((+S.ytVol||70)/100,0,1);
+        const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;YT_.autoMuted=true;v.play().catch(()=>{});ytSyncUI();});castMsg('Conectat la laptop. Controlezi filmul de pe laptop sau de aici.');toast('💻 Filmul de pe laptop e pe perete.',2500);});
+      call.on('close',()=>{if(CAST.call===call){CAST.call=null;castMsg('Laptopul s-a deconectat. Aștept din nou, cod '+castCode()+'.');}});});});}
+function castLink(){return(location.origin&&location.origin!=='null'?location.origin+location.pathname:'adresa aplicației')+'#trimite';}
+function castRecv(){if(YT_FILE){toast('Deschide aplicația de pe linkul web, nu ca fișier.',4000);return;}
+  if(S.ytFit!=='contain')S.ytFit='contain';ytStart('cast:'+castCode());}
+function castFile(f){if(!f)return;if(CAST.fileUrl)URL.revokeObjectURL(CAST.fileUrl);CAST.fileUrl=URL.createObjectURL(f);CAST.fileName=f.name.replace(/\.[^.]+$/,'').slice(0,70);
+  if(S.ytFit!=='contain')S.ytFit='contain';const src='film:'+Date.now().toString(36);YT_.src='';ytStart(src);}
+/* butoanele de pe tabletă */
+{const b=$('castRecvBtn');if(b)b.onclick=()=>{castRecv();};
+ const i=$('filmIn');if(i)i.addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';castFile(f);});}
+{const _ys=ytSyncUI;ytSyncUI=function(){const r=_ys.apply(this,arguments);const on=S.scene==='yt'&&/^cast:/.test(S.ytCur||'');
+  document.querySelectorAll('.castCodeOut').forEach(e=>e.textContent=on?castCode():'');return r;};}
+
+/* ================= laptopul: #trimite ================= */
+function castSender(){
+  try{S.paused=true;}catch(e){}
+  const css='#castS{position:fixed;inset:0;z-index:2147483000;background:#0b0b14;color:#eee;font:16px/1.5 system-ui,sans-serif;overflow:auto;padding:24px}#castS h1{font-size:22px;margin:0 0 6px}#castS .r{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}#castS button,#castS label.b{background:#262640;color:#fff;border:1px solid #444;border-radius:12px;padding:12px 16px;font-size:16px;cursor:pointer}#castS button.on{background:#3b4bd8}#castS input[type=text]{font-size:28px;width:6.5em;letter-spacing:.2em;text-align:center;border-radius:12px;border:1px solid #555;background:#15152a;color:#fff;padding:8px}#castS video{width:100%;max-height:60vh;background:#000;border-radius:10px;margin-top:10px}#castS .n{opacity:.75;font-size:14px}#castS select{font-size:15px;padding:8px;border-radius:10px;background:#15152a;color:#fff}';
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  const d=document.createElement('div');d.id='castS';d.innerHTML='<h1>💻 Trimite pe proiector</h1><p class="n">Pe tabletă: Proiecții → YouTube pe perete → <b>💻 Primește de pe laptop</b>. Pe perete apare un cod.</p>'+
+   '<div class="r"><span>Codul:</span><input type="text" id="csCode" inputmode="numeric" maxlength="5" placeholder="12345" autocomplete="off"><select id="csQ" aria-label="Calitate"><option value="6">Calitate normală (6 Mb/s)</option><option value="12" selected>Calitate mare (12 Mb/s)</option><option value="20">Maximă (20 Mb/s, Wi-Fi bun)</option></select></div>'+
+   '<div class="r"><label class="b" for="csFile">🎬 Alege filmul de pe laptop</label><input type="file" id="csFile" accept="video/*,.mkv,.avi,.mov" hidden><label class="b" for="csSrt">💬 Subtitrare (.srt)</label><input type="file" id="csSrt" accept=".srt,.vtt" hidden><button id="csScreen">🖥 Trimite o fereastră (VLC) sau tot ecranul</button></div>'+
+   '<p id="csSt" aria-live="polite">Scrie codul, apoi alege filmul.</p><video id="csV" controls playsinline></video>'+
+   '<p class="n">Filmul se controlează de aici (pauză, derulare) sau din meniul tabletei. Pe laptop sunetul e oprit: se aude doar din proiector. Dacă filmul nu are sunet sau nu pornește aici (sunet AC3/DTS), deschide-l în VLC și folosește 🖥 Trimite o fereastră, cu „Partajează și sunetul” bifat (alege Tot ecranul ca să se audă).</p>';
+  document.body.appendChild(d);
+  const $c=id=>document.getElementById(id),V=$c('csV'),code=$c('csCode'),stt=t=>$c('csSt').textContent=t;
+  code.value=localStorage.getItem('castCodeL')||'';
+  let peer=null,conn=null,call=null,stream=null,ac=null,cues=[],lastSub=null,scr=null,title='';
+  const target=()=>{const c=(code.value||'').replace(/\D/g,'');if(c.length!==5){stt('Scrie codul de 5 cifre de pe perete.');code.focus();return null;}localStorage.setItem('castCodeL',c);return CAST_PFX+c;};
+  function ready(cb){castLib(()=>{if(peer&&!peer.destroyed&&peer.open){cb();return;}try{peer&&peer.destroy();}catch(e){}peer=new Peer(castOpt());peer.on('open',()=>cb());
+    peer.on('error',e=>stt(e&&e.type==='peer-unavailable'?'Nu găsesc proiectorul cu codul ăsta. Verifică codul și că tableta e pe 💻 Primește.':'Eroare de conectare: '+((e&&e.type)||'')+'. Mai încearcă o dată.'));});}
+  function link(){const id=target();if(!id||!stream)return;stt('Mă conectez la proiector…');
+    ready(()=>{try{call&&call.close();}catch(e){}try{conn&&conn.close();}catch(e){}
+      conn=peer.connect(id,{reliable:true});conn.on('open',()=>{conn.send({title:title});tick(true);});
+      conn.on('data',m=>{if(!m||!m.c)return;if(scr)return;if(m.c==='play')V.play();else if(m.c==='pause')V.pause();else if(m.c==='seek')V.currentTime=Math.max(0,+m.t||0);});
+      call=peer.call(id,stream);
+      const pc=call.peerConnection,mb=+$c('csQ').value*1e6;
+      const tune=()=>{if(!pc)return;pc.getSenders().forEach(s=>{if(!s.track||s.track.kind!=='video')return;const p=s.getParameters();p.encodings=p.encodings&&p.encodings.length?p.encodings:[{}];p.encodings[0].maxBitrate=mb;p.encodings[0].maxFramerate=30;p.degradationPreference='maintain-resolution';s.setParameters(p).catch(()=>{});});};
+      if(pc){pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='connected'){tune();stt('✅ Pe perete'+(title?': '+title:'')+'.');}else if(pc.connectionState==='failed')stt('Conexiunea a căzut. Laptopul și tableta trebuie să fie pe același Wi-Fi.');});setTimeout(tune,2500);}});}
+  function tick(force){if(!conn||!conn.open)return;const p=!V.paused&&!scr;conn.send({t:scr?0:V.currentTime,p:p,d:scr?0:(isFinite(V.duration)?V.duration:0)});
+    if(cues.length&&!scr){const t=V.currentTime,c=cues.find(q=>t>=q[0]&&t<=q[1]),s=c?c[2]:'';if(s!==lastSub||force){lastSub=s;conn.send({sub:s});}}}
+  setInterval(()=>tick(false),250);['seeked','play','pause'].forEach(e=>V.addEventListener(e,()=>tick(true)));
+  $c('csFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(scr){scr.getTracks().forEach(t=>t.stop());scr=null;}
+    title=f.name.replace(/\.[^.]+$/,'').slice(0,80);V.srcObject=null;V.src=URL.createObjectURL(f);V.muted=false;
+    V.onloadedmetadata=()=>{const vs=V.captureStream?V.captureStream():V.mozCaptureStream();
+      if(!ac){ac=new AudioContext();CAST.msrc=ac.createMediaElementSource(V);CAST.mdst=ac.createMediaStreamDestination();CAST.msrc.connect(CAST.mdst);}
+      ac.resume();const vt=vs.getVideoTracks()[0];if(vt)vt.contentHint='motion';
+      stream=new MediaStream([].concat(vt?[vt]:[],CAST.mdst.stream.getAudioTracks()));V.play().catch(()=>{});link();};
+    V.onerror=()=>stt('Browserul laptopului nu poate deschide fișierul. Deschide-l în VLC și folosește 🖥 Trimite o fereastră.');});
+  $c('csSrt').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const tx=await f.text();cues=castSrt(tx);stt(cues.length?'💬 Subtitrare încărcată: '+cues.length+' replici.':'Nu am găsit replici în fișier.');});
+  $c('csScreen').onclick=async()=>{try{const s=await navigator.mediaDevices.getDisplayMedia({video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:{suppressLocalAudioPlayback:false},systemAudio:'include',surfaceSwitching:'include'});
+      if(scr)scr.getTracks().forEach(t=>t.stop());scr=s;V.pause();V.removeAttribute('src');V.srcObject=s;V.muted=true;V.play().catch(()=>{});
+      const vt=s.getVideoTracks()[0];if(vt){vt.contentHint='motion';vt.onended=()=>{stt('Ai oprit partajarea.');scr=null;};}title=(vt&&vt.label)||'Ecranul laptopului';stream=s;
+      if(!s.getAudioTracks().length)stt('Atenție: fără sunet. La partajare alege „Tot ecranul” și bifează „Partajează și sunetul sistemului”.');link();}
+    catch(e){stt('Partajarea a fost anulată.');}};
+  code.addEventListener('input',()=>{code.value=code.value.replace(/\D/g,'').slice(0,5);if(code.value.length===5&&stream)link();});
+}
+function castSrt(t){const out=[],tm=s=>{const m=s.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);return m?(+m[1])*3600+(+m[2])*60+(+m[3])+(+m[4])/1000:NaN;};
+  t.replace(/\r/g,'').split(/\n\s*\n/).forEach(b=>{const L=b.split('\n'),i=L.findIndex(l=>l.includes('-->'));if(i<0)return;const [a,z]=L[i].split('-->');const s=tm(a),e=tm(z);
+    if(isFinite(s)&&isFinite(e))out.push([s,e,L.slice(i+1).join('\n').replace(/<[^>]+>/g,'').replace(/\{[^}]*\}/g,'').trim()]);});return out;}
+if(/^#trimite/.test(location.hash))setTimeout(castSender,50);
+
+/* ================= v62 · YouTube care rămâne la „se încarcă” =================
+   Titlul apare imediat (nu doar după ce pornește). Dacă după 8 s clipul tot nu rulează, îl repornesc; după 16 s îl reîncarc
+   la calitate automată (un 1440 forțat poate bloca tableta pe clipuri lungi); după 30 s spun clar ce se întâmplă și ce poți face. */
+const YTW={src:'',step:0,low:''};
+{const _u=ytURL;ytURL=function(src){const u=_u.apply(this,arguments);return YTW.low===src?u.replace(/&vq=[\w]+/,''):u;};}
+{const _f=ytFit;ytFit=function(){if(YTW.low&&YTW.low===YT_.src&&YT_.ifr!==CAST.v){const q=S.ytQ;S.ytQ='auto';try{return _f.apply(this,arguments);}finally{S.ytQ=q;}}return _f.apply(this,arguments);};}
+{const _st=ytState;ytState=function(e){const r=_st.apply(this,arguments);if(!YT_.title&&/^(v|pl|live|up):/.test(YT_.src)){const d=ytCmd('getVideoData')||{};if(d.title){YT_.title=d.title;ytSyncUI();}}return r;};}
+function ytWatch(){if(!S.ytCur||S.scene!=='yt'||!/^(v|pl|live|up):/.test(YT_.src)||YT_.dead||S.paused)return;
+  if(YTW.src!==YT_.src||YT_.state===1){YTW.src=YT_.src;YTW.step=YT_.state===1?9:0;YTW.t0=performance.now();return;}
+  const t=(performance.now()-YTW.t0)/1000;
+  if(YTW.step===0&&t>8){YTW.step=1;ytCmd('mute');ytCmd('pauseVideo');setTimeout(()=>{ytCmd('playVideo');if(!S.ytMute)setTimeout(()=>ytCmd('unMute'),1500);},400);}
+  else if(YTW.step===1&&t>16){YTW.step=2;if(S.ytQ!=='auto'&&YTW.low!==YT_.src){YTW.low=YT_.src;toast('Clipul se încarcă greu: îl repornesc la calitate automată.',3500);const s=YT_.src;YT_.src='';ytLoad(s);YTW.src=s;YTW.t0=performance.now()-16000;}}
+  else if(YTW.step===2&&t>32){YTW.step=3;toast('YouTube nu pornește clipul. De obicei e cu restricție de vârstă, cere autentificare sau e un live încheiat. Încearcă alt link sau ↗️ Deschide în YouTube.',8000);}}
+{const _fg=frameGlobal;frameGlobal=function(){const r=_fg.apply(this,arguments);try{ytWatch();}catch(e){}return r;};}
+{const _ys=ytSyncUI;ytSyncUI=function(){const r=_ys.apply(this,arguments);if(S.scene==='yt'&&S.ytCur&&YT_.state===3&&YT_.title)document.querySelectorAll('.ytNowT').forEach(e=>e.textContent='Rulează: '+YT_.title+' · se încarcă…');return r;};}
 </script>
 </body>
 </html>
