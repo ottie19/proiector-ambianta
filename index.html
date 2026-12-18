@@ -134,7 +134,7 @@ body.cal canvas.zone,body.cal #calTest{filter:url(#calib)}
 #mapBar span{font-size:13px;color:var(--dim);padding:0 6px}
 #mapBar .chip{min-height:40px}
 .jump{position:sticky;top:-16px;z-index:2;display:flex;gap:6px;overflow-x:auto;margin:-6px -16px 10px;padding:8px 16px;background:linear-gradient(var(--panel) 75%,transparent);scrollbar-width:none}
-.jump button{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--dim);font:600 12.5px system-ui,sans-serif;cursor:pointer}
+.jump button{flex:none;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--dim);font:600 12.5px system-ui,sans-serif;cursor:pointer}
 .jump button:hover{color:#fff}
 .qbar{display:flex;gap:6px;margin:0 0 8px}.qbar input{flex:1;min-width:0;min-height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font:500 15px system-ui,sans-serif}
 .qbar input::placeholder{color:#8f96c4}.qbar .chip{min-height:44px;flex:none}
@@ -149,7 +149,7 @@ body.cal canvas.zone,body.cal #calTest{filter:url(#calib)}
 #themePanel .fav::after{content:'★';position:absolute;top:3px;right:7px;color:#ffd36b;font-size:11px}
 #qFav h3,#qRec h3{margin-top:6px}
 #themePanel.searching .note:not(#qNone),#themePanel.searching .toggles,#themePanel.searching h3.cat:not(.grp),#themePanel.searching .jump,#themePanel.searching #qFav,#themePanel.searching #qRec{display:none}
-.panel h3 small.sub{font-weight:500;color:#6b73a3;margin-left:6px}
+.panel h3 small.sub{font-weight:500;color:#8f97c8;margin-left:6px}
 #nowBar{display:flex;align-items:center;gap:0;margin-right:4px;padding-right:6px;border-right:1px solid var(--line)}
 #ui #nowBar button{padding:0 10px;font-size:20px}
 #ui #nowBtn{font-size:13px;color:#fff;max-width:220px;padding:0 6px}
@@ -173,7 +173,7 @@ body.oneZone .zoneBar.multiOnly{display:none}
 body.mapping #ui,body.mapping .panel,body.mapping #hint{display:none!important}
 @media (max-width:560px){#ui{grid-template-columns:repeat(5,minmax(0,1fr))}#ui button{flex-direction:column;font-size:11px;padding:4px 1px}}
 #ytBox iframe{border:0}
-.panel [id^="j"]{scroll-margin-top:40px}
+.panel [id^="j"]{scroll-margin-top:60px}
 .ytSec{margin:0 0 14px;border:1px solid rgba(255,70,70,.35);border-radius:16px;background:linear-gradient(180deg,rgba(255,40,40,.10),rgba(255,40,40,.03));padding:0 12px}
 .ytSec>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;font:700 17px system-ui,sans-serif}
 .ytSec>summary::-webkit-details-marker{display:none}.ytSec>summary small{font-weight:500;color:#c9cdf0;font-size:13px}
@@ -294,11 +294,16 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
 }
 
 .leGrp{font-size:11.5px;font-weight:700;letter-spacing:.04em;color:#8a91c0;margin:8px 0 3px}
+/* v49.6: bara de jos încape pe tabletă (au apărut Jocuri și Introspecție) */
+#ui{max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}#ui::-webkit-scrollbar{display:none}
+@media (max-width:1400px){#timLbl,#fsLbl{display:none}}
+@media (max-width:1150px) and (min-width:561px){#ui > button{flex-direction:column;justify-content:center;gap:2px;font-size:11.5px;padding:3px 9px;min-height:50px}#ui > button svg{width:17px;height:17px}}
+@media (max-width:900px) and (min-width:561px){#ui > button{padding:3px 6px;font-size:11px}#nowLbl{max-width:80px}#ui #nowBtn{max-width:88px}}
 </style>
 </head>
 <body>
 <canvas id="sky" class="zone" aria-label="Proiecție de ambianță animată, pentru tavan sau perete"></canvas>
-<p id="hint">Pe tabletă: deschide fișierul în <b>Chrome</b>, ține tableta culcată și apasă <b>Ecran complet</b>. Atinge ecranul pentru butoane.</p>
+<p id="hint">Ține tableta culcată și apasă <b>Ecran complet</b>. Atinge ecranul pentru butoane.</p>
 <div id="toast" role="status"></div>
 <div id="keysOv" hidden><div class="kbox"><h2>Scurtături</h2><div class="keys"><kbd>← →</kbd><span>alt clip din pachet</span><kbd>↑ ↓</kbd><span>alt pachet</span><kbd>N</kbd><span>varianta reală / alt clip</span><kbd>Spațiu</kbd><span>pauză</span><kbd>V</kbd><span>stil vizual</span><kbd>D</kbd><span>lumina din cameră: întuneric / penumbră / zi</span><kbd>S</kbd><span>sunet pornit / oprit</span><kbd>B</kbd><span>respirație</span><kbd>E</kbd><span>începe / oprește episodul</span><kbd>1–0</kbd><span>teme de cer</span><kbd>P · U · A · M · C</kbd><span>Proiecții · Personaje · Aspect · Sunet · Spațiu</span><kbd>F</kbd><span>ecran complet</span><kbd>Esc</kbd><span>închide meniul</span><kbd>H sau ?</kbd><span>scurtăturile</span></div><h2 style="margin-top:14px">Gesturi</h2><div class="keys"><kbd>1 deget</kbd><span>pe imagine: joacă (unde, dâre, scene generative)</span><kbd>Glisare de pe margine</kbd><span>← → alt clip · ↑ ↓ alt pachet</span><kbd>Glisare cu 2 degete</kbd><span>la fel, oriunde pe imagine</span><kbd>Tap pe margine</kbd><span>arată / ascunde butoanele</span><kbd>Dublu-tap</kbd><span>ecran complet</span></div><p class="note">Apasă H, ? sau Esc ca să închizi.</p></div></div>
 <div id="edgeHint" aria-hidden="true"><i class="l"></i><i class="r"></i><i class="t"></i><span>un deget = joacă · glisează de pe margine sau cu 2 degete = alt clip</span></div>
@@ -947,6 +952,7 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
 
 <section class="panel" id="adjPanel" hidden aria-label="Spațiu">
   <h2>Spațiu și proiector</h2>
+  <div class="jump"><button data-j="jRama">🖼️ Rame 3D</button><button data-j="jIncadr">Încadrare</button><button data-j="jVie">✨ Margine vie și decor</button><button data-j="jForma">Forma zonei</button><button data-j="jCut">✂️ Decupaje</button><button data-j="jCalib">Calibrare</button></div>
   <div class="zoneBar" data-del="1"></div>
   <h3>🎭 Personaje <small class="sub">au acum tab-ul lor: lumi întregi, comportamente noi, vizitatori surpriză</small></h3>
   <div class="toggles" style="margin-top:8px"><button class="chip" data-gochar="1">🎭 Deschide Personaje</button></div>
@@ -968,7 +974,7 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
   <div class="row ramaMore"><label for="ramaSoft">Margine moale <small>(cât de lin se stinge lumina în perete)</small></label><output id="ramaSoftOut"></output>
     <input type="range" id="ramaSoft" min="0" max="100" step="5" value="50"></div>
   <p class="note">Rama e un strat separat: dedesubt merge <b>orice</b> din Proiecții (cer, scene, clipuri reale), iar deasupra pot sta efectele wow. Schimbi scena cu ‹ › și rama rămâne. Lumina din jurul ramei se stinge lin în perete, iar marginile proiecției se pierd în negru, ca să nu se vadă dreptunghiul proiectorului. Dacă rama pare lipită pe perete, scade <b>Luminozitatea ramei</b>. <b>Două, de o parte și de alta</b> pune câte o ramă în stânga și în dreapta TV-ului.</p>
-  <h3>Încadrare pe suprafață</h3>
+  <h3 id="jIncadr">Încadrare pe suprafață</h3>
   <div class="toggles">
     <button class="chip" id="frameBtn" aria-pressed="false">Încadrare activă</button>
     <button class="chip" id="mapBtn">Potrivește colțurile pe suprafață</button>
@@ -1007,7 +1013,7 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
   </div>
   <div class="row"><label for="fFeather">Margine moale</label><output id="fFeatherOut"></output>
     <input type="range" id="fFeather" min="0" max="100" step="5" value="0"></div>
-  <h3>Margine vie <small class="sub">forma respiră sau se transformă; decorul îi urmează conturul</small></h3>
+  <h3 id="jVie">Margine vie <small class="sub">forma respiră sau se transformă; decorul îi urmează conturul</small></h3>
   <div class="toggles"><button class="chip" data-flive="off">Fixă</button><button class="chip" data-flive="respira">🌬️ Respiră</button><button class="chip" data-flive="val">🫧 Ca o bulă</button><button class="chip" data-flive="forme">🔄 Se transformă</button><button class="chip" data-flive="lichid">💧 Lichid</button><button class="chip" data-flive="rorschach">🦋 Rorschach viu</button></div>
   <div class="toggles" style="margin-top:8px"><button class="chip" id="fReactBtn" aria-pressed="true">🎵 Rama ascultă muzica</button></div>
   <div class="leGrp">Ce ascultă muzica <small class="sub">alege doar ce vrei să reacționeze</small></div><div class="toggles"><button class="chip" data-frx="puls">🫀 Puls pe beat</button><button class="chip" data-frx="forma">🔷 Forma (unde, lobi, spini)</button><button class="chip" data-frx="marime">↕️ Mărimea (crește cu energia piesei)</button><button class="chip" data-frx="lumini">💡 Luminile</button><button class="chip" data-frx="decor">✨ Decorul se mișcă pe benzi</button></div>
@@ -1026,7 +1032,7 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
   <h3>Lasă loc pentru TV</h3>
   <div class="toggles"><button class="chip" data-tv="off">Nu</button><button class="chip" data-tv="jos">TV jos, la mijloc</button><button class="chip" data-tv="centru">TV la mijloc</button><button class="chip" data-tv="mare">TV mare, jos</button><button class="chip" data-tvedit="1" data-tv="custom">✋ Reglează cu degetul</button></div>
   <p class="note">O zonă rămâne neagră, ca să nu proiectezi pe televizor. Merge la orice scenă; ornamentele o ocolesc.</p>
-  <h3>Forma zonei <small class="sub">mut-o deasupra TV-ului și devine o umbră pe perete</small></h3>
+  <h3 id="jForma">Forma zonei <small class="sub">mut-o deasupra TV-ului și devine o umbră pe perete</small></h3>
   <div class="toggles"><button class="chip" data-tvshape="tv">▭ Ecran</button><button class="chip" data-tvshape="inima">♥ Inimă</button><button class="chip" data-tvshape="stea">★ Stea</button><button class="chip" data-tvshape="luna">☾ Lună</button><button class="chip" data-tvshape="brad">▲ Brad</button><button class="chip" data-tvshape="fulg">✻ Fulg</button><button class="chip" data-tvshape="romb">◆ Romb</button><button class="chip" data-tvshape="cerc">● Cerc</button><button class="chip" data-tvshape="fereastra">⌂ Fereastră</button><button class="chip" data-tvshape="frunza">❦ Frunză</button><button class="chip" data-tvshape="nor">☁ Nor</button><button class="chip" data-tvshape="fluture">🦋 Fluture</button><button class="chip" data-tvshape="picatura">💧 Picătură</button><button class="chip" data-tvshape="oval">⬭ Oval</button><button class="chip" data-tvbreath="1">🌬️ Zona respiră</button></div>
   <p class="note">Ce e în zonă nu se proiectează, deci forma rămâne o umbră pe perete. <b>Zona respiră</b> crește la inspir și scade la expir: urmează ghidul de respirație, dacă e pornit, altfel un ritm lent de 11 secunde.</p>
   <h3 id="jCut">✂️ Forme decupate <small class="sub">umbre pe perete, peste orice scenă</small></h3>
@@ -1036,7 +1042,7 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
   <div class="toggles"><button class="chip" data-cutinv="0">Umbre: forme negre pe lumină</button><button class="chip" data-cutinv="1">Lumini: scena se vede doar prin forme</button></div>
   </div>
   <p class="note">Merge cel mai bine pe <b>Perete colorat</b> (Lumină difuză), cu o culoare caldă, ca în lampa marocană. Pe <b>Lumini</b>, orice scenă (bokeh, auroră, foc) se vede doar prin forme, ca printr-o lampă cu stele.</p>
-  <h3>Calibrare proiector</h3>
+  <h3 id="jCalib">Calibrare proiector</h3>
   <div class="toggles"><button class="chip" id="calTestBtn" aria-pressed="false">Ecran de test</button>
     <button class="chip" id="calResetBtn">Fără calibrare</button></div>
   <div class="row"><label for="calBlack">Negru (taie griul proiectorului)</label><output id="calBlackOut"></output>
