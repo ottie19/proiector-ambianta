@@ -570,6 +570,9 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
     <button class="chip preset" data-preset="md_corp">Corp de lumină<small>silueta din puncte respiră odată cu tine</small></button>
     <button class="chip preset" data-preset="md_audio">Cu înregistrarea ta<small>fără sunet de fundal · se stinge în 45 min</small></button>
   </div>
+  <h3 id="jGhid">🎧 Ghidaje cu voce <small class="sub">pe silueta care respiră · textul apare pe perete, vocea e a tabletei</small></h3>
+  <div class="toggles"><button class="chip preset" data-ghid="prezenta">🫧 Prezență în corp<small>≈ 7 min · tălpi, respirație, „Sunt destul”</small></button><button class="chip preset" data-ghid="vortex">🌀 Vortexul de lumină<small>≈ 6 min · seara, poți adormi</small></button><button class="chip preset" data-ghid="parinte">🤍 Părintele iubitor<small>≈ 7 min · brațele în jurul tău, lauda dorită</small></button><button class="chip preset" data-ghid="oglinda">🪞 Oglinda de lumină<small>≈ 6 min · repeți cu voce tare de pe perete</small></button></div>
+  <p class="note">Ghidaje scurte în stil RTT: relaxare și antrenarea vocii interne, nu tratament. Rândurile aurii le spui cu voce tare. Dacă o frază sună fals, adaugă în gând „încep să”. Pentru voce: Setări Android → Text în vorbire → motor Google → Română.</p>
   <p class="note">Toate merg lent și fără pâlpâieli. Pentru o hipnoză din telefon sau din ElevenReader, alege <b>Cu înregistrarea ta</b>: proiecția rămâne calmă și nu se suprapune cu vocea.</p>
   <h3>🌴 Vibe GTA 6 · Miami</h3>
   <div class="presets" role="group" aria-label="Vibe GTA 6">
@@ -15267,6 +15270,124 @@ addEventListener('keydown',e=>{
   if(S.scene==='milkdrop'&&(e.key==='m'||e.key==='M')){mdPick(mdRandName(),1.2);}
 });
 try{syncV50();}catch(e){}
+
+
+/* ================= v49.7 · Ghidaje cu voce (stil RTT / Marisa Peer), peste „Corp de lumină" =================
+   Fiecare ghidaj e o listă de rânduri. [P] = pauză scurtă, [S] = pauză lungă. Rândurile care încep cu » sunt de spus cu voce tare.
+   Textul apare pe perete, lângă siluetă; vocea e cea românească a tabletei (Setări → Text în vorbire → Google → Română). */
+const GHIDURI={
+ prezenta:{n:'🫧 Prezență în corp',d:'≈ 7 min · ochii deschiși pe siluetă, apoi închiși dacă vrei',l:[
+  'Prezență în corp.','Te uiți la silueta de lumină de pe perete.','[P]','Ea respiră. Și tu respiri.','[P]',
+  'Lasă privirea să se odihnească pe ea, fără să cauți nimic.','[S]',
+  'Simte tălpile pe podea.','Toată greutatea lor, sprijinită.','[P]','Podeaua te ține. Nu trebuie să faci nimic ca să te țină.','[S]',
+  'Inspiră pe nas, încet.','[P]','Și expiră pe gură, mai lung decât ai inspirat.','[P]','Încă o dată.','[P]','Și a treia oară, cu umerii care coboară.','[S]',
+  'Uită-te la lumina caldă care urcă prin siluetă când inspiră.','La fel, lasă căldura să urce prin tine, de la tălpi spre genunchi.','[P]',
+  'Spre bazin, spre burtă.','[P]','Spre piept.','[S]',
+  'Pune o mână pe piept.','Simte cum se ridică și coboară sub palmă.','[S]',
+  'Mintea ta răspunde la două lucruri.','La imaginile pe care le vezi în cap și la cuvintele pe care ți le spui.','[P]',
+  'Așa că acum îi dai o imagine nouă: un corp de lumină, în siguranță, care respiră liniștit.','[S]',
+  'Și îi dai cuvinte noi.','[P]',
+  '» Sunt aici.','[S]','» Corpul meu e locul în care stau.','[S]','» Încep să simt că sunt destul.','[S]',
+  'Nu ești destul atunci când te alege cineva sau când primești un mesaj.','Ești destul acum, cu mâna pe piept, cu tălpile pe podea.','[S]',
+  '» Sunt destul.','[P]','» Sunt destul.','[P]','» Sunt destul.','[S]',
+  'Dacă vrei, închide ochii.','Lumina rămâne pe perete și te așteaptă.','[S]',
+  'Mai stai trei respirații în căldura asta.','[S]','[S]',
+  'Ovidiu, corpul tău știe drumul înapoi aici.','De câte ori pui tălpile pe podea și mâna pe piept, își amintește.','[S]',
+  'Deschide ochii încet.','Alege un singur lucru mic pe care îl faci azi din locul ăsta liniștit.','[P]','Și fă-l.']},
+ vortex:{n:'🌀 Vortexul de lumină',d:'≈ 6 min · seara, ochii închiși, poți adormi la final',l:[
+  'Vortexul de lumină. O relaxare scurtă de seară.','Așază-te comod sau întinde-te.','[P]',
+  'Ridică privirea spre sprâncene, fără să miști capul.','[P]','Ține-o acolo puțin.','[P]','Și lasă pleoapele să cadă singure.','[S]',
+  'Inspiră adânc.','[P]','Expiră și lasă ochii să se relaxeze.','[P]','Apoi fața, maxilarul, gâtul.','[P]','Umerii, brațele, mâinile.','[P]','Pieptul, burta, picioarele, tălpile.','[S]',
+  'Acum numeri în gând, de la zece la unu, ca și cum ai coborî o scară.','Zece.','[P]','Nouă.','[P]','Opt, mai adânc.','[P]','Șapte.','[P]','Șase.','[P]','Cinci, la jumătatea drumului.','[P]','Patru.','[P]','Trei.','[P]','Doi.','[P]','Unu.','[S]',
+  'Imaginează-ți deasupra capului un vârtej de lumină care se rotește încet.','[P]','Lumina are culoarea pe care o alege corpul tău acum.','[S]',
+  'Vârtejul coboară prin creștet.','[P]','Trece prin frunte și prin ochi, și ochii se înmoaie.','[P]','Prin maxilar, care se desface.','[P]','Prin gât și prin umeri.','[S]',
+  'Coboară prin piept și se rotește blând în jurul inimii.','[P]','Ia cu el ce a rămas agățat din ziua asta: o frază, o privire, o grijă.','[S]',
+  'Coboară prin burtă, prin șolduri, prin picioare.','[P]','Și iese prin tălpi, în pământ, cu tot ce a strâns.','[S]',
+  'Ce a plecat nu mai trebuie dus în noaptea asta.','[S]',
+  'Mintea ta face ce crede că vrei.','Așa că îi spui clar ce vrei acum: odihnă.','[S]',
+  'Corpul tău știe să se refacă în timpul somnului.','Mușchii de după antrenament, mintea de după o zi plină.','[S]',
+  'Spune în gând: corpul meu se odihnește.','[P]','Am voie să las ziua să se termine.','[S]',
+  'Dacă vrei să dormi, rămâi aici și lasă vârtejul să se rotească tot mai încet.','[S]',
+  'Dacă vrei să revii, numeri de la unu la cinci.','Unu, doi, simți iar camera.','[P]','Trei, patru, miști degetele.','[P]','Cinci, deschizi ochii, liniștit.']},
+ parinte:{n:'🤍 Părintele iubitor',d:'≈ 7 min · ochii închiși sau deschiși pe siluetă',l:[
+  'Părintele iubitor.','Stai comod. Tălpile pe podea.','[P]','Trei respirații lente.','[S]',
+  'Imaginează-ți lângă tine un copil.','E copilul care ai fost.','[P]','Nu trebuie să-ți amintești ceva anume. Doar îl vezi, așa cum apare acum.','[S]',
+  'Observă cum stă.','Ce poartă.','[P]','Ce simte, poate, fără să spună.','[S]',
+  'Adultul de azi se apropie de el.','[P]','Adultul care conduce, care ține clase, care alege muzica și ritmul unei săli întregi.','[S]',
+  'Pune-ți brațele în jurul tău, ca și cum l-ai ține în brațe.','[S]',
+  'Și spune-i, cu voce tare sau în gând:','[P]',
+  '» Sunt aici pentru tine.','[S]','» Te iubesc exact așa cum ești.','[S]','» Am timp pentru tine. Te ascult.','[S]','» Ai un loc în inima mea și în viața mea.','[S]',
+  'Ce ți-ai fi dorit să auzi atunci?','Spune-i acum.','[P]',
+  '» Ești interesant.','[S]','» Contezi.','[S]','» Ai voie să ceri ce îți trebuie.','[S]','» Ești destul.','[S]',
+  'Copilul nu mai e singur.','Nu mai trăiește în lumea lui de atunci. Trăiește în lumea ta de acum.','[P]',
+  'Arată-i: casa ta, oamenii siguri din viața ta, sala, muzica.','[S]',
+  'Imaginează-ți că plutește încet deasupra ta.','[P]','Și coboară, ușor, până se așază în piept, lângă inimă.','[S]',
+  'Acolo e acasă.','[S]',
+  'Ovidiu, de câte ori o voce din tine spune că nu ești destul,','pune mâna pe piept și amintește-ți cine are grijă acum de copilul ăsta.','[P]','Tu.','[S]',
+  'Ia o ultimă respirație adâncă.','[P]','Și când ești gata, deschide ochii.','Trimite azi un mesaj cald unui prieten sigur. Doar atât.']},
+ oglinda:{n:'🪞 Oglinda de lumină',d:'≈ 6 min · ochii deschiși, repeți cu voce tare ce apare pe perete',l:[
+  'Oglinda de lumină.','Stai în fața siluetei, ca în fața unei oglinzi.','[P]','Tălpile pe podea. Spatele drept, fără efort.','[S]',
+  'Ovidiu, privește silueta ca pe tine.','Nu cauți greșeli. Doar privești.','[S]',
+  'O să apară pe perete fraze. Le spui cu voce tare, rar, ca și cum ar fi deja adevărate.','Dacă una sună fals, adaug-o în gând: încep să.','[S]',
+  '» Nu mai sunt copilul de atunci. Sunt adultul de acum.','[S]','» Am voce. O folosesc.','[S]','» Pot să spun ce simt pe loc, simplu, fără ironie.','[S]',
+  '» Nu trebuie să fiu perfect ca să fiu ales.','[S]','» Mă aleg eu, întâi.','[S]',
+  'Acum ridică puțin bărbia.','[P]','Lasă umerii jos.','[S]',
+  '» Corpul meu știe ritmul. Îl urmez.','[S]','» Pot să încep mic și să continui.','[S]','» Am voie să greșesc în timp ce învăț.','[S]',
+  'Fă cu două degete cercuri mici, lente, între sprâncene.','[P]','Și spune, în timpul cercurilor:','[P]',
+  '» Sunt destul.','[S]','Mai tare.','[P]','» Sunt destul.','[S]','Și acum în șoaptă.','[P]','» Sunt destul.','[S]',
+  'De câte ori faci aceste cercuri, corpul își amintește starea asta.','[S]',
+  'Leagănă-te ușor dintr-o parte în alta.','Și scutură de pe umăr vocea care critică.','[S]',
+  'Promisiunea pentru azi: un singur lucru pe care îl spui direct, mai devreme și mai mic.','[P]','Spune-l acum cu voce tare, ce va fi.','[S]','Gata. Du-te și fă-l.']}
+};
+const GH={id:null,i:0,tok:0,pause:false,voice:true,text:true,tm:0};
+(function(){const st=document.createElement('style');st.textContent=`
+#ghid{position:fixed;inset:0;z-index:4;pointer-events:none}
+#ghTxt{position:absolute;left:4%;width:32%;top:50%;transform:translateY(-50%);margin:0;font:500 clamp(22px,2.9vw,44px)/1.32 Georgia,serif;color:#f2ecff;text-shadow:0 0 22px rgba(150,130,255,.55);opacity:0;transition:opacity 1.1s ease}
+#ghTxt.on{opacity:.94}#ghTxt.say{color:#ffe7a8;font-style:italic;text-shadow:0 0 24px rgba(255,190,90,.55)}
+#ghTxt.say::before{content:'spune cu voce tare';display:block;font:600 clamp(11px,1vw,14px)/1.4 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#c9b27a;font-style:normal;margin-bottom:.5em;opacity:.8}
+body.ghDay #ghTxt{color:#fff;text-shadow:0 0 6px #000,0 0 18px rgba(0,0,0,.8)}
+@media (orientation:portrait){#ghTxt{left:6%;width:88%;top:2.5%;transform:none;text-align:center;font-size:clamp(18px,4vw,34px);padding:.4em .6em;border-radius:14px;background:rgba(3,4,12,.6)}}
+#ghBar{position:absolute;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:4px;align-items:center;padding:5px;border-radius:16px;background:var(--panel);border:1px solid var(--line);pointer-events:auto;transition:opacity .4s}
+#ghBar button{min-width:44px;min-height:44px;border:0;border-radius:12px;background:transparent;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer}
+#ghBar button[aria-pressed="false"]{opacity:.45}#ghBar span{font:600 12px system-ui,sans-serif;color:var(--dim);padding:0 8px;white-space:nowrap}
+body.idle #ghBar{opacity:0;pointer-events:none}`;document.head.appendChild(st);
+ const d=document.createElement('div');d.id='ghid';d.hidden=true;d.innerHTML='<p id="ghTxt" aria-live="polite"></p><div id="ghBar"><button data-g="prev" aria-label="Rândul anterior">⏮</button><button data-g="pp" aria-label="Pauză">⏸</button><button data-g="next" aria-label="Rândul următor">⏭</button><button data-g="voice" aria-label="Voce" aria-pressed="true">🔊</button><button data-g="text" aria-label="Text pe perete" aria-pressed="true">Aa</button><span id="ghName"></span><button data-g="stop" aria-label="Oprește ghidajul">✕</button></div>';document.body.appendChild(d);
+ d.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g;wake();
+  if(g==='stop')ghidStop();else if(g==='pp'){GH.pause=!GH.pause;b.textContent=GH.pause?'▶':'⏸';b.setAttribute('aria-label',GH.pause?'Continuă':'Pauză');if(GH.pause){ghHush();}else ghRun(true);}
+  else if(g==='next'){GH.i=ghNextLine(GH.i+1);ghHush();if(!GH.pause)ghRun(true);else ghShow();}
+  else if(g==='prev'){GH.i=ghPrevLine(GH.i-1);ghHush();if(!GH.pause)ghRun(true);else ghShow();}
+  else if(g==='voice'){GH.voice=!GH.voice;b.setAttribute('aria-pressed',String(GH.voice));if(!GH.voice)ghHush();}
+  else if(g==='text'){GH.text=!GH.text;b.setAttribute('aria-pressed',String(GH.text));ghShow();}});})();
+let GH_V=null;function ghVoice(){try{const v=speechSynthesis.getVoices();GH_V=v.find(x=>/^ro/i.test(x.lang))||null;}catch(_){GH_V=null;}return GH_V;}
+try{speechSynthesis.onvoiceschanged=(function(prev){return function(){ghVoice();if(typeof prev==='function')try{prev.apply(this,arguments);}catch(_){}};})(speechSynthesis.onvoiceschanged);ghVoice();}catch(_){}
+function ghLines(){return GH.id?GHIDURI[GH.id].l:[];}
+function ghNextLine(i){const L=ghLines();while(i<L.length&&/^\[[PS]\]$/.test(L[i]))i++;return Math.min(i,L.length-1);}
+function ghPrevLine(i){const L=ghLines();while(i>0&&/^\[[PS]\]$/.test(L[i]))i--;return Math.max(0,i);}
+function ghHush(){GH.tok++;clearTimeout(GH.tm);try{speechSynthesis.cancel();}catch(_){}}
+function ghShow(){const L=ghLines(),t=L[GH.i]||'',el=document.getElementById('ghTxt');if(!el)return;const say=t.startsWith('»'),txt=say?t.slice(1).trim():t;
+  if(/^\[[PS]\]$/.test(t))return;el.classList.remove('on');setTimeout(()=>{el.textContent=txt;el.classList.toggle('say',say);el.classList.toggle('on',GH.text);},GH.text?350:0);
+  document.getElementById('ghName').textContent=GHIDURI[GH.id].n+' · '+Math.round(GH.i/Math.max(1,L.length-1)*100)+'%';document.body.classList.toggle('ghDay',(S.day|0)>0);}
+function ghRun(fresh){const tok=++GH.tok;clearTimeout(GH.tm);const L=ghLines();if(GH.i>=L.length){ghidEnd();return;}const t=L[GH.i];
+  const next=ms=>{GH.tm=setTimeout(()=>{if(tok!==GH.tok||GH.pause)return;GH.i++;ghRun();},ms);};
+  if(t==='[P]'){next(2600);return;}if(t==='[S]'){next(5200);return;}
+  ghShow();const say=t.startsWith('»'),txt=say?t.slice(1).trim():t,words=txt.split(/\s+/).length,est=900+words*430;
+  /* după un rând de repetat cu voce tare, lași timp să-l spui și tu */
+  const after=say?Math.max(2200,words*520):900;
+  if(GH.voice&&GH_V){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.voice=GH_V;u.lang=GH_V.lang;u.rate=.82;u.pitch=.94;u.volume=.95;let done=false;
+      const fin=()=>{if(done)return;done=true;if(tok===GH.tok&&!GH.pause)next(after);};u.onend=fin;u.onerror=fin;GH.tm=setTimeout(fin,est*2.2+4000);speechSynthesis.speak(u);return;}catch(_){}}
+  next(est+after);}
+function ghidStart(id){if(!GHIDURI[id])return;ghHush();GH.id=id;GH.i=0;GH.pause=false;
+  try{if(S.scene!=='corp_lumina')applyState(PRESETS.md_corp,'Corp de lumină');}catch(_){}
+  try{closePanels();}catch(_){}document.getElementById('ghid').hidden=false;const pp=document.querySelector('#ghBar [data-g="pp"]');pp.textContent='⏸';
+  if(!ghVoice()){GH.voice=false;document.querySelector('#ghBar [data-g="voice"]').setAttribute('aria-pressed','false');
+    try{toast('Tableta n-are voce românească: Setări → Text în vorbire → Google → instalează Română. Până atunci, doar text pe perete.',5200);}catch(_){}}
+  else{GH.voice=true;document.querySelector('#ghBar [data-g="voice"]').setAttribute('aria-pressed','true');}
+  document.querySelectorAll('[data-ghid]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ghid===id)));
+  setTimeout(()=>{if(GH.id===id)ghRun(true);},1400);wake();}
+function ghidStop(){ghHush();GH.id=null;const el=document.getElementById('ghTxt');if(el)el.classList.remove('on');document.getElementById('ghid').hidden=true;document.querySelectorAll('[data-ghid]').forEach(b=>b.setAttribute('aria-pressed','false'));}
+function ghidEnd(){const el=document.getElementById('ghTxt');GH.tm=setTimeout(()=>{if(el)el.classList.remove('on');setTimeout(ghidStop,1300);},5000);}
+document.querySelectorAll('[data-ghid]').forEach(b=>b.onclick=()=>ghidStart(b.dataset.ghid));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&GH.id)ghidStop();});
 
 </script>
 </body>
