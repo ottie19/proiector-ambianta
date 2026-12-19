@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0d0f12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Scanner de carte</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0f12;--panel:#171a20;--panel2:#20242c;--fg:#f1f2f4;--dim:#9aa1ad;--line:rgba(255,255,255,.1);--accent:#ffb02e;--ok:#3ddc84;--bad:#ff5c5c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.screen{position:fixed;inset:0;display:none}
+.screen.active{display:block}
+[hidden]{display:none!important}
+
+/* ---------- camera ---------- */
+#cam{background:#000;touch-action:none}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#guide{position:absolute;border:2px solid rgba(255,255,255,.85);border-radius:6px;box-shadow:0 0 0 100vmax rgba(0,0,0,.42);pointer-events:none;transition:border-color .2s}
+#guide.armed{border-color:var(--accent)}
+#guide.hot{border-color:var(--ok)}
+#guide .h{position:absolute;width:44px;height:44px;pointer-events:auto;touch-action:none}
+#guide .h::after{content:"";position:absolute;width:22px;height:22px;border:4px solid #fff;border-radius:3px}
+#guide .tl{left:-22px;top:-22px}#guide .tl::after{left:16px;top:16px;border-right:0;border-bottom:0}
+#guide .tr{right:-22px;top:-22px}#guide .tr::after{right:16px;top:16px;border-left:0;border-bottom:0}
+#guide .bl{left:-22px;bottom:-22px}#guide .bl::after{left:16px;bottom:16px;border-right:0;border-top:0}
+#guide .br{right:-22px;bottom:-22px}#guide .br::after{right:16px;bottom:16px;border-left:0;border-top:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.on{animation:flash .28s ease-out}
+@keyframes flash{0%{opacity:.75}100%{opacity:0}}
+
+.bar{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;pointer-events:none;z-index:2}
+.bar>*{pointer-events:auto}
+.bar.top{top:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:linear-gradient(#000a,#0000)}
+.bar.bottom{bottom:0;padding:18px 22px calc(env(safe-area-inset-bottom) + 22px);background:linear-gradient(#0000,#000c)}
+.brand{font-weight:700;letter-spacing:.2px;display:flex;gap:8px;align-items:center;text-shadow:0 1px 3px #000}
+.brand small{font-weight:500;color:var(--dim)}
+.iconbtn{width:44px;height:44px;border-radius:50%;background:#0007;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.iconbtn.on{background:var(--accent);color:#000}
+.iconbtn svg{width:22px;height:22px}
+.actions{display:flex;gap:10px}
+
+#status{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);background:#000b;padding:8px 16px;border-radius:99px;font-weight:600;white-space:nowrap;z-index:2;backdrop-filter:blur(6px);transition:background .2s}
+#status.ok{background:var(--ok);color:#000}
+#status.warn{background:var(--accent);color:#000}
+#meter{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(-50%);width:120px;height:4px;border-radius:2px;background:#fff3;overflow:hidden;z-index:2}
+#meter b{display:block;height:100%;width:0;background:#fff;transition:width .08s linear}
+
+.thumb{width:60px;height:60px;border-radius:10px;background:#222 center/cover;border:2px solid #fff;position:relative;overflow:visible}
+.thumb img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+.thumb img[src=""]{display:none}
+.thumb .badge{position:absolute;right:-9px;top:-9px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--accent);color:#000;font-weight:800;font-size:13px;display:grid;place-items:center}
+.thumb.bump{animation:bump .35s}
+@keyframes bump{40%{transform:scale(1.18)}}
+#shutter{width:84px;height:84px;position:relative;display:grid;place-items:center}
+#shutter svg{position:absolute;inset:0;transform:rotate(-90deg)}
+#shutter circle{fill:none;stroke-width:6}
+#shutter .track{stroke:#fff}
+#shutter #ring{stroke:var(--ok);stroke-dasharray:289;stroke-dashoffset:289;stroke-linecap:round}
+#shutter span{width:64px;height:64px;border-radius:50%;background:#fff;transition:transform .1s}
+#shutter:active span{transform:scale(.88)}
+#btnAuto{min-width:72px;height:44px;border-radius:22px;background:#0008;border:2px solid #fff;font-weight:800;letter-spacing:1px}
+#btnAuto.on{background:var(--accent);border-color:var(--accent);color:#000}
+
+.cover{position:absolute;inset:0;z-index:5;background:radial-gradient(circle at 50% 30%,#2a2416,#0d0f12 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;gap:14px}
+.cover h1{margin:0;font-size:28px}
+.cover p{margin:0;color:var(--dim);max-width:420px}
+.cover ol{color:var(--dim);text-align:left;max-width:420px;padding-left:20px;margin:4px 0 8px}
+.cover ol li{margin:4px 0}
+.primary{background:var(--accent);color:#000;font-weight:800;padding:14px 26px;border-radius:14px;font-size:17px}
+.secondary{background:var(--panel2);padding:12px 18px;border-radius:12px;font-weight:600}
+.danger{color:var(--bad)}
+#startErr{color:var(--bad)}
+
+/* ---------- review ---------- */
+#review{display:none;flex-direction:column;background:var(--bg)}
+#review.active{display:flex}
+#review header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;border-bottom:1px solid var(--line)}
+#title{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+#grid{flex:1;overflow:auto;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;align-content:start;-webkit-overflow-scrolling:touch}
+.tile{position:relative;background:var(--panel);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.tile .pv{position:relative;aspect-ratio:3/4;display:grid;place-items:center;background:#0b0c0e;border-radius:6px;overflow:hidden}
+.tile canvas{max-width:100%;max-height:100%;display:block}
+.tile .pv.split::after{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:2px dashed var(--accent)}
+.tile .n{font-size:12px;color:var(--dim);text-align:center}
+#empty{padding:40px 20px;text-align:center;color:var(--dim)}
+#review footer{border-top:1px solid var(--line);padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:var(--panel)}
+#review footer label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim)}
+#review footer select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 8px;color:var(--fg)}
+#review footer .primary{grid-column:1/-1}
+
+/* ---------- modals ---------- */
+.modal{position:fixed;inset:0;z-index:20;background:#000d;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.card{background:var(--panel);border-radius:18px;padding:22px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:14px;text-align:center}
+.card h2{margin:0;font-size:20px}
+.card p{margin:0;color:var(--dim)}
+.bar2{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden}
+.bar2 b{display:block;height:100%;width:0;background:var(--accent)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+#viewer{flex-direction:column;padding:0;background:#000}
+#viewer .stage{flex:1;width:100%;display:grid;place-items:center;overflow:hidden;padding:calc(env(safe-area-inset-top) + 10px) 10px 10px}
+#viewer canvas{max-width:100%;max-height:100%;background:#111}
+#viewer .tools{width:100%;display:flex;justify-content:space-around;align-items:center;padding:10px 6px calc(env(safe-area-inset-bottom) + 14px);background:var(--panel)}
+#viewer .tools button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--dim);min-width:52px}
+#viewer .tools button b{font-size:22px;color:var(--fg);font-weight:400;line-height:1}
+#vLabel{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:50%;transform:translateX(-50%);background:#000a;padding:6px 12px;border-radius:99px;font-size:13px}
+
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--panel);border-radius:20px 20px 0 0;padding:18px 20px calc(env(safe-area-inset-bottom) + 20px);transform:translateY(105%);transition:transform .25s ease;max-height:85vh;overflow:auto}
+.sheet.open{transform:none}
+.sheet h3{margin:0 0 14px;display:flex;justify-content:space-between;align-items:center}
+.set{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.set .lab{display:flex;justify-content:space-between}
+.set small{color:var(--dim)}
+.set input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.chk input{width:22px;height:22px;accent-color:var(--accent)}
+
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 130px);transform:translateX(-50%) translateY(20px);background:#000e;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;z-index:30;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+
+<!-- ======================= CAMERA ======================= -->
+<section id="cam" class="screen active">
+  <video id="video" playsinline muted autoplay></video>
+  <div id="guide"><i class="h tl" data-c="tl"></i><i class="h tr" data-c="tr"></i><i class="h bl" data-c="bl"></i><i class="h br" data-c="br"></i></div>
+  <div id="flash"></div>
+
+  <header class="bar top">
+    <div class="brand">📖 <span id="camTitle">Carte</span></div>
+    <div class="actions">
+      <button id="btnTorch" class="iconbtn" hidden aria-label="Lanternă"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h10v4l-3 4v12h-4V10L7 6z"/></svg></button>
+      <button id="btnSettings" class="iconbtn" aria-label="Setări"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+  </header>
+
+  <div id="status">Pregătit</div>
+  <div id="meter"><b></b></div>
+
+  <footer class="bar bottom">
+    <button id="btnReview" class="thumb" aria-label="Pagini"><img id="lastThumb" src="" alt=""><span class="badge" id="count">0</span></button>
+    <button id="shutter" aria-label="Fotografiază"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="46"/><circle id="ring" cx="50" cy="50" r="46"/></svg><span></span></button>
+    <button id="btnAuto">AUTO</button>
+  </footer>
+
+  <div id="start" class="cover">
+    <h1>📖 Scanner de carte</h1>
+    <p>Ține telefonul deasupra cărții și dă paginile. Aplicația pozează singură fiecare pagină, când mâna iese din cadru și imaginea se liniștește.</p>
+    <ol>
+      <li>Încadrează pagina (sau ambele pagini) în chenar. Trage de colțuri ca să-l potrivești.</li>
+      <li>Apasă <b>AUTO</b> și începe să dai paginile.</li>
+      <li>La final atingi miniatura → <b>Fă PDF</b>.</li>
+    </ol>
+    <button id="btnStart" class="primary">Pornește camera</button>
+    <p id="startErr"></p>
+  </div>
+</section>
+
+<!-- ======================= REVIEW ======================= -->
+<section id="review" class="screen">
+  <header>
+    <button id="btnBack" class="secondary">‹ Cameră</button>
+    <input id="title" placeholder="Numele documentului" autocomplete="off">
+    <button id="btnClear" class="secondary danger" aria-label="Document nou">Nou</button>
+  </header>
+  <div id="grid"></div>
+  <div id="empty" hidden>Nicio pagină încă. Întoarce-te la cameră și începe.</div>
+  <footer>
+    <label>Aspect
+      <select id="selFilter">
+        <option value="color">Culoare curată</option>
+        <option value="gray">Gri (text)</option>
+        <option value="bw">Alb-negru</option>
+        <option value="original">Original</option>
+      </select>
+    </label>
+    <label>Pagini duble
+      <select id="selSplit">
+        <option value="0">Nu împărți</option>
+        <option value="1">Împarte în 2</option>
+      </select>
+    </label>
+    <label>Mărime PDF
+      <select id="selQuality">
+        <option value="small">Mică</option>
+        <option value="medium">Medie</option>
+        <option value="large">Mare</option>
+      </select>
+    </label>
+    <button id="btnExport" class="primary">Fă PDF</button>
+  </footer>
+</section>
+
+<!-- ======================= VIEWER ======================= -->
+<div id="viewer" class="modal">
+  <div id="vLabel"></div>
+  <div class="stage"><canvas id="vCanvas"></canvas></div>
+  <div class="tools">
+    <button id="vClose"><b>✕</b>Închide</button>
+    <button id="vLeft"><b>◀</b>Mută</button>
+    <button id="vRot"><b>⟳</b>Rotește</button>
+    <button id="vRight"><b>▶</b>Mută</button>
+    <button id="vDel" class="danger"><b>🗑</b>Șterge</button>
+  </div>
+</div>
+
+<!-- ======================= SETTINGS ======================= -->
+<div id="sheet" class="sheet">
+  <h3>Setări captură <button id="sheetClose" class="secondary">Gata</button></h3>
+  <div class="set">
+    <div class="lab"><span>Sensibilitate la mișcare</span><small id="vSens"></small></div>
+    <input id="inSens" type="range" min="0.5" max="2" step="0.1">
+    <small>Mai mare = observă și mișcări mici. Scade-o dacă pozează fără să fi dat pagina.</small>
+  </div>
+  <div class="set">
+    <div class="lab"><span>Cât stă nemișcat înainte de poză</span><small id="vStable"></small></div>
+    <input id="inStable" type="range" min="300" max="2000" step="100">
+    <small>Mai scurt = mai rapid. Mai lung = mai sigur că pagina s-a așezat.</small>
+  </div>
+  <label class="chk"><span>Sari peste pagina identică<br><small>nu salvează de două ori aceeași pagină</small></span><input id="inDedupe" type="checkbox"></label>
+  <label class="chk"><span>Sunet și vibrație la poză</span><input id="inSound" type="checkbox"></label>
+  <label class="chk"><span>Atinge ecranul ca să pozezi<br><small>în plus față de buton și telecomenzi Bluetooth</small></span><input id="inTap" type="checkbox"></label>
+  <div class="row" style="padding-top:14px">
+    <button id="btnResetGuide" class="secondary">Chenar pe tot ecranul</button>
+  </div>
+</div>
+
+<!-- ======================= BUSY / DONE ======================= -->
+<div id="busy" class="modal"><div class="card"><h2>Fac PDF-ul…</h2><p id="busyTxt"></p><div class="bar2"><b id="busyBar"></b></div></div></div>
+<div id="done" class="modal"><div class="card">
+  <h2>PDF gata ✓</h2><p id="doneTxt"></p>
+  <div class="row"><button id="btnShare" class="primary" hidden>Trimite / Salvează</button><button id="btnDownload" class="primary">Descarcă</button></div>
+  <button id="btnDoneClose" class="secondary">Închide</button>
+</div></div>
+<div id="confirm" class="modal"><div class="card">
+  <h2 id="cfTitle"></h2><p id="cfTxt"></p>
+  <div class="row"><button id="cfNo" class="secondary">Anulează</button><button id="cfYes" class="primary">Da</button></div>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ============================ SETTINGS ============================ */
+const DEFAULTS = {
+  sens: 1, stableMs: 800, dedupe: true, sound: true, tapCapture: false,
+  guide: {x: .06, y: .08, w: .88, h: .84},
+  filter: 'color', split: false, quality: 'medium', title: 'Carte', auto: false
+};
+const S = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('bookscan.settings') || '{}'));
+const saveS = () => localStorage.setItem('bookscan.settings', JSON.stringify(S));
+const QUALITY = {small: {max: 1400, q: .7}, medium: {max: 2000, q: .8}, large: {max: 3000, q: .88}};
+
+/* ============================ STORAGE (IndexedDB) ============================ */
+let db;
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('book-scanner', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('pages', {keyPath: 'id'});
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+function store(mode) { return db.transaction('pages', mode).objectStore('pages'); }
+function req(r) { return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+const idb = {
+  all: () => req(store('readonly').getAll()),
+  put: rec => req(store('readwrite').put(rec)),
+  del: id => req(store('readwrite').delete(id)),
+  clear: () => req(store('readwrite').clear()),
+};
+
+let pages = []; // {id, order, blob, thumb, w, h, rot}
+async function persistOrder() {
+  pages.forEach((p, i) => p.order = i);
+  await Promise.all(pages.map(p => idb.put(p)));
+}
+
+/* ============================ UI HELPERS ============================ */
+let toastT;
+function toast(msg, ms = 1800) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms);
+}
+function confirmBox(title, txt, yes = 'Da') {
+  return new Promise(res => {
+    $('#cfTitle').textContent = title; $('#cfTxt').textContent = txt; $('#cfYes').textContent = yes;
+    const m = $('#confirm'); m.classList.add('open');
+    const done = v => { m.classList.remove('open'); $('#cfYes').onclick = $('#cfNo').onclick = null; res(v); };
+    $('#cfYes').onclick = () => done(true); $('#cfNo').onclick = () => done(false);
+  });
+}
+let statusLock = 0;
+function setStatus(txt, cls = '', hold = 0) {
+  const now = performance.now();
+  if (!hold && now < statusLock) return;
+  if (hold) statusLock = now + hold;
+  const el = $('#status');
+  if (el.textContent !== txt) el.textContent = txt;
+  el.className = cls;
+}
+function setRing(p) {
+  p = Math.max(0, Math.min(1, p));
+  $('#ring').style.strokeDashoffset = 289 * (1 - p);
+}
+function show(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === screen));
+}
+function updateCount() {
+  $('#count').textContent = pages.length;
+  const last = pages[pages.length - 1];
+  const img = $('#lastThumb');
+  if (img.dataset.id !== String(last?.id)) {
+    if (img.src) URL.revokeObjectURL(img.src);
+    img.src = last ? URL.createObjectURL(last.thumb) : '';
+    img.dataset.id = last ? last.id : '';
+  }
+}
+function updateTitle() { $('#camTitle').textContent = S.title || 'Carte'; }
+
+/* ============================ AUDIO / HAPTICS ============================ */
+let actx;
+function click() {
+  if (!S.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(1400, t); o.frequency.exponentialRampToValueAtTime(500, t + .07);
+    g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + .09);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .1);
+  } catch (e) {}
+  navigator.vibrate?.(35);
+}
+function chime() {
+  if (!S.sound || !actx) return;
+  const t = actx.currentTime;
+  [660, 880].forEach((f, i) => {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = f; g.gain.setValueAtTime(.0001, t + i * .09);
+    g.gain.exponentialRampToValueAtTime(.12, t + i * .09 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + i * .09 + .2);
+    o.connect(g).connect(actx.destination); o.start(t + i * .09); o.stop(t + i * .09 + .22);
+  });
+}
+
+/* ============================ CAMERA ============================ */
+const video = $('#video');
+let stream, track, torchOn = false, wakeLock = null;
+
+async function startCamera() {
+  const tries = [
+    {video: {facingMode: {ideal: 'environment'}, width: {ideal: 3840}, height: {ideal: 2160}}, audio: false},
+    {video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}}, audio: false},
+    {video: true, audio: false},
+  ];
+  let err;
+  for (const c of tries) {
+    try { stream = await navigator.mediaDevices.getUserMedia(c); break; } catch (e) { err = e; }
+  }
+  if (!stream) throw err || new Error('Camera indisponibilă');
+  video.srcObject = stream;
+  await video.play();
+  await new Promise(r => video.videoWidth ? r() : video.addEventListener('loadedmetadata', r, {once: true}));
+  track = stream.getVideoTracks()[0];
+  try {
+    const caps = track.getCapabilities ? track.getCapabilities() : {};
+    if (caps.torch) $('#btnTorch').hidden = false;
+    const adv = {};
+    if (caps.focusMode && caps.focusMode.includes('continuous')) adv.focusMode = 'continuous';
+    if (caps.exposureMode && caps.exposureMode.includes('continuous')) adv.exposureMode = 'continuous';
+    if (Object.keys(adv).length) await track.applyConstraints({advanced: [adv]});
+  } catch (e) {}
+  layoutGuide();
+  requestWake();
+}
+async function requestWake() {
+  try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && stream) requestWake(); });
+
+$('#btnTorch').onclick = async () => {
+  torchOn = !torchOn;
+  try { await track.applyConstraints({advanced: [{torch: torchOn}]}); } catch (e) { torchOn = false; }
+  $('#btnTorch').classList.toggle('on', torchOn);
+};
+
+/* ---------- guide (crop frame) ---------- */
+const guideEl = $('#guide');
+function videoRect() {
+  const vw = video.videoWidth || 3, vh = video.videoHeight || 4;
+  const cw = innerWidth, ch = innerHeight, s = Math.min(cw / vw, ch / vh);
+  const w = vw * s, h = vh * s;
+  return {x: (cw - w) / 2, y: (ch - h) / 2, w, h};
+}
+function layoutGuide() {
+  const r = videoRect(), g = S.guide;
+  Object.assign(guideEl.style, {left: r.x + g.x * r.w + 'px', top: r.y + g.y * r.h + 'px', width: g.w * r.w + 'px', height: g.h * r.h + 'px'});
+}
+addEventListener('resize', layoutGuide);
+guideEl.querySelectorAll('.h').forEach(h => {
+  h.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation();
+    h.setPointerCapture(e.pointerId);
+    const c = h.dataset.c;
+    const move = ev => {
+      const r = videoRect(), g = S.guide;
+      const fx = Math.max(0, Math.min(1, (ev.clientX - r.x) / r.w));
+      const fy = Math.max(0, Math.min(1, (ev.clientY - r.y) / r.h));
+      let x1 = g.x, y1 = g.y, x2 = g.x + g.w, y2 = g.y + g.h;
+      if (c[1] === 'l') x1 = Math.min(fx, x2 - .2); else x2 = Math.max(fx, x1 + .2);
+      if (c[0] === 't') y1 = Math.min(fy, y2 - .2); else y2 = Math.max(fy, y1 + .2);
+      S.guide = {x: x1, y: y1, w: x2 - x1, h: y2 - y1};
+      layoutGuide(); prev = null;
+    };
+    const up = () => { h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); saveS(); };
+    h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+  });
+});
+
+/* ============================ FRAME ANALYSIS ============================ */
+const aC = document.createElement('canvas');
+const aX = aC.getContext('2d', {willReadFrequently: true});
+function guideSrc() {
+  const vw = video.videoWidth, vh = video.videoHeight, g = S.guide;
+  return {sx: Math.round(g.x * vw), sy: Math.round(g.y * vh), sw: Math.round(g.w * vw), sh: Math.round(g.h * vh)};
+}
+function grabGray(w) {
+  const {sx, sy, sw, sh} = guideSrc();
+  const h = Math.max(4, Math.round(w * sh / sw));
+  if (aC.width !== w) aC.width = w;
+  if (aC.height !== h) aC.height = h;
+  aX.drawImage(video, sx, sy, sw, sh, 0, 0, w, h);
+  const d = aX.getImageData(0, 0, w, h).data, px = new Uint8Array(w * h);
+  for (let i = 0, j = 0; i < px.length; i++, j += 4) px[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
+  return {px, w, h};
+}
+function boxDown(g, f) {
+  const w = Math.floor(g.w / f), h = Math.floor(g.h / f), px = new Float32Array(w * h), n = f * f;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let s = 0;
+    for (let dy = 0; dy < f; dy++) { const row = (y * f + dy) * g.w + x * f; for (let dx = 0; dx < f; dx++) s += g.px[row + dx]; }
+    px[y * w + x] = s / n;
+  }
+  return {px, w, h};
+}
+function sharpness(g) { // variance of Laplacian, central 80%
+  const {px, w, h} = g; let s = 0, s2 = 0, n = 0;
+  const x0 = Math.floor(w * .1), x1 = Math.ceil(w * .9), y0 = Math.floor(h * .1), y1 = Math.ceil(h * .9);
+  for (let y = Math.max(1, y0); y < Math.min(h - 1, y1); y++) for (let x = Math.max(1, x0); x < Math.min(w - 1, x1); x++) {
+    const i = y * w + x, l = px[i - 1] + px[i + 1] + px[i - w] + px[i + w] - 4 * px[i];
+    s += l; s2 += l * l; n++;
+  }
+  return n ? s2 / n - (s / n) ** 2 : 0;
+}
+function signature(sm) { // brightness-normalised small image, for duplicate detection
+  let m = 0; for (const v of sm.px) m += v; m = m / sm.px.length || 1;
+  return {px: Float32Array.from(sm.px, v => v / m * 128), w: sm.w, h: sm.h};
+}
+function sigDiff(a, b) {
+  if (!a || !b || a.w !== b.w || a.h !== b.h) return 1e9;
+  let d = 0; for (let i = 0; i < a.px.length; i++) d += Math.abs(a.px[i] - b.px[i]);
+  return d / a.px.length;
+}
+
+/* ---------- auto-capture state machine ----------
+   armed      : a page turn (motion) happened since the last shot, so the next still frame is a new page
+   stillSince : time the image became still
+   The shot fires when armed && still for S.stableMs && reasonably sharp. */
+let prev = null, noise = 1.2, armed = false, moveRun = 0, stillSince = 0;
+let lastSig = null, sharpRef = 0, busy = false, loopOn = false, lastMotionAt = 0;
+
+function tick() {
+  if (!loopOn) return;
+  const now = performance.now();
+  if (video.readyState >= 2 && video.videoWidth && !busy) {
+    const g = grabGray(256), sm = boxDown(g, 4);
+    let d = 0;
+    if (prev && prev.px.length === sm.px.length) { for (let i = 0; i < sm.px.length; i++) d += Math.abs(sm.px[i] - prev.px[i]); d /= sm.px.length; }
+    prev = sm;
+    const motionT = Math.max(2.2, noise * 3.2) / S.sens, stillT = motionT * .55;
+    if (d < stillT) noise = noise * .96 + d * .04;
+    $('#meter b').style.width = Math.min(100, d / motionT * 50) + '%';
+
+    if (d > motionT) { moveRun++; lastMotionAt = now; stillSince = 0; if (moveRun >= 2 && S.auto) armed = true; }
+    else { moveRun = 0; if (d < stillT) { if (!stillSince) stillSince = now; } else stillSince = 0; }
+
+    guideEl.classList.toggle('armed', S.auto && armed);
+    if (S.auto) {
+      if (armed && stillSince) {
+        const p = (now - stillSince) / S.stableMs;
+        setRing(p);
+        guideEl.classList.toggle('hot', p > .3);
+        if (p >= 1) {
+          const sh = sharpness(g);
+          const waited = now - stillSince - S.stableMs;
+          if (sh >= sharpRef * .6 || waited > 1500) autoShot(sm, sh);
+          else setStatus('Focalizez…', 'warn');
+        } else setStatus('Ține nemișcat…', 'warn');
+      } else {
+        setRing(0); guideEl.classList.remove('hot');
+        if (armed) setStatus('Mișcare…');
+        else setStatus(pages.length ? 'Dă pagina →' : 'Pregătit', '');
+      }
+    } else {
+      setRing(0); guideEl.classList.remove('hot');
+      setStatus('Apasă butonul alb sau AUTO');
+    }
+  }
+  setTimeout(tick, 70);
+}
+function startLoop() { if (!loopOn) { loopOn = true; prev = null; tick(); } }
+function stopLoop() { loopOn = false; }
+
+async function autoShot(sm, sh) {
+  const sig = signature(sm);
+  if (S.dedupe && lastSig && sigDiff(sig, lastSig) < 2.6) {
+    armed = false;
+    setStatus('Aceeași pagină — dă pagina', 'warn', 1200);
+    return;
+  }
+  sharpRef = sharpRef ? sharpRef * .7 + sh * .3 : sh;
+  await capture(sig);
+}
+
+/* ============================ CAPTURE ============================ */
+const cC = document.createElement('canvas'), cX = cC.getContext('2d');
+const tC = document.createElement('canvas'), tX = tC.getContext('2d');
+const toBlob = (c, type = 'image/jpeg', q = .9) => new Promise(r => c.toBlob(r, type, q));
+
+async function capture(sig) {
+  if (busy || !video.videoWidth) return;
+  busy = true; armed = false; stillSince = 0;
+  try {
+    const {sx, sy, sw, sh} = guideSrc();
+    cC.width = sw; cC.height = sh;
+    cX.drawImage(video, sx, sy, sw, sh, 0, 0, sw, sh);
+    // feedback immediately, encoding happens after
+    const f = $('#flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+    click();
+    const tw = 360, th = Math.round(tw * sh / sw);
+    tC.width = tw; tC.height = th; tX.drawImage(cC, 0, 0, tw, th);
+    lastSig = sig || signature(boxDown(grabGray(256), 4));
+    const [blob, thumb] = await Promise.all([toBlob(cC, 'image/jpeg', .92), toBlob(tC, 'image/jpeg', .8)]);
+    const rec = {id: Date.now() + Math.random(), order: pages.length, blob, thumb, w: sw, h: sh, rot: 0};
+    await idb.put(rec);
+    pages.push(rec);
+    updateCount();
+    const b = $('#btnReview'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+    setStatus('✓ Pagina ' + pages.length, 'ok', 900);
+  } catch (e) {
+    console.error(e); toast('Nu am putut salva poza: ' + e.message);
+  } finally {
+    busy = false; prev = null;
+  }
+}
+
+$('#shutter').onclick = () => capture();
+$('#cam').addEventListener('click', e => {
+  if (!S.tapCapture || e.target.closest('button,.h,.cover')) return;
+  capture();
+});
+addEventListener('keydown', e => {
+  if (!$('#cam').classList.contains('active') || !stream) return;
+  if ([' ', 'Enter', 'AudioVolumeUp', 'AudioVolumeDown', 'VolumeUp', 'VolumeDown', 'MediaPlayPause'].includes(e.key)) {
+    e.preventDefault(); capture();
+  }
+});
+function setAuto(on) {
+  S.auto = on; saveS();
+  $('#btnAuto').classList.toggle('on', on);
+  armed = on; stillSince = 0; moveRun = 0;
+  if (on) { setStatus('AUTO pornit', 'ok', 900); toast('Ține cartea în chenar. Dă pagina, apoi ia mâna.'); }
+}
+$('#btnAuto').onclick = () => setAuto(!S.auto);
+
+/* ============================ IMAGE PROCESSING ============================ */
+function newCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+async function decode(blob) {
+  if (window.createImageBitmap) { try { return await createImageBitmap(blob); } catch (e) {} }
+  const url = URL.createObjectURL(blob), img = new Image();
+  img.src = url; await img.decode(); URL.revokeObjectURL(url);
+  return img;
+}
+
+// returns array of canvases (1, or 2 if split)
+async function renderPage(src, rot, maxDim, filter, split) {
+  const bmp = await decode(src);
+  const sw = bmp.width, sh = bmp.height;
+  rot = ((rot || 0) % 360 + 360) % 360;
+  const rw = rot % 180 ? sh : sw, rh = rot % 180 ? sw : sh;
+  const sc = Math.min(1, maxDim / Math.max(split ? rw / 2 : rw, rh));
+  const W = Math.max(1, Math.round(rw * sc)), H = Math.max(1, Math.round(rh * sc));
+  const c = newCanvas(W, H), x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.translate(W / 2, H / 2); x.rotate(rot * Math.PI / 180);
+  x.drawImage(bmp, -sw * sc / 2, -sh * sc / 2, sw * sc, sh * sc);
+  bmp.close?.();
+  let parts = [c];
+  if (split) {
+    const half = Math.floor(W / 2);
+    parts = [[0, half], [half, W - half]].map(([ox, w]) => { const p = newCanvas(w, H); p.getContext('2d').drawImage(c, ox, 0, w, H, 0, 0, w, H); return p; });
+  }
+  return parts.map(p => applyFilter(p, filter));
+}
+
+// background (paper) estimate: downscale, dilate (removes text), blur, upscale
+function paperBackground(c) {
+  const W = c.width, H = c.height;
+  const bw = Math.max(8, Math.round(W / 10)), bh = Math.max(8, Math.round(H / 10));
+  const s = newCanvas(bw, bh), sx = s.getContext('2d', {willReadFrequently: true});
+  sx.imageSmoothingQuality = 'high'; sx.drawImage(c, 0, 0, bw, bh);
+  const img = sx.getImageData(0, 0, bw, bh), d = img.data, n = bw * bh;
+  const ch = [0, 1, 2].map(k => { const a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = d[i * 4 + k]; return a; });
+  const pass = (a, r, op) => { // separable max / mean filter
+    const t = new Float32Array(n), o = new Float32Array(n);
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+      let v = op === 'max' ? 0 : 0, c2 = 0;
+      for (let k = -r; k <= r; k++) { const xx = Math.min(bw - 1, Math.max(0, x + k)), u = a[y * bw + xx]; if (op === 'max') v = Math.max(v, u); else { v += u; c2++; } }
+      t[y * bw + x] = op === 'max' ? v : v / c2;
+    }
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+      let v = 0, c2 = 0;
+      for (let k = -r; k <= r; k++) { const yy = Math.min(bh - 1, Math.max(0, y + k)), u = t[yy * bw + x]; if (op === 'max') v = Math.max(v, u); else { v += u; c2++; } }
+      o[y * bw + x] = op === 'max' ? v : v / c2;
+    }
+    return o;
+  };
+  ch.forEach((a, k) => { const m = pass(pass(a, 3, 'max'), 3, 'mean'); for (let i = 0; i < n; i++) d[i * 4 + k] = m[i]; });
+  sx.putImageData(img, 0, 0);
+  const big = newCanvas(W, H), bx = big.getContext('2d', {willReadFrequently: true});
+  bx.imageSmoothingQuality = 'high'; bx.drawImage(s, 0, 0, W, H);
+  return bx.getImageData(0, 0, W, H).data;
+}
+
+function applyFilter(c, f) {
+  if (f === 'original') return c;
+  const x = c.getContext('2d', {willReadFrequently: true}), W = c.width, H = c.height;
+  const img = x.getImageData(0, 0, W, H), d = img.data, bg = paperBackground(c);
+  const clamp = v => v < 0 ? 0 : v > 255 ? 255 : v;
+  if (f === 'color') {
+    for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) {
+      let v = d[i + k] / Math.max(24, bg[i + k]); // 1 = paper
+      v = (v - .08) / .86;                      // levels
+      d[i + k] = clamp(255 * Math.pow(Math.max(0, v), 1.25));
+    }
+  } else {
+    for (let i = 0; i < d.length; i += 4) {
+      const L = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) / 256, B = Math.max(24, (bg[i] * 77 + bg[i + 1] * 150 + bg[i + 2] * 29) / 256);
+      let v = L / B, o;
+      if (f === 'gray') o = 255 * Math.pow(Math.max(0, (v - .2) / .72), 1.4);
+      else o = 255 * (v - .66) / .2;             // bw: steep soft threshold
+      o = clamp(o); d[i] = d[i + 1] = d[i + 2] = o;
+    }
+  }
+  x.putImageData(img, 0, 0);
+  return c;
+}
+
+/* ============================ REVIEW ============================ */
+const pvCache = new Map(); // key -> canvas
+let renderQueue = Promise.resolve();
+function pvKey(p) { return `${p.id}|${p.rot}|${S.filter}`; }
+
+function renderGrid() {
+  const grid = $('#grid'); grid.innerHTML = '';
+  $('#empty').hidden = pages.length > 0;
+  let num = 1;
+  pages.forEach((p, i) => {
+    const tile = document.createElement('div'); tile.className = 'tile';
+    const pv = document.createElement('div'); pv.className = 'pv' + (S.split ? ' split' : '');
+    const n = document.createElement('div'); n.className = 'n';
+    n.textContent = S.split ? `p. ${num}–${num + 1}` : `p. ${num}`;
+    num += S.split ? 2 : 1;
+    tile.append(pv, n); grid.append(tile);
+    tile.onclick = () => openViewer(i);
+    const key = pvKey(p);
+    if (pvCache.has(key)) pv.append(pvCache.get(key));
+    else renderQueue = renderQueue.then(async () => {
+      if (!tile.isConnected) return;
+      const [c] = await renderPage(p.thumb, p.rot, 360, S.filter, false);
+      pvCache.set(key, c);
+      if (tile.isConnected) pv.append(c);
+    }).catch(console.error);
+  });
+}
+function openReview() {
+  $('#title').value = S.title;
+  $('#selFilter').value = S.filter; $('#selSplit').value = S.split ? '1' : '0'; $('#selQuality').value = S.quality;
+  show('review'); stopLoop(); renderGrid();
+}
+$('#btnReview').onclick = openReview;
+$('#btnBack').onclick = () => { show('cam'); startLoop(); layoutGuide(); };
+$('#title').oninput = e => { S.title = e.target.value; saveS(); updateTitle(); };
+$('#selFilter').onchange = e => { S.filter = e.target.value; saveS(); renderGrid(); };
+$('#selSplit').onchange = e => { S.split = e.target.value === '1'; saveS(); renderGrid(); };
+$('#selQuality').onchange = e => { S.quality = e.target.value; saveS(); };
+$('#btnClear').onclick = async () => {
+  if (!pages.length) return;
+  if (!await confirmBox('Document nou?', `Se șterg cele ${pages.length} pagini de pe telefon. Fă PDF-ul înainte, dacă ai nevoie de el.`, 'Șterge tot')) return;
+  await idb.clear(); pages = []; pvCache.clear(); lastSig = null; updateCount(); renderGrid();
+};
+
+/* ---------- viewer ---------- */
+let vIdx = 0;
+async function drawViewer() {
+  const p = pages[vIdx]; if (!p) return closeViewer();
+  $('#vLabel').textContent = `Pagina ${vIdx + 1} din ${pages.length}`;
+  const parts = await renderPage(p.blob, p.rot, 1600, S.filter, false);
+  const v = $('#vCanvas'), c = parts[0];
+  v.width = c.width; v.height = c.height; v.getContext('2d').drawImage(c, 0, 0);
+}
+function openViewer(i) { vIdx = i; $('#viewer').classList.add('open'); drawViewer(); }
+function closeViewer() { $('#viewer').classList.remove('open'); renderGrid(); }
+$('#vClose').onclick = closeViewer;
+$('#vRot').onclick = async () => { const p = pages[vIdx]; p.rot = ((p.rot || 0) + 90) % 360; await idb.put(p); drawViewer(); };
+$('#vDel').onclick = async () => {
+  const p = pages[vIdx];
+  if (!await confirmBox('Ștergi pagina?', `Pagina ${vIdx + 1} dispare din document.`, 'Șterge')) return;
+  await idb.del(p.id); pages.splice(vIdx, 1); await persistOrder(); updateCount();
+  if (!pages.length) return closeViewer();
+  vIdx = Math.min(vIdx, pages.length - 1); drawViewer();
+};
+async function move(dir) {
+  const j = vIdx + dir; if (j < 0 || j >= pages.length) return;
+  [pages[vIdx], pages[j]] = [pages[j], pages[vIdx]]; vIdx = j;
+  await persistOrder(); updateCount(); drawViewer();
+}
+$('#vLeft').onclick = () => move(-1);
+$('#vRight').onclick = () => move(1);
+
+/* ============================ PDF ============================ */
+function pdfText(s) { // UTF-16BE hex string, handles ă î ș ț
+  let h = 'FEFF';
+  for (const ch of String(s)) { const cp = ch.codePointAt(0); if (cp > 0xffff) continue; h += cp.toString(16).padStart(4, '0').toUpperCase(); }
+  return `<${h}>`;
+}
+function buildPDF(imgs, title) { // imgs: [{blob (jpeg), w, h}]
+  const enc = new TextEncoder(), parts = [], offsets = [];
+  let off = 0;
+  const push = x => { if (typeof x === 'string') x = enc.encode(x); parts.push(x); off += x.size ?? x.length; };
+  const obj = id => { offsets[id] = off; push(`${id} 0 obj\n`); };
+  push('%PDF-1.4\n'); push(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  const n = imgs.length;
+  obj(1); push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  obj(2); push(`<< /Type /Pages /Kids [${imgs.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] /Count ${n} >>\nendobj\n`);
+  imgs.forEach((im, i) => {
+    const p = 3 + i * 3, x = p + 1, c = p + 2;
+    const PW = 595.28, PH = +(PW * im.h / im.w).toFixed(2);
+    obj(p); push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${x} 0 R >> /ProcSet [/PDF /ImageC] >> /Contents ${c} 0 R >>\nendobj\n`);
+    obj(x); push(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.blob.size} >>\nstream\n`);
+    push(im.blob); push('\nendstream\nendobj\n');
+    const s = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+    obj(c); push(`<< /Length ${s.length} >>\nstream\n${s}\nendstream\nendobj\n`);
+  });
+  const info = 3 + n * 3;
+  const d = new Date(), pad = v => String(v).padStart(2, '0');
+  obj(info); push(`<< /Title ${pdfText(title)} /Producer (Scanner de carte) /CreationDate (D:${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}) >>\nendobj\n`);
+  const xref = off, total = info + 1;
+  let xr = `xref\n0 ${total}\n0000000000 65535 f \n`;
+  for (let i = 1; i < total; i++) xr += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+  push(xr);
+  push(`trailer\n<< /Size ${total} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, {type: 'application/pdf'});
+}
+
+let lastPdf = null;
+$('#btnExport').onclick = async () => {
+  if (!pages.length) return toast('Nu ai nicio pagină încă.');
+  const q = QUALITY[S.quality] || QUALITY.medium, imgs = [];
+  $('#busy').classList.add('open');
+  try {
+    for (let i = 0; i < pages.length; i++) {
+      $('#busyTxt').textContent = `Pagina ${i + 1} din ${pages.length}`;
+      $('#busyBar').style.width = (i / pages.length * 100) + '%';
+      const p = pages[i];
+      const parts = await renderPage(p.blob, p.rot, q.max, S.filter, S.split);
+      for (const c of parts) imgs.push({blob: await toBlob(c, 'image/jpeg', q.q), w: c.width, h: c.height});
+      await sleep(0);
+    }
+    $('#busyBar').style.width = '100%';
+    const name = (S.title || 'Carte').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'Carte';
+    const blob = buildPDF(imgs, S.title || 'Carte');
+    lastPdf = new File([blob], name + '.pdf', {type: 'application/pdf'});
+    $('#doneTxt').textContent = `${imgs.length} pagini · ${(blob.size / 1048576).toFixed(1)} MB`;
+    $('#btnShare').hidden = !(navigator.canShare && navigator.canShare({files: [lastPdf]}));
+    $('#busy').classList.remove('open'); $('#done').classList.add('open');
+    chime();
+  } catch (e) {
+    console.error(e); $('#busy').classList.remove('open'); toast('Eroare la PDF: ' + e.message, 4000);
+  }
+};
+$('#btnShare').onclick = async () => { try { await navigator.share({files: [lastPdf], title: lastPdf.name}); } catch (e) {} };
+$('#btnDownload').onclick = () => {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(lastPdf); a.download = lastPdf.name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+};
+$('#btnDoneClose').onclick = () => $('#done').classList.remove('open');
+
+/* ============================ SETTINGS SHEET ============================ */
+function syncSettingsUI() {
+  $('#inSens').value = S.sens; $('#vSens').textContent = '×' + (+S.sens).toFixed(1);
+  $('#inStable').value = S.stableMs; $('#vStable').textContent = (S.stableMs / 1000).toFixed(1) + ' s';
+  $('#inDedupe').checked = S.dedupe; $('#inSound').checked = S.sound; $('#inTap').checked = S.tapCapture;
+}
+$('#btnSettings').onclick = () => { syncSettingsUI(); $('#sheet').classList.add('open'); };
+$('#sheetClose').onclick = () => $('#sheet').classList.remove('open');
+$('#inSens').oninput = e => { S.sens = +e.target.value; saveS(); syncSettingsUI(); };
+$('#inStable').oninput = e => { S.stableMs = +e.target.value; saveS(); syncSettingsUI(); };
+$('#inDedupe').onchange = e => { S.dedupe = e.target.checked; saveS(); };
+$('#inSound').onchange = e => { S.sound = e.target.checked; saveS(); };
+$('#inTap').onchange = e => { S.tapCapture = e.target.checked; saveS(); };
+$('#btnResetGuide').onclick = () => { S.guide = {x: 0, y: 0, w: 1, h: 1}; saveS(); layoutGuide(); prev = null; };
+
+/* ============================ BOOT ============================ */
+$('#btnStart').onclick = async () => {
+  $('#startErr').textContent = '';
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Browserul nu permite camera aici. Deschide pagina prin https, în Chrome sau Safari.');
+    await startCamera();
+    $('#start').hidden = true;
+    setAuto(S.auto);
+    startLoop();
+  } catch (e) {
+    $('#startErr').textContent = (e.name === 'NotAllowedError') ? 'Ai refuzat accesul la cameră. Permite-l din setările browserului și încearcă din nou.' : ('Nu pot porni camera: ' + e.message);
+  }
+};
+
+(async () => {
+  updateTitle();
+  try {
+    db = await openDB();
+    pages = (await idb.all()).sort((a, b) => a.order - b.order);
+  } catch (e) { toast('Stocarea locală nu e disponibilă; paginile nu se păstrează la reîncărcare.', 4000); db = null; }
+  if (!db) { // in-memory fallback
+    const mem = new Map();
+    Object.assign(idb, {all: async () => [...mem.values()], put: async r => mem.set(r.id, r), del: async id => mem.delete(id), clear: async () => mem.clear()});
+  }
+  updateCount();
+  if (pages.length) $('#btnStart').textContent = `Continuă (${pages.length} pagini salvate)`;
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.storage?.persist?.();
+})();
+</script>
+</body>
+</html>
