@@ -680,7 +680,7 @@ body.minding #ui,body.minding .panel,body.minding #hint,body.minding #edgeHint{d
   <div class="toggles"><button class="chip" id="umbReincBtn" aria-pressed="false">♻️ O singură creatură, care la 20 s renaște în alta</button></div>
   <p class="note">Creatura se destramă în scântei, iar scânteile se strâng și formează următoarea. Lanțul folosește creaturile alese de tine (2 sau mai multe); altfel trece prin Creaturile de lumină: vidră, koi, libelulă, kitsune, pufuleț, dragon, cerb, scânteiel.</p>
   <div class="wowL">👁 Ochiul și vidra</div>
-  <div class="toggles"><button class="chip" id="duoTry">🦦👁 Pune-i doar pe ei doi</button><button class="chip" id="umbDuoBtn" aria-pressed="true">Se joacă împreună</button><button class="chip" id="ochiMainBtn" aria-pressed="false">👁 Ochiul principal (mare, sus)</button><button class="chip" id="umbMorphBtn" aria-pressed="false">🔄 Din când în când cineva se transformă</button></div>
+  <div class="toggles"><button class="chip" id="duoTry">🦦👁 Pune-i doar pe ei doi</button><button class="chip" id="umbDuoBtn" aria-pressed="true">Se joacă împreună</button><button class="chip" id="ochiMainBtn" aria-pressed="false">👁 Ochiul principal (mare, sus)</button><button class="chip" id="umbMorphBtn" aria-pressed="false">🔄 Din când în când cineva se transformă</button><button class="chip" id="ochiSpBtn" aria-pressed="true">✨ Ochiul vrăjește</button><button class="chip" id="ochiSpTry">🪄 Vrăjește acum</button></div>
   <p class="note">Ochiul nu-și ia privirea de la vidră: când trece pe lângă el clipește de două ori și își întinde tentaculele după ea, iar când vidra zboară drept spre el, se ferește și apoi o urmărește. <b>Ochiul principal</b> stă sus, mare, și se uită pe rând la toți cei care trec. <b>Transformări</b>: la 25–50 s o creatură devine alta.</p>
   </div>
   <h3 id="jcCe">💡 Ce face fiecare <small class="sub">și ce se întâmplă când îl atingi</small></h3>
@@ -1248,7 +1248,7 @@ const DEFAULTS={scene:'cer',theme:'lactee',density:1,starSize:1,brightness:1,war
   style:'none',videoId:'',vPack:'',vOverlay:'none',vFit:'cover',vXfade:1.5,vSmooth:true,
   umbre:'off',umbreN:'putine',umbreAuto:true,umbreSet:[],umbSz:'normale',umbSurp:true,penOn:true,penBrush:'neon',penCol:'curcubeu',penSym:'off',penLife:'stinge',penLantern:true,chCast:'mix',chSync:'coregrafie',rama:'off',ramaPos:'auto',ramaK:1,ramaFit:true,ramaMat:'',ramaDrap:'rosu',ramaDet:true,ramaLum:.8,ramaSoft:.5,ramaXY:[.5,.35],dj:false,djPulse:'subtil',djPhrase:64,djChange:'tema',djDrop:true,amb:'off',ambK:.8,ambCam:[.3,.3,.7,.7],trans:'cerneala',brPulse:false,dayPal:false,depthFx:false,peaks:false,
   fOn:false,fW:1,fH:1,fX:.5,fY:.5,fRot:0,fZoom:1,fShape:'rect',fFeather:0,fFlip:false,fOff:[0,0,0,0,0,0,0,0],fLive:'off',fDeco:'off',fDeco2:'off',
-  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,mdFavOnly:false,mdOver:0,fReact:true,fReactK:1,fMove:'off',avOff:0,umbOut:false,fRx:{},umbReact:true,umbK:1,umbEcho:true,umbCount:{},genStyle:'house',genVol:.7,umbReinc:false,ochiMain:false,umbMorph:false,umbDuo:true,fLocuit:true,fSparge:true};
+  trails:0,seeds:{},seedFav:{},mdFav:[],mdLast:'',mdAuto:true,mdFavOnly:false,mdOver:0,fReact:true,fReactK:1,fMove:'off',avOff:0,umbOut:false,fRx:{},umbReact:true,umbK:1,umbEcho:true,umbCount:{},genStyle:'house',genVol:.7,umbReinc:false,ochiSpells:true,ochiMain:false,umbMorph:false,umbDuo:true,fLocuit:true,fSparge:true};
 const FRAME_KEYS=['fOn','fW','fH','fX','fY','fRot','fZoom','fShape','fFeather','fFlip','fOff','fLive','fDeco','fDeco2'];
 /* ce ține de o zonă (imagine + încadrare); restul (sunet, respirație, stingere…) e comun */
 const ZONE_KEYS=['scene','theme','density','starSize','brightness','warm','twinkle','clouds','speed','depth','reverse',
@@ -16252,6 +16252,152 @@ UBX_W.ochi=function(o,a0){if(!ochiReady())return;x.globalCompositeOperation='lig
     x.strokeStyle='rgba(215,200,255,.95)';x.lineWidth=Math.max(1,hh*.06);x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
     x.lineWidth=Math.max(.7,hh*.025);x.strokeStyle='rgba(190,220,255,.8)';x.beginPath();for(let i=2;i<n-1;i+=2){const p=pts[i];x.moveTo(p[0],p[1]);x.lineTo(p[0]+(i-n/2)*hw*.004,p[1]+hh*.22*lid);}x.stroke();}
   x.restore();x.restore();};}
+
+
+
+/* ================= v64 · Ochiul viu + vrăji =================
+   - genele pictate se mișcă: o plasă deformabilă peste pictură; genele se leagănă, rămân în urmă când ochiul se mișcă,
+     se zbârlesc la surpriză și pe bas, iar cele de sus coboară puțin la clipit
+   - pictura nu se mai rupe între ochi și tentacule (totul în aceeași transformare)
+   - pleoape noi: piele cu luciu, umbră pe albul ochiului, gene care se întorc în jos când se închide; pleoapa de jos urcă la „zâmbet”
+   - expresii: surprins (larg, gene zbârlite), fericit (zâmbet din pleoapa de jos), concentrat (mijit înainte de vrajă), plictisit, înclinare spre ce privește
+   - vidra și ceilalți trec prin fața ochiului
+   - vrăji variate: bulă, fulger, micșorare, hipnoză, cerc runic (transformă), novă; și la transformări/reîncarnare */
+function ochiSm(v){v=v<0?0:v>1?1:v;return v*v*(3-2*v);}
+function ochiTri(img,s0,s1,s2,d0,d1,d2){const den=(s1[0]-s0[0])*(s2[1]-s0[1])-(s2[0]-s0[0])*(s1[1]-s0[1]);if(Math.abs(den)<1e-6)return;
+  const a=((d1[0]-d0[0])*(s2[1]-s0[1])-(d2[0]-d0[0])*(s1[1]-s0[1]))/den,b=((d1[1]-d0[1])*(s2[1]-s0[1])-(d2[1]-d0[1])*(s1[1]-s0[1]))/den,
+    c=((d2[0]-d0[0])*(s1[0]-s0[0])-(d1[0]-d0[0])*(s2[0]-s0[0]))/den,d=((d2[1]-d0[1])*(s1[0]-s0[0])-(d1[1]-d0[1])*(s2[0]-s0[0]))/den;
+  const mx=(d0[0]+d1[0]+d2[0])/3,my=(d0[1]+d1[1]+d2[1])/3,ex=p=>{const dx=p[0]-mx,dy=p[1]-my,l=Math.hypot(dx,dy)||1;return[p[0]+dx/l*.6,p[1]+dy/l*.6];},e0=ex(d0),e1=ex(d1),e2=ex(d2);
+  const sx0=Math.max(0,Math.floor(Math.min(s0[0],s1[0],s2[0])-2)),sy0=Math.max(0,Math.floor(Math.min(s0[1],s1[1],s2[1])-2)),sx1=Math.min(img.naturalWidth,Math.ceil(Math.max(s0[0],s1[0],s2[0])+2)),sy1=Math.min(img.naturalHeight,Math.ceil(Math.max(s0[1],s1[1],s2[1])+2));
+  if(sx1<=sx0||sy1<=sy0)return;
+  x.save();x.beginPath();x.moveTo(e0[0],e0[1]);x.lineTo(e1[0],e1[1]);x.lineTo(e2[0],e2[1]);x.closePath();x.clip();
+  x.transform(a,b,c,d,d0[0]-a*s0[0]-c*s0[1],d0[1]-b*s0[0]-d*s0[1]);x.drawImage(img,sx0,sy0,sx1-sx0,sy1-sy0,sx0,sy0,sx1-sx0,sy1-sy0);x.restore();}
+const OCHI_GX=[20,95,170,245,320,400,475,550,625,700],OCHI_GY=[0,70,140,210,280,350,420,469];
+function ochiDisp(o,px,py,P){const G=OCHI_G,dx=px-G.cx,dy=py-G.cy,e=Math.sqrt((dx/G.hw)**2+(dy/G.hh)**2);
+  let w=ochiSm((e-1.08)/.55)*ochiSm((G.ty-py)/70);if(w<=0)return[0,0];const r=Math.min(1.7,e-1),a=Math.atan2(dy,dx);
+  const rad=(Math.sin(P.T*1.9+a*5+P.ph)*5+Math.sin(P.T*3.1-a*3)*2.5+P.fl*20)*w*r,tan=Math.sin(P.T*1.3+a*3+P.ph*2)*6*w*r;
+  return[Math.cos(a)*rad-Math.sin(a)*tan+P.ix*w*r,Math.sin(a)*rad+Math.cos(a)*tan+P.iy*w*r+(dy<0?P.dip*w*12:0)];}
+function ochiLensY(hw,hh,X){const R=(hw*hw+hh*hh)/(2*hh);return(R-hh)-Math.sqrt(Math.max(0,R*R-X*X));}
+UBX_W.ochi=function(o,a0){if(!ochiReady())return;x.globalCompositeOperation='lighter';u53Glow(o.x,o.y,o.h*1.4,'rgba(120,150,255,'+(a0*(.15+.25*(o.wide||0)))+')','rgba(120,90,220,0)');};
+{const _v63=UBX_FX.ochi;UBX_FX.ochi=function(o,h,a0,light,c){if(!ochiReady())return _v63.apply(this,arguments);
+  const G=OCHI_G,B=OCHI_B,I=OCHI_I,k=h*.5/G.hw,m=umbM(o),wide=o.wide||0,bw=B.naturalWidth,bh=B.naturalHeight;
+  const br=1+.025*Math.sin(o.tt*1.6),sqy=1+.07*wide-.05*(o.lidT>0?1:0),tilt=clamp((o.ex||0)*.14,-.16,.16)+Math.sin(o.tt*.7)*.03;
+  x.save();x.globalCompositeOperation='source-over';x.globalAlpha=a0;x.rotate(tilt);x.scale(br,br*sqy);
+  /* 1. tentaculele (în spate) */
+  const len=bh-G.ty,st=10,en=.8+.6*(m.en||0),r=o.reach||0,rx=(o.rax||0),ry=o.ray||0;
+  for(let y=G.ty-2;y<bh;y+=st){const f=Math.max(0,(y-G.ty)/len),amp=Math.pow(f,1.25)*h*.22*en*(1+.6*wide),
+      dx=Math.sin(o.tt*1.25+f*5.2+(o.ph||0))*amp+Math.sin(o.tt*2.1+f*9)*amp*.25+r*rx*o.dir*Math.pow(f,1.5)*h*.9-(o.vx||0)*o.dir*.05*f*f,
+      dy=r*clamp(ry,-1,1)*Math.pow(f,1.6)*h*.25-(o.vy||0)*.03*f*f;
+    const sh=Math.min(st+1,bh-y);x.drawImage(B,0,y,bw,sh,-G.cx*k+dx,(y-G.cy)*k+dy,bw*k,sh*k);}
+  /* 2. capul cu genele, pe plasă deformabilă */
+  const vl=clamp((o.vx||0)*o.dir/H*2.2,-1,1),vv=clamp((o.vy||0)/H*2.2,-1,1),P={T:o.tt,ph:o.ph||0,fl:wide*.9+(m.kick||0)*.5+(o.cast&&o.cast.t>.5&&o.cast.t<1.2?.7:0),ix:-vl*16,iy:-vv*16,dip:(o.lid||0)};
+  const V=OCHI_GY.map(py=>OCHI_GX.map(px=>{const d=ochiDisp(o,px,py,P);return[(px+d[0]-G.cx)*k,(py+d[1]-G.cy)*k];}));
+  for(let j=0;j<OCHI_GY.length-1;j++)for(let i=0;i<OCHI_GX.length-1;i++){const s00=[OCHI_GX[i],OCHI_GY[j]],s10=[OCHI_GX[i+1],OCHI_GY[j]],s01=[OCHI_GX[i],OCHI_GY[j+1]],s11=[OCHI_GX[i+1],OCHI_GY[j+1]];
+    ochiTri(B,s00,s10,s11,V[j][i],V[j][i+1],V[j+1][i+1]);ochiTri(B,s00,s11,s01,V[j][i],V[j+1][i+1],V[j+1][i]);}
+  /* 3. irisul și pupila */
+  const hw=G.hw*k,hh=G.hh*k;x.save();ochiLens(k);x.clip();
+  const ix=(o.ex||0)*o.dir*hw*.42,iy=(o.ey||0)*hh*.38,iw=I.naturalWidth*k;x.drawImage(I,ix-iw/2,iy-iw/2,iw,iw);
+  const pr=G.rp*k*clamp(o.pup||1,.5,1.9),pg=x.createRadialGradient(ix,iy,0,ix,iy,pr*1.12);pg.addColorStop(0,'rgba(2,2,8,1)');pg.addColorStop(.84,'rgba(4,4,14,1)');pg.addColorStop(1,'rgba(4,4,14,0)');
+  x.fillStyle=pg;x.beginPath();x.arc(ix,iy,pr*1.12,0,TAU);x.fill();
+  x.globalCompositeOperation='lighter';x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.arc(ix+pr*.55,iy-pr*.6,Math.max(1,pr*.22),0,TAU);x.fill();
+  const cg=o.cast?o.cast.col:null,cgl=o.cast?Math.sin(Math.min(1,o.cast.t/1.4)*Math.PI):0;
+  if(cg||light){const gl=cg?.25+.6*cgl:.1+.3*(m.kick||0);x.globalAlpha=a0*gl;const rg=x.createRadialGradient(ix,iy,pr,ix,iy,G.ri*k);rg.addColorStop(0,'rgba('+(cg||'140,230,255')+',1)');rg.addColorStop(1,'rgba('+(cg||'160,120,255')+',0)');x.fillStyle=rg;x.beginPath();x.arc(ix,iy,G.ri*k,0,TAU);x.fill();x.globalAlpha=a0;}
+  x.globalCompositeOperation='source-over';
+  /* 4. pleoapele */
+  let Lu=clamp((o.lid||0)+(o.focus||0)*.32,0,1),Ll=clamp((o.happy||0)*.42+(o.focus||0)*.2,0,1);if(Lu+Ll>1){const q=Lu+Ll;Lu/=q;Ll/=q;}
+  const N=26,up=[],lo=[];for(let i=0;i<=N;i++){const X=(i/N*2-1)*hw*1.02,t=ochiLensY(hw,hh,Math.min(Math.abs(X),hw)),b=-t;up.push([X,t+(b-t)*Lu]);lo.push([X,b-(b-t)*Ll]);}
+  if(Lu>.01){const ey=up[N>>1][1];
+    const sg=x.createLinearGradient(0,ey,0,ey+hh*.3);sg.addColorStop(0,'rgba(20,10,60,.38)');sg.addColorStop(1,'rgba(20,10,60,0)');x.fillStyle=sg;x.fillRect(-hw,ey,hw*2,hh*.3);
+    x.save();x.beginPath();x.moveTo(-hw*1.1,-hh*1.4);x.lineTo(hw*1.1,-hh*1.4);for(let i=N;i>=0;i--)x.lineTo(up[i][0],up[i][1]);x.closePath();x.clip();
+    /* pielea de deasupra alunecă în jos: aceeași textură pictată, apoi umbrită */
+    const sy0=G.cy-G.hh*2.05,sh0=G.hh*.95;x.fillStyle='rgb(18,22,58)';x.fillRect(-hw*1.1,-hh*1.4,hw*2.2,ey+hh*1.4+2);
+    x.drawImage(B,G.cx-G.hw*1.05,sy0,G.hw*2.1,sh0,-hw*1.05,-hh*1.4,hw*2.1,ey+hh*1.4+hh*.06);
+    const lg=x.createLinearGradient(0,-hh,0,ey);lg.addColorStop(0,'rgba(10,12,40,.55)');lg.addColorStop(.6,'rgba(30,40,110,.35)');lg.addColorStop(.93,'rgba(70,110,200,.15)');lg.addColorStop(1,'rgba(8,10,30,.55)');x.fillStyle=lg;x.fillRect(-hw*1.1,-hh*1.4,hw*2.2,ey+hh*1.4+2);
+    x.globalCompositeOperation='lighter';const sh=x.createLinearGradient(-hw,0,hw,0),sp=(Math.sin(o.tt*.6)+1)/2;sh.addColorStop(0,'rgba(120,200,255,0)');sh.addColorStop(clamp(sp-.15,0,1),'rgba(120,200,255,0)');sh.addColorStop(sp,'rgba(140,210,255,.18)');sh.addColorStop(clamp(sp+.15,0,1),'rgba(120,200,255,0)');sh.addColorStop(1,'rgba(120,200,255,0)');x.fillStyle=sh;x.fillRect(-hw*1.1,-hh*1.4,hw*2.2,ey+hh*1.4);
+    x.globalCompositeOperation='source-over';x.restore();
+    x.globalCompositeOperation='lighter';x.strokeStyle='rgba(150,200,255,.22)';x.lineWidth=Math.max(1,hh*.1);x.beginPath();up.forEach((p,i)=>i?x.lineTo(p[0],p[1]-hh*.08):x.moveTo(p[0],p[1]-hh*.08));x.stroke();x.globalCompositeOperation='source-over';}
+  if(Ll>.01){const ly=lo[N>>1][1];x.save();x.beginPath();x.moveTo(-hw*1.1,hh*1.4);x.lineTo(hw*1.1,hh*1.4);for(let i=N;i>=0;i--)x.lineTo(lo[i][0],lo[i][1]);x.closePath();x.clip();
+    x.fillStyle='rgb(18,22,58)';x.fillRect(-hw*1.1,ly-2,hw*2.2,hh*1.4-ly+2);x.drawImage(B,G.cx-G.hw*1.05,G.cy+G.hh*1.05,G.hw*2.1,G.hh*.8,-hw*1.05,ly-hh*.04,hw*2.1,hh*1.4-ly);
+    const lg=x.createLinearGradient(0,ly,0,hh);lg.addColorStop(0,'rgba(8,10,30,.5)');lg.addColorStop(.2,'rgba(40,60,140,.2)');lg.addColorStop(1,'rgba(10,12,40,.45)');x.fillStyle=lg;x.fillRect(-hw*1.1,ly-2,hw*2.2,hh*1.4-ly+2);x.restore();}
+  x.restore();
+  /* marginile pleoapelor și genele (în afara tăieturii, ca să iasă din ochi) */
+  x.globalCompositeOperation='lighter';x.lineCap='round';
+  if(Lu>.04){const al=a0*Math.min(1,Lu*3);x.globalCompositeOperation='source-over';x.strokeStyle='rgba(8,10,32,'+al*.75+')';x.lineWidth=Math.max(1,hh*.05);x.beginPath();up.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();x.globalCompositeOperation='lighter';
+    x.lineWidth=Math.max(.8,hh*.03);for(let i=2;i<N-1;i++){const p=up[i],t=i/N*2-1,sw=Math.sin(o.tt*2+i)*hh*.04,lx=p[0]+t*hw*.12+sw,ly=p[1]+hh*(.42*Lu-.2)*(1-Math.abs(t)*.4);
+      x.strokeStyle=i%2?'rgba(150,220,255,'+al*.8+')':'rgba(200,170,255,'+al*.8+')';x.beginPath();x.moveTo(p[0],p[1]);x.quadraticCurveTo(p[0]+t*hw*.05,p[1]+(ly-p[1])*.4,lx,ly);x.stroke();}}
+  if(Ll>.04){const al=a0*Math.min(1,Ll*3);x.globalCompositeOperation='source-over';x.strokeStyle='rgba(8,10,32,'+al*.6+')';x.lineWidth=Math.max(1,hh*.04);x.beginPath();lo.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();}
+  x.lineCap='butt';x.restore();};}
+
+/* ---------- expresii ---------- */
+{const _up=umbUpdate;umbUpdate=function(U,o,dt,L,T,beat){const r=_up.apply(this,arguments);if(o.id==='ochi'&&!o.fo){
+  o.wide=Math.max(0,(o.wide||0)-dt*.9);o.happy=Math.max(0,(o.happy||0)-dt*.4);
+  const c=o.cast;o.focus=c&&c.t<.55?ochiSm(c.t/.3):Math.max(0,(o.focus||0)-dt*3);
+  if(o.dodge>.8)o.wide=1;if(o.blQ&&o.blQ.length&&(o.reach||0)>.95)o.happy=1;
+  if(o.away>2.5)o.wasAway=1;else if(o.wasAway&&!o.away){o.wasAway=0;o.wide=.9;}
+  if(o.wide>.3)o.pup=Math.min(o.pup||1,1-.35*o.wide+.0001)||o.pup;}return r;};}
+/* ---------- personajele trec prin fața ochiului ---------- */
+{const _ud=umbDraw;umbDraw=function(zn){const U=zn&&zn.umb;if(U&&U.list.length>1){const e=U.list.filter(o=>o.id==='ochi');if(e.length&&U.list[0]!==e[0])U.list=e.concat(U.list.filter(o=>o.id!=='ochi'));}return _ud.apply(this,arguments);};}
+
+/* ---------- vrăji ---------- */
+const SPELLS={bula:{c:'150,230,255',d:4.2},fulger:{c:'190,210,255',d:2},micsorare:{c:'255,220,140',d:2.4},hipnoza:{c:'230,140,255',d:3.4},runic:{c:'120,255,200',d:3},nova:{c:'255,170,90',d:3.2}};
+function spellCast(U,kind,src,tgt){if(!tgt)return;const sp=SPELLS[kind];(U.spells||(U.spells=[])).push({k:kind,t:0,d:sp.d,c:sp.c,src:src,tgt:tgt,x:tgt.x,y:tgt.y,h:tgt.h,seed:Math.random()*100,done:{}});
+  if(src){src.cast={t:0,col:sp.c,k:kind};src.reach=1;const lx=(tgt.x-src.x)/(src.h||1),ly=(tgt.y-src.y)/(src.h||1),ll=Math.hypot(lx,ly)||1;src.rax=lx/ll*Math.min(1.4,ll*.5);src.ray=ly/ll*Math.min(1.4,ll*.5);}}
+function spellFx(U,kind,X,Y,h){(U.spells||(U.spells=[])).push({k:kind,t:.6,d:SPELLS[kind].d,c:SPELLS[kind].c,src:null,tgt:null,x:X,y:Y,h:h,seed:Math.random()*100,done:{}});}
+function spBolt(x0,y0,x1,y1,seed,amp){const n=9,pts=[[x0,y0]];for(let i=1;i<n;i++){const f=i/n,j=leHash(i,seed|0)-.5;pts.push([x0+(x1-x0)*f-(y1-y0)*j*amp,y0+(y1-y0)*f+(x1-x0)*j*amp]);}pts.push([x1,y1]);return pts;}
+function spLine(P){x.beginPath();P.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();}
+function spellStep(U,dt,fade){const L=U.spells;if(!L||!L.length)return;x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='lighter';x.lineCap='round';x.lineJoin='round';
+  for(const s of L){s.t+=dt;const g=s.tgt&&!s.tgt.dead&&U.list.includes(s.tgt)?s.tgt:null;if(g){s.x=g.x;s.y=g.y;s.h=g.h0s||g.h;}
+    const e=s.src,ex=e?e.x+(e.ex||0)*e.dir*e.h*.2:s.x,ey=e?e.y+(e.ey||0)*e.h*.12:s.y,t=s.t,h=s.h,c=s.c,A=fade;
+    if(e&&e.cast&&e.cast.k===s.k){e.cast.t=t;if(t>1.6)e.cast=null;}
+    const beam=(k)=>{/* firul de vrajă de la ochi spre țintă */if(!e||t>1.1)return;const f=clamp((t-.35)/.35,0,1);if(f<=0)return;x.globalAlpha=A*(1-clamp((t-.8)/.3,0,1));x.strokeStyle='rgba('+c+',.9)';x.lineWidth=Math.max(1.5,h*.04);
+      const X=ex+(s.x-ex)*f,Y=ey+(s.y-ey)*f;x.beginPath();x.moveTo(ex,ey);x.quadraticCurveTo((ex+X)/2,(ey+Y)/2-h*.6,X,Y);x.stroke();x.lineWidth=Math.max(1,h*.012);x.strokeStyle='rgba(255,255,255,.9)';x.stroke();};
+    if(s.k==='bula'){beam();if(t>.7){const T=t-.7,R=h*(.75+.05*Math.sin(T*6)),pop=s.d-.7-.25;
+        if(g&&T<pop){g.y-=H*.035*dt;}
+        if(T<pop){const a=A*Math.min(1,T*3);x.globalAlpha=a*.85;for(let i=0;i<3;i++){x.strokeStyle='hsla('+((T*120+i*120)%360)+',90%,75%,.8)';x.lineWidth=Math.max(1,h*.03);x.beginPath();x.arc(s.x,s.y,R*(1-i*.015),i*2+T,i*2+T+4.2);x.stroke();}
+          const gg=x.createRadialGradient(s.x-R*.35,s.y-R*.4,0,s.x,s.y,R);gg.addColorStop(0,'rgba(255,255,255,.35)');gg.addColorStop(.25,'rgba(200,240,255,.06)');gg.addColorStop(.92,'rgba(160,220,255,.08)');gg.addColorStop(1,'rgba(200,240,255,.3)');x.fillStyle=gg;x.beginPath();x.arc(s.x,s.y,R,0,TAU);x.fill();}
+        else{const f=(T-pop)/.6;if(f<1){x.globalAlpha=A*(1-f);x.strokeStyle='rgba(220,245,255,.9)';x.lineWidth=Math.max(1,h*.03*(1-f));x.beginPath();x.arc(s.x,s.y,R*(1+f*.8),0,TAU);x.stroke();
+          for(let i=0;i<14;i++){const a=i/14*TAU+s.seed,d=R*(1+f*1.6);x.fillStyle='rgba(200,240,255,.9)';x.fillRect(s.x+Math.cos(a)*d-1.5,s.y+Math.sin(a)*d+f*f*h*.5-1.5,3,3);}}}}}
+    else if(s.k==='fulger'){if(e&&t<.9&&Math.floor(t*22)%3!==0){x.globalAlpha=A;for(let b=0;b<3;b++){const P=spBolt(ex,ey,s.x,s.y,Math.floor(t*22)*7+b*31+s.seed,.18);
+          x.strokeStyle='rgba('+c+',.55)';x.lineWidth=Math.max(2,h*.07);spLine(P);x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=Math.max(1,h*.018);spLine(P);}}
+      if(t>.5&&t<s.d){const f=(t-.5)/(s.d-.5);if(g){g.x+=(Math.random()-.5)*h*.06*(1-f);g.y+=(Math.random()-.5)*h*.06*(1-f);}
+        x.globalAlpha=A*(1-f);const gg=x.createRadialGradient(s.x,s.y,0,s.x,s.y,h*1.2);gg.addColorStop(0,'rgba(255,255,255,'+(.7*(1-f))+')');gg.addColorStop(1,'rgba('+c+',0)');x.fillStyle=gg;x.fillRect(s.x-h*1.2,s.y-h*1.2,h*2.4,h*2.4);
+        x.strokeStyle='rgba('+c+',.9)';x.lineWidth=Math.max(1,h*.015);for(let b=0;b<4;b++){const a=leHash(Math.floor(t*14),b+9)*TAU,P=spBolt(s.x+Math.cos(a)*h*.3,s.y+Math.sin(a)*h*.3,s.x+Math.cos(a+1)*h*.8,s.y+Math.sin(a+1)*h*.8,Math.floor(t*14)+b,.3);spLine(P);}}}
+    else if(s.k==='micsorare'){beam();if(g){if(g.h0s==null)g.h0s=g.h;const T=t-.7,b=g.h0s;let kk=1;
+        if(T>0){kk=T<.6?1-.55*ochiSm(T/.6):T<1.1?.45:T<1.35?.45+.9*ochiSm((T-1.1)/.25):T<1.7?1.35-.35*ochiSm((T-1.35)/.35):1;}g.h=b*kk;if(t>=s.d-.05){g.h=b;delete g.h0s;}}
+      if(t>.7){const T=t-.7;x.globalAlpha=A*clamp(1-(T-1.4)/.3,0,1);for(let i=0;i<18;i++){const a=i/18*TAU+T*5,d=h*(1.1-.5*Math.sin(Math.min(1,T/1.4)*Math.PI))*(1+.1*Math.sin(i*3));
+          x.fillStyle=i%2?'rgba(255,230,160,.95)':'rgba(255,255,255,.95)';const sz=Math.max(2,h*.035);x.fillRect(s.x+Math.cos(a)*d-sz/2,s.y+Math.sin(a)*d*.8-sz/2,sz,sz);}
+        if(T>1.1&&T<1.6){const f=(T-1.1)/.5;x.globalAlpha=A*(1-f);x.strokeStyle='rgba(255,230,160,.9)';x.lineWidth=Math.max(1,h*.04*(1-f));for(let i=0;i<8;i++){const a=i/8*TAU;x.beginPath();x.moveTo(s.x+Math.cos(a)*h*.4,s.y+Math.sin(a)*h*.4);x.lineTo(s.x+Math.cos(a)*h*(.6+f*1.2),s.y+Math.sin(a)*h*(.6+f*1.2));x.stroke();}}}}
+    else if(s.k==='hipnoza'){if(e){for(let i=0;i<7;i++){const f=((t*.9-i*.12)%1+1)%1;if(t-i*.12<0||t>s.d-.6)continue;const X=ex+(s.x-ex)*f,Y=ey+(s.y-ey)*f,R=h*(.15+.5*f);
+          x.globalAlpha=A*Math.sin(f*Math.PI)*.8;x.strokeStyle=i%2?'rgba(230,140,255,.9)':'rgba(140,220,255,.9)';x.lineWidth=Math.max(1,h*.025);x.beginPath();x.ellipse(X,Y,R,R*.55,Math.atan2(s.y-ey,s.x-ex)+Math.PI/2,0,TAU);x.stroke();}}
+      if(t>.6){const T=t-.6,f=Math.min(1,T*2)*clamp((s.d-t)/.5,0,1);if(g){g.x+=Math.cos(T*5)*h*.9*dt*f;g.y+=Math.sin(T*5)*h*.9*dt*f;}
+        x.globalAlpha=A*f*.85;x.strokeStyle='rgba(230,140,255,.9)';x.lineWidth=Math.max(1,h*.02);x.beginPath();for(let i=0;i<60;i++){const a=i*.35-T*6,d=h*.02*i;i?x.lineTo(s.x+Math.cos(a)*d,s.y-h*.9+Math.sin(a)*d*.4):x.moveTo(s.x,s.y-h*.9);}x.stroke();}}
+    else if(s.k==='runic'){beam();const T=t-.5;if(T>0){const f=clamp(T/.5,0,1)*clamp((s.d-t)/.5,0,1),R=h*1.1;x.globalAlpha=A*f;x.save();x.translate(s.x,s.y+h*.45);x.scale(1,.38);
+        x.strokeStyle='rgba(120,255,200,.95)';x.lineWidth=Math.max(1,h*.03);x.beginPath();x.arc(0,0,R,0,TAU);x.stroke();x.beginPath();x.arc(0,0,R*.78,0,TAU);x.stroke();
+        x.save();x.rotate(T*1.6);for(let i=0;i<24;i++){const a=i/24*TAU;x.beginPath();x.moveTo(Math.cos(a)*R*.8,Math.sin(a)*R*.8);x.lineTo(Math.cos(a)*R*(i%3?.9:.98),Math.sin(a)*R*(i%3?.9:.98));x.stroke();}x.restore();
+        x.save();x.rotate(-T*.9);x.beginPath();for(let i=0;i<7;i++){const a=i*TAU*3/7;i?x.lineTo(Math.cos(a)*R*.72,Math.sin(a)*R*.72):x.moveTo(Math.cos(a)*R*.72,Math.sin(a)*R*.72);}x.closePath();x.stroke();x.restore();x.restore();
+        const cg=x.createLinearGradient(0,s.y+h*.45,0,s.y-h*1.6);cg.addColorStop(0,'rgba(120,255,200,'+(.35*f)+')');cg.addColorStop(1,'rgba(120,255,200,0)');x.fillStyle=cg;x.fillRect(s.x-R*.8,s.y-h*1.6,R*1.6,h*2.05);
+        if(T>1.1&&!s.done.m&&g){s.done.m=1;try{morphOne(U,g,'nova');}catch(_){}}}}
+    else if(s.k==='nova'){beam();const T=t-.4;if(T>0){const f=Math.min(1,T/.5);for(let i=0;i<12;i++){const a=i/12*TAU+s.seed,d=h*2.2*(1-f);x.globalAlpha=A*(T<.5?1:0);x.strokeStyle='rgba(255,200,120,.9)';x.lineWidth=Math.max(1,h*.02);
+          x.beginPath();x.moveTo(s.x+Math.cos(a)*d,s.y+Math.sin(a)*d);x.lineTo(s.x+Math.cos(a)*(d+h*.5),s.y+Math.sin(a)*(d+h*.5));x.stroke();}
+        if(T>.5){const q=(T-.5)/(s.d-.9);if(q<1){x.globalAlpha=A*(1-q);x.strokeStyle='rgba(255,190,110,.9)';x.lineWidth=Math.max(1,h*.05*(1-q));x.beginPath();x.arc(s.x,s.y,h*(.3+q*2.2),0,TAU);x.stroke();
+          const gg=x.createRadialGradient(s.x,s.y,0,s.x,s.y,h*1.4);gg.addColorStop(0,'rgba(255,240,200,'+(.8*(1-q)**2)+')');gg.addColorStop(.4,'rgba(255,150,80,'+(.35*(1-q))+')');gg.addColorStop(1,'rgba(255,120,60,0)');x.fillStyle=gg;x.fillRect(s.x-h*1.4,s.y-h*1.4,h*2.8,h*2.8);
+          for(let i=0;i<10;i++){const a=i/10*TAU+s.seed*2;x.globalAlpha=A*(1-q)*.8;x.strokeStyle='rgba(255,230,170,.9)';x.lineWidth=Math.max(1,h*.015);x.beginPath();x.moveTo(s.x,s.y);x.lineTo(s.x+Math.cos(a)*h*(.5+1.6*q),s.y+Math.sin(a)*h*(.5+1.6*q));x.stroke();}}}}}}
+  x.restore();U.spells=L.filter(s=>{if(s.t>=s.d){if(s.k==='micsorare'&&s.tgt&&s.tgt.h0s!=null){s.tgt.h=s.tgt.h0s;delete s.tgt.h0s;}return false;}return true;});}
+/* transformă o creatură anume (folosit de cercul runic), cu o vrajă de efect */
+function morphOne(U,o,fx){if(!o||o.fo||UMB_CAT[o.id].t!=='wander'||(o.id==='ochi'))return;const pool=reChain().concat(['manta','fum','molie_r','meduze','duh','zana']).filter(i=>UMB_CAT[i]&&UMB_CAT[i].t==='wander'&&i!==o.id&&i!=='ochi');if(!pool.length)return;
+  const id=pool[Math.floor(Math.random()*pool.length)],L=umbLedge(),n=umbNew(id,L,0,1);o.reDiss=1;o.fo=.001;for(const q of U.list)q.reNew=0;n.x=o.x;n.y=o.y;n.tx=n.x;n.ty=n.y;if(UBX_INIT[id])UBX_INIT[id](n,L);n.fa=-1.3;n.reNew=1;n.morph=1;U.list.push(n);
+  if(fx)spellFx(U,fx,o.x,o.y,o.h);if(!S.umbReinc)RE.ps.length=RE.ps.length;}
+/* ochiul vrăjește pe cine privește; transformările și reîncarnarea primesc și ele o vrajă */
+{const _ud=umbDraw;umbDraw=function(zn,t,dt,sp){const r=_ud.apply(this,arguments);const U=zn.umb;if(!U||!umbOn())return r;const d=Math.min(.1,S.paused?0:dt||0);
+  try{const e=duoEye(U);if(e&&S.ochiSpells!==false&&!(e.fa<1)){e.spT=(e.spT==null?UMB_RND(6,10):e.spT)-d;
+      if(e.spT<=0){e.spT=UMB_RND(12,24);const v=duoOtter(U),tg=(S.ochiMain&&e.look&&!e.look.fo?e.look:null)||(v&&duoOn(v)?v:null)||U.list.find(q=>q!==e&&!q.fo&&q.x>0&&q.x<W);
+        if(tg&&Math.hypot(tg.x-e.x,tg.y-e.y)<W*.75){let ks=Object.keys(SPELLS);if(tg.id==='vidra'&&S.umbDuo!==false&&!S.ochiMain||UMB_CAT[tg.id].t!=='wander')ks=ks.filter(q=>q!=='runic');spellCast(U,ks[Math.floor(Math.random()*ks.length)],e,tg);}}}
+    for(const o of U.list){if(o.reNew&&!o.spFx&&o.fa<-1){o.spFx=1;spellFx(U,['runic','nova','fulger','bula'][Math.floor(Math.random()*4)],o.x,o.y,o.h);}}
+    spellStep(U,d,1-Math.min(1,sp||0));}catch(err){}return r;};}
+{const b=$('ochiSpBtn');if(b)b.onclick=()=>{S.ochiSpells=S.ochiSpells===false;b.setAttribute('aria-pressed',String(S.ochiSpells!==false));saveSoon();wake();
+  toast(S.ochiSpells!==false?'Ochiul vrăjește din când în când pe cine privește: bulă, fulger, micșorare, hipnoză, cerc runic care transformă, novă.':'Ochiul nu mai vrăjește.',4200);};
+ b&&b.setAttribute('aria-pressed',String(S.ochiSpells!==false));}
+{const b=$('ochiSpTry');if(b)b.onclick=()=>{for(const z of zones){const U=z.umb;if(!U)continue;const e=duoEye(U);if(e)e.spT=0;}try{closePanels();}catch(e){}wake();};}
 </script>
 </body>
 </html>
