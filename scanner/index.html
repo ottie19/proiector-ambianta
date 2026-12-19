@@ -94,10 +94,12 @@ button{cursor:pointer;border:0;background:none}
 .tile .pv.split::after{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:2px dashed var(--accent)}
 .tile .n{font-size:12px;color:var(--dim);text-align:center}
 #empty{padding:40px 20px;text-align:center;color:var(--dim)}
-#review footer{border-top:1px solid var(--line);padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:var(--panel)}
+#review footer{border-top:1px solid var(--line);padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);display:grid;grid-template-columns:repeat(2,1fr);gap:10px;background:var(--panel)}
 #review footer label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim)}
 #review footer select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 8px;color:var(--fg)}
 #review footer .primary{grid-column:1/-1}
+#ocrInfo{grid-column:1/-1;font-size:12px;color:var(--dim);text-align:center;min-height:15px}
+.tile .tx{position:absolute;right:5px;top:5px;background:var(--ok);color:#000;font-size:10px;font-weight:800;padding:2px 5px;border-radius:5px}
 
 /* ---------- modals ---------- */
 .modal{position:fixed;inset:0;z-index:20;background:#000d;display:none;align-items:center;justify-content:center;padding:20px}
@@ -206,6 +208,15 @@ button{cursor:pointer;border:0;background:none}
         <option value="large">Mare</option>
       </select>
     </label>
+    <label>Text căutabil (OCR)
+      <select id="selOcr">
+        <option value="ron+eng">Română + engleză</option>
+        <option value="ron">Română</option>
+        <option value="eng">Engleză</option>
+        <option value="off">Fără OCR</option>
+      </select>
+    </label>
+    <div id="ocrInfo"></div>
     <button id="btnExport" class="primary">Fă PDF</button>
   </footer>
 </section>
@@ -275,7 +286,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const DEFAULTS = {
   sens: 1, stableMs: 800, dedupe: true, sound: true, tapCapture: false,
   guide: {x: .06, y: .08, w: .88, h: .84},
-  edges: true, filter: 'color', split: false, quality: 'medium', title: 'Carte', auto: false
+  edges: true, ocrLang: 'ron+eng', filter: 'color', split: false, quality: 'medium', title: 'Carte', auto: false
 };
 const S = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('bookscan.settings') || '{}'));
 const saveS = () => localStorage.setItem('bookscan.settings', JSON.stringify(S));
@@ -898,6 +909,7 @@ function renderGrid() {
     num += S.split ? 2 : 1;
     tile.append(pv, n); grid.append(tile);
     tile.onclick = () => openViewer(i);
+    if (S.ocrLang !== 'off' && ocrFresh(p)) { const t = document.createElement('span'); t.className = 'tx'; t.textContent = 'TEXT'; pv.append(t); }
     const key = pvKey(p);
     if (pvCache.has(key)) pv.append(pvCache.get(key));
     else renderQueue = renderQueue.then(async () => {
@@ -911,7 +923,8 @@ function renderGrid() {
 function openReview() {
   $('#title').value = S.title;
   $('#selFilter').value = S.filter; $('#selSplit').value = S.split ? '1' : '0'; $('#selQuality').value = S.quality;
-  show('review'); stopLoop(); renderGrid();
+  $('#selOcr').value = S.ocrLang;
+  show('review'); stopLoop(); renderGrid(); updateOcrInfo(); ocrBackground();
 }
 $('#btnReview').onclick = openReview;
 $('#btnBack').onclick = () => { show('cam'); startLoop(); layoutGuide(); };
@@ -919,6 +932,7 @@ $('#title').oninput = e => { S.title = e.target.value; saveS(); updateTitle(); }
 $('#selFilter').onchange = e => { S.filter = e.target.value; saveS(); renderGrid(); };
 $('#selSplit').onchange = e => { S.split = e.target.value === '1'; saveS(); renderGrid(); };
 $('#selQuality').onchange = e => { S.quality = e.target.value; saveS(); };
+$('#selOcr').onchange = e => { S.ocrLang = e.target.value; saveS(); renderGrid(); updateOcrInfo(); ocrBackground(); };
 $('#btnClear').onclick = async () => {
   if (!pages.length) return;
   if (!await confirmBox('Document nou?', `Se șterg cele ${pages.length} pagini de pe telefon. Fă PDF-ul înainte, dacă ai nevoie de el.`, 'Șterge tot')) return;
@@ -1001,36 +1015,166 @@ $('#eOk').onclick = async () => {
 addEventListener('resize', () => { if (!$('#edgeLayer').hidden) layoutEdges(); });
 $('#vRight').onclick = () => move(1);
 
+
+/* ============================ OCR (tesseract.js, served from ./ocr) ============================
+   Each page is recognised once on a clean gray render of its final geometry (edges + rotation).
+   Result: lines of words with boxes normalised to that render, stored with the page, re-done only
+   if the language, the edges or the rotation change. */
+const OCR_BASE = new URL('ocr/', location.href).href;
+let ocrWorkerP = null, ocrWorkerLang = null, ocrLock = Promise.resolve(), ocrMsg = '', ocrBgOn = false;
+function loadScript(src) {
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('nu pot încărca ' + src)); document.head.append(s); });
+}
+function ocrKey(p) { return `${S.ocrLang}|${p.rot || 0}|${JSON.stringify(p.quad || 0)}`; }
+function ocrFresh(p) { return p.ocr && p.ocr.key === ocrKey(p); }
+function getOcrWorker() {
+  const langs = S.ocrLang;
+  if (ocrWorkerP && ocrWorkerLang === langs) return ocrWorkerP;
+  if (ocrWorkerP) { const old = ocrWorkerP; old.then(w => w.terminate()).catch(() => {}); }
+  ocrWorkerLang = langs;
+  ocrWorkerP = (async () => {
+    if (!window.Tesseract) await loadScript(OCR_BASE + 'tesseract.min.js');
+    ocrMsg = 'Pregătesc recunoașterea textului (prima dată durează puțin)…'; updateOcrInfo();
+    return Tesseract.createWorker(langs.split('+'), 1, {
+      workerPath: OCR_BASE + 'worker.min.js', corePath: OCR_BASE + 'core', langPath: OCR_BASE + 'lang',
+      logger: m => { if (m.status === 'recognizing text') ocrProgress(m.progress); },
+    });
+  })();
+  ocrWorkerP.catch(() => { ocrWorkerP = null; });
+  return ocrWorkerP;
+}
+let ocrProgressCb = null;
+function ocrProgress(v) { ocrProgressCb && ocrProgressCb(v); }
+function ocrPage(p) {
+  const run = ocrLock.then(async () => {
+    if (ocrFresh(p)) return p.ocr;
+    const key = ocrKey(p);
+    const worker = await getOcrWorker();
+    const [c] = await renderPage(p.blob, p.rot, 2400, 'gray', false, p.quad);
+    const {data} = await worker.recognize(c, {}, {blocks: true, text: false});
+    const W = c.width, H = c.height, lines = [];
+    for (const b of data.blocks || []) for (const par of b.paragraphs || []) for (const ln of par.lines || []) {
+      const words = (ln.words || []).filter(w => w.text && w.text.trim() && w.confidence > 15)
+        .map(w => [w.text.trim(), w.bbox.x0 / W, w.bbox.x1 / W]);
+      if (words.length) lines.push({y0: ln.bbox.y0 / H, y1: ln.bbox.y1 / H, words});
+    }
+    p.ocr = {key, lines};
+    if (pages.includes(p)) await idb.put(p);
+    return p.ocr;
+  });
+  ocrLock = run.catch(() => {});
+  return run;
+}
+function updateOcrInfo() {
+  const el = $('#ocrInfo'); if (!el) return;
+  if (S.ocrLang === 'off' || !pages.length) { el.textContent = ''; return; }
+  const done = pages.filter(ocrFresh).length;
+  el.textContent = done === pages.length ? `Text recunoscut pe toate cele ${done} pagini ✓`
+    : (ocrMsg || `Recunosc textul în fundal: ${done} din ${pages.length} pagini`);
+}
+async function ocrBackground() {
+  if (ocrBgOn || S.ocrLang === 'off') return;
+  ocrBgOn = true;
+  try {
+    while ($('#review').classList.contains('active') && S.ocrLang !== 'off') {
+      const p = pages.find(x => !ocrFresh(x)); if (!p) break;
+      await ocrPage(p); ocrMsg = '';
+      updateOcrInfo();
+      const tile = $('#grid').children[pages.indexOf(p)];
+      if (tile && !tile.querySelector('.tx')) { const t = document.createElement('span'); t.className = 'tx'; t.textContent = 'TEXT'; tile.querySelector('.pv').append(t); }
+    }
+  } catch (e) { console.error(e); ocrMsg = 'OCR indisponibil: ' + e.message; updateOcrInfo(); }
+  finally { ocrBgOn = false; }
+}
+// OCR lines (normalised to the whole page) -> lines for one output image (whole page or one half)
+function ocrForPart(ocr, part, nParts) {
+  if (!ocr) return null;
+  if (nParts === 1) return ocr.lines;
+  const lo = part * .5, out = [];
+  for (const ln of ocr.lines) {
+    const words = ln.words.filter(w => ((w[1] + w[2]) / 2 >= lo) === (part === 1) && (w[1] + w[2]) / 2 < lo + .5)
+      .map(([t, a, b]) => [t, Math.max(0, (a - lo) * 2), Math.min(1, (b - lo) * 2)]);
+    if (words.length) out.push({y0: ln.y0, y1: ln.y1, words});
+  }
+  return out;
+}
+
 /* ============================ PDF ============================ */
 function pdfText(s) { // UTF-16BE hex string, handles ă î ș ț
   let h = 'FEFF';
   for (const ch of String(s)) { const cp = ch.codePointAt(0); if (cp > 0xffff) continue; h += cp.toString(16).padStart(4, '0').toUpperCase(); }
   return `<${h}>`;
 }
-function buildPDF(imgs, title) { // imgs: [{blob (jpeg), w, h}]
+const GLYPHLESS_TTF = 'AAEAAAAKAIAAAwAgT1MvMlbeyJQAAAEoAAAAYGNtYXAACgA0AAABkAAAAB5nbHlmFSJBJAAAAbgAAAAYaGVhZAt48WUAAACsAAAANmhoZWEMAgQCAAAA5AAAACRobXR4BAAAAAAAAYgAAAAIbG9jYQAMAAAAAAGwAAAABm1heHAABAAFAAABCAAAACBuYW1l8usW2gAAAdAAAABLcG9zdAABAAEAAAIcAAAAIAABAAAAAQAAsJRxEF8PPPUEBwgAAAAAAM+a/G4AAAAA1MOn8gAAAAAEAAgAAAAAEAACAAAAAAAAAAEAAAgA//8AAAQAAAAAAAQAAAEAAAAAAAAAAAAAAAAAAAACAAEAAAACAAQAAQAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAwAAAZAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAR09PRwBAAAAAAAAB//8AAAABAAGAAAAAAAAAAAAAAAAAAAABAAAAAAAABAAAAAAAAAIAAQAAAAAAFAADAAAAAAAUAAYACgAAAAAAAAAAAAAAAAAMAAAAAQAAAAAEAAgAAAMAADEhESEEAPwACAAAAAADACoAAAADAAAABQAWAAAAAQAAAAAABQALABYAAwABBAkABQAWAAAAVgBlAHIAcwBpAG8AbgAgADEALgAwVmVyc2lvbiAxLjAAAAEAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAA=';
+async function deflate(u8) {
+  if (!window.CompressionStream) return null;
+  try { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()); } catch (e) { return null; }
+}
+const hex4 = s => { let h = ''; for (const ch of s) { const cp = ch.codePointAt(0); h += (cp > 0xffff ? 0xfffd : cp).toString(16).padStart(4, '0'); } return h; };
+const num = v => (Math.round(v * 100) / 100).toString();
+// invisible text layer (render mode 3) in the GlyphLessFont: 1 glyph, 500/1000 wide, stretched with Tz to each word's box
+function textLayer(lines, PW, PH) {
+  let t = 'BT\n3 Tr\n';
+  for (const ln of lines) {
+    const fs = Math.max(1, (ln.y1 - ln.y0) * PH), y = PH - ln.y1 * PH;
+    ln.words.forEach(([txt, x0, x1], i) => {
+      const next = ln.words[i + 1], str = next ? txt + ' ' : txt;
+      const w = ((next ? next[1] : x1) - x0) * PW, n = [...str].length;
+      if (w <= 0 || !n) return;
+      const tz = 100 * w / (n * .5 * fs);
+      t += `/F1 ${num(fs)} Tf ${num(tz)} Tz 1 0 0 1 ${num(x0 * PW)} ${num(y)} Tm <${hex4(str)}> Tj\n`;
+    });
+  }
+  return t + 'ET\n';
+}
+async function buildPDF(imgs, title) { // imgs: [{blob (jpeg), w, h, lines?}]
   const enc = new TextEncoder(), parts = [], offsets = [];
   let off = 0;
   const push = x => { if (typeof x === 'string') x = enc.encode(x); parts.push(x); off += x.size ?? x.length; };
   const obj = id => { offsets[id] = off; push(`${id} 0 obj\n`); };
+  const stream = async (id, dict, bytes, compress = true) => {
+    if (typeof bytes === 'string') bytes = enc.encode(bytes);
+    const z = compress ? await deflate(bytes) : null;
+    obj(id); push(`<< ${dict} /Length ${(z || bytes).length}${z ? ' /Filter /FlateDecode' : ''} >>\nstream\n`); push(z || bytes); push('\nendstream\nendobj\n');
+  };
   push('%PDF-1.4\n'); push(new Uint8Array([37, 226, 227, 207, 211, 10]));
-  const n = imgs.length;
+  const n = imgs.length, hasText = imgs.some(im => im.lines && im.lines.length), P0 = 9;
   obj(1); push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-  obj(2); push(`<< /Type /Pages /Kids [${imgs.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] /Count ${n} >>\nendobj\n`);
-  imgs.forEach((im, i) => {
-    const p = 3 + i * 3, x = p + 1, c = p + 2;
+  obj(2); push(`<< /Type /Pages /Kids [${imgs.map((_, i) => `${P0 + i * 3} 0 R`).join(' ')}] /Count ${n} >>\nendobj\n`);
+  if (hasText) {
+    obj(3); push('<< /Type /Font /Subtype /Type0 /BaseFont /GlyphLessFont /Encoding /Identity-H /DescendantFonts [4 0 R] /ToUnicode 7 0 R >>\nendobj\n');
+    obj(4); push('<< /Type /Font /Subtype /CIDFontType2 /BaseFont /GlyphLessFont /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor 5 0 R /DW 500 /CIDToGIDMap 8 0 R >>\nendobj\n');
+    obj(5); push('<< /Type /FontDescriptor /FontName /GlyphLessFont /Flags 5 /FontBBox [0 0 500 1000] /ItalicAngle 0 /Ascent 1000 /Descent 0 /CapHeight 1000 /StemV 80 /FontFile2 6 0 R >>\nendobj\n');
+    const ttf = Uint8Array.from(atob(GLYPHLESS_TTF), c => c.charCodeAt(0));
+    await stream(6, `/Length1 ${ttf.length}`, ttf);
+    let cm = '/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n';
+    for (let hi = 0; hi < 256; hi += 64) {
+      cm += `${Math.min(64, 256 - hi)} beginbfrange\n`;
+      for (let k = hi; k < Math.min(256, hi + 64); k++) { const h = k.toString(16).padStart(2, '0').toUpperCase(); cm += `<${h}00> <${h}FF> <${h}00>\n`; }
+      cm += 'endbfrange\n';
+    }
+    cm += 'endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n';
+    await stream(7, '', cm);
+    const g = new Uint8Array(131072); for (let i = 1; i < g.length; i += 2) g[i] = 1; // every CID -> glyph 1
+    await stream(8, '', g);
+  }
+  for (let i = 0; i < n; i++) {
+    const im = imgs[i], p = P0 + i * 3, x = p + 1, c = p + 2;
     const PW = 595.28, PH = +(PW * im.h / im.w).toFixed(2);
-    obj(p); push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${x} 0 R >> /ProcSet [/PDF /ImageC] >> /Contents ${c} 0 R >>\nendobj\n`);
+    const font = hasText ? ' /Font << /F1 3 0 R >>' : '';
+    obj(p); push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${x} 0 R >>${font} /ProcSet [/PDF /ImageC /Text] >> /Contents ${c} 0 R >>\nendobj\n`);
     obj(x); push(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.blob.size} >>\nstream\n`);
     push(im.blob); push('\nendstream\nendobj\n');
-    const s = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
-    obj(c); push(`<< /Length ${s.length} >>\nstream\n${s}\nendstream\nendobj\n`);
-  });
-  const info = 3 + n * 3;
+    let content = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q\n`;
+    if (im.lines && im.lines.length) content += textLayer(im.lines, PW, PH);
+    await stream(c, '', content);
+  }
+  const info = P0 + n * 3;
   const d = new Date(), pad = v => String(v).padStart(2, '0');
   obj(info); push(`<< /Title ${pdfText(title)} /Producer (Scanner de carte) /CreationDate (D:${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}) >>\nendobj\n`);
   const xref = off, total = info + 1;
   let xr = `xref\n0 ${total}\n0000000000 65535 f \n`;
-  for (let i = 1; i < total; i++) xr += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+  for (let i = 1; i < total; i++) xr += offsets[i] === undefined ? '0000000000 65535 f \n' : String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
   push(xr);
   push(`trailer\n<< /Size ${total} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
   return new Blob(parts, {type: 'application/pdf'});
@@ -1043,18 +1187,27 @@ $('#btnExport').onclick = async () => {
   $('#busy').classList.add('open');
   try {
     for (let i = 0; i < pages.length; i++) {
-      $('#busyTxt').textContent = `Pagina ${i + 1} din ${pages.length}`;
-      $('#busyBar').style.width = (i / pages.length * 100) + '%';
-      const p = pages[i];
+      const p = pages[i], useOcr = S.ocrLang !== 'off';
+      const step = f => $('#busyBar').style.width = ((i + f) / pages.length * 100) + '%';
+      $('#busyTxt').textContent = `Pagina ${i + 1} din ${pages.length}`; step(0);
+      let ocr = null;
+      if (useOcr) {
+        if (!ocrFresh(p)) $('#busyTxt').textContent = `Recunosc textul — pagina ${i + 1} din ${pages.length}`;
+        ocrProgressCb = v => step(v * .8);
+        try { ocr = await ocrPage(p); }
+        catch (e) { console.error(e); toast('OCR indisponibil (' + e.message + '). Fac PDF-ul fără text.', 4000); S.ocrLang = 'off'; }
+        ocrProgressCb = null;
+      }
       const parts = await renderPage(p.blob, p.rot, q.max, S.filter, S.split, p.quad);
-      for (const c of parts) imgs.push({blob: await toBlob(c, 'image/jpeg', q.q), w: c.width, h: c.height});
+      for (let k = 0; k < parts.length; k++) { const c = parts[k]; imgs.push({blob: await toBlob(c, 'image/jpeg', q.q), w: c.width, h: c.height, lines: ocrForPart(ocr, k, parts.length)}); }
       await sleep(0);
     }
     $('#busyBar').style.width = '100%';
     const name = (S.title || 'Carte').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'Carte';
-    const blob = buildPDF(imgs, S.title || 'Carte');
+    const blob = await buildPDF(imgs, S.title || 'Carte');
+    S.ocrLang = $('#selOcr').value; updateOcrInfo();
     lastPdf = new File([blob], name + '.pdf', {type: 'application/pdf'});
-    $('#doneTxt').textContent = `${imgs.length} pagini · ${(blob.size / 1048576).toFixed(1)} MB`;
+    $('#doneTxt').textContent = `${imgs.length} pagini · ${(blob.size / 1048576).toFixed(1)} MB` + (imgs.some(im => im.lines && im.lines.length) ? ' · text căutabil' : '');
     $('#btnShare').hidden = !(navigator.canShare && navigator.canShare({files: [lastPdf]}));
     $('#busy').classList.remove('open'); $('#done').classList.add('open');
     chime();
