@@ -33,6 +33,8 @@ button{cursor:pointer;border:0;background:none}
 #guide .tr{right:-22px;top:-22px}#guide .tr::after{right:16px;top:16px;border-left:0;border-bottom:0}
 #guide .bl{left:-22px;bottom:-22px}#guide .bl::after{left:16px;bottom:16px;border-right:0;border-top:0}
 #guide .br{right:-22px;bottom:-22px}#guide .br::after{right:16px;bottom:16px;border-left:0;border-top:0}
+#liveQuad{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#liveQuad polygon{fill:rgba(61,220,132,.16);stroke:var(--ok);stroke-width:3;stroke-linejoin:round;transition:opacity .2s}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #flash.on{animation:flash .28s ease-out}
 @keyframes flash{0%{opacity:.75}100%{opacity:0}}
@@ -108,11 +110,16 @@ button{cursor:pointer;border:0;background:none}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 
 #viewer{flex-direction:column;padding:0;background:#000}
-#viewer .stage{flex:1;width:100%;display:grid;place-items:center;overflow:hidden;padding:calc(env(safe-area-inset-top) + 10px) 10px 10px}
+#viewer .stage{position:relative;flex:1;width:100%;display:grid;place-items:center;overflow:hidden;padding:calc(env(safe-area-inset-top) + 10px) 10px 10px}
 #viewer canvas{max-width:100%;max-height:100%;background:#111}
 #viewer .tools{width:100%;display:flex;justify-content:space-around;align-items:center;padding:10px 6px calc(env(safe-area-inset-bottom) + 14px);background:var(--panel)}
 #viewer .tools button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--dim);min-width:52px}
 #viewer .tools button b{font-size:22px;color:var(--fg);font-weight:400;line-height:1}
+#edgeLayer{position:absolute;touch-action:none}
+#edgeLayer svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#edgeLayer polygon{fill:rgba(255,176,46,.14);stroke:var(--accent);stroke-width:2.5}
+#edgeLayer .k{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;touch-action:none}
+#edgeLayer .k::after{content:"";position:absolute;inset:11px;border-radius:50%;border:3px solid var(--accent);background:#0006}
 #vLabel{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:50%;transform:translateX(-50%);background:#000a;padding:6px 12px;border-radius:99px;font-size:13px}
 
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--panel);border-radius:20px 20px 0 0;padding:18px 20px calc(env(safe-area-inset-bottom) + 20px);transform:translateY(105%);transition:transform .25s ease;max-height:85vh;overflow:auto}
@@ -135,6 +142,7 @@ button{cursor:pointer;border:0;background:none}
 <section id="cam" class="screen active">
   <video id="video" playsinline muted autoplay></video>
   <div id="guide"><i class="h tl" data-c="tl"></i><i class="h tr" data-c="tr"></i><i class="h bl" data-c="bl"></i><i class="h br" data-c="br"></i></div>
+  <svg id="liveQuad"><polygon points=""/></svg>
   <div id="flash"></div>
 
   <header class="bar top">
@@ -205,13 +213,20 @@ button{cursor:pointer;border:0;background:none}
 <!-- ======================= VIEWER ======================= -->
 <div id="viewer" class="modal">
   <div id="vLabel"></div>
-  <div class="stage"><canvas id="vCanvas"></canvas></div>
-  <div class="tools">
+  <div class="stage"><canvas id="vCanvas"></canvas><div id="edgeLayer" hidden><svg><polygon/></svg><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i></div></div>
+  <div class="tools" id="vTools">
     <button id="vClose"><b>✕</b>Închide</button>
     <button id="vLeft"><b>◀</b>Mută</button>
     <button id="vRot"><b>⟳</b>Rotește</button>
+    <button id="vEdges"><b>⛶</b>Margini</button>
     <button id="vRight"><b>▶</b>Mută</button>
     <button id="vDel" class="danger"><b>🗑</b>Șterge</button>
+  </div>
+  <div class="tools" id="eTools" hidden>
+    <button id="eCancel"><b>✕</b>Anulează</button>
+    <button id="eAuto"><b>✨</b>Automat</button>
+    <button id="eFull"><b>▢</b>Toată poza</button>
+    <button id="eOk"><b>✓</b>Gata</button>
   </div>
 </div>
 
@@ -228,6 +243,7 @@ button{cursor:pointer;border:0;background:none}
     <input id="inStable" type="range" min="300" max="2000" step="100">
     <small>Mai scurt = mai rapid. Mai lung = mai sigur că pagina s-a așezat.</small>
   </div>
+  <label class="chk"><span>Detectează marginile paginii<br><small>decupează foaia și o îndreaptă dacă e pozată strâmb</small></span><input id="inEdges" type="checkbox"></label>
   <label class="chk"><span>Sari peste pagina identică<br><small>nu salvează de două ori aceeași pagină</small></span><input id="inDedupe" type="checkbox"></label>
   <label class="chk"><span>Sunet și vibrație la poză</span><input id="inSound" type="checkbox"></label>
   <label class="chk"><span>Atinge ecranul ca să pozezi<br><small>în plus față de buton și telecomenzi Bluetooth</small></span><input id="inTap" type="checkbox"></label>
@@ -259,7 +275,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const DEFAULTS = {
   sens: 1, stableMs: 800, dedupe: true, sound: true, tapCapture: false,
   guide: {x: .06, y: .08, w: .88, h: .84},
-  filter: 'color', split: false, quality: 'medium', title: 'Carte', auto: false
+  edges: true, filter: 'color', split: false, quality: 'medium', title: 'Carte', auto: false
 };
 const S = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('bookscan.settings') || '{}'));
 const saveS = () => localStorage.setItem('bookscan.settings', JSON.stringify(S));
@@ -480,6 +496,13 @@ function sigDiff(a, b) {
    stillSince : time the image became still
    The shot fires when armed && still for S.stableMs && reasonably sharp. */
 let prev = null, noise = 1.2, armed = false, moveRun = 0, stillSince = 0;
+let edgeTick = 0, liveQuad = null;
+function drawLiveQuad() {
+  const poly = $('#liveQuad polygon');
+  if (!liveQuad || isFullQuad(liveQuad)) { poly.setAttribute('points', ''); return; }
+  const r = videoRect(), g = S.guide;
+  poly.setAttribute('points', liveQuad.map(([x, y]) => `${r.x + (g.x + x * g.w) * r.w},${r.y + (g.y + y * g.h) * r.h}`).join(' '));
+}
 let lastSig = null, sharpRef = 0, busy = false, loopOn = false, lastMotionAt = 0;
 
 function tick() {
@@ -497,6 +520,11 @@ function tick() {
     if (d > motionT) { moveRun++; lastMotionAt = now; stillSince = 0; if (moveRun >= 2 && S.auto) armed = true; }
     else { moveRun = 0; if (d < stillT) { if (!stillSince) stillSince = now; } else stillSince = 0; }
 
+    if (S.edges && ++edgeTick % 4 === 0) {
+      const {sx, sy, sw, sh} = guideSrc();
+      liveQuad = detectQuadFrom(video, sx, sy, sw, sh, 200);
+      drawLiveQuad();
+    } else if (!S.edges && liveQuad) { liveQuad = null; drawLiveQuad(); }
     guideEl.classList.toggle('armed', S.auto && armed);
     if (S.auto) {
       if (armed && stillSince) {
@@ -554,7 +582,8 @@ async function capture(sig) {
     tC.width = tw; tC.height = th; tX.drawImage(cC, 0, 0, tw, th);
     lastSig = sig || signature(boxDown(grabGray(256), 4));
     const [blob, thumb] = await Promise.all([toBlob(cC, 'image/jpeg', .92), toBlob(tC, 'image/jpeg', .8)]);
-    const rec = {id: Date.now() + Math.random(), order: pages.length, blob, thumb, w: sw, h: sh, rot: 0};
+    const quad = S.edges ? detectQuadFrom(cC, 0, 0, sw, sh, 320) : null;
+    const rec = {id: Date.now() + Math.random(), order: pages.length, blob, thumb, w: sw, h: sh, rot: 0, quad};
     await idb.put(rec);
     pages.push(rec);
     updateCount();
@@ -596,19 +625,201 @@ async function decode(blob) {
   return img;
 }
 
+/* ============================ EDGE DETECTION + PERSPECTIVE ============================
+   1. downscale, score each pixel by "paperness" (bright, unsaturated), Otsu threshold
+   2. morphological close, keep the blobs that cover the centre (both pages of a spread)
+   3. convex hull of the blob outline -> largest-area quadrilateral inside the hull
+   Quads are stored normalised [0..1] in the coordinates of the captured image, order tl,tr,br,bl. */
+const dC = document.createElement('canvas'), dX = dC.getContext('2d', {willReadFrequently: true});
+function detectQuadFrom(source, sx, sy, sw, sh, w = 220) {
+  w = Math.min(w, sw);
+  const h = Math.max(8, Math.round(w * sh / sw));
+  if (dC.width !== w) dC.width = w;
+  if (dC.height !== h) dC.height = h;
+  dX.drawImage(source, sx, sy, sw, sh, 0, 0, w, h);
+  return detectQuad(dX.getImageData(0, 0, w, h).data, w, h);
+}
+function morph(M, w, h, r, isMax) {
+  const t = new Uint8Array(M.length), o = new Uint8Array(M.length);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let v = isMax ? 0 : 1;
+    for (let k = -r; k <= r; k++) { const xx = x + k; const u = xx < 0 || xx >= w ? (isMax ? 0 : 1) : M[y * w + xx]; if (isMax ? u : !u) { v = u; break; } }
+    t[y * w + x] = v;
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let v = isMax ? 0 : 1;
+    for (let k = -r; k <= r; k++) { const yy = y + k; const u = yy < 0 || yy >= h ? (isMax ? 0 : 1) : t[yy * w + x]; if (isMax ? u : !u) { v = u; break; } }
+    o[y * w + x] = v;
+  }
+  return o;
+}
+function convexHull(pts) {
+  pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  up.pop(); lo.pop();
+  return lo.concat(up);
+}
+function polyArea(P) { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a) / 2; }
+const tri = (a, b, c) => Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2;
+function maxQuad(H) {
+  const n = H.length; let best = -1, Q = null;
+  for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
+    let bk = -1, ak = 0, bl = -1, al = 0;
+    for (let k = i + 1; k < j; k++) { const a = tri(H[i], H[j], H[k]); if (a > ak) { ak = a; bk = k; } }
+    for (let l = j + 1; l < n + i; l++) { const a = tri(H[i], H[j], H[l % n]); if (a > al) { al = a; bl = l % n; } }
+    if (bk >= 0 && bl >= 0 && ak + al > best) { best = ak + al; Q = [H[i], H[bk], H[j], H[bl]]; }
+  }
+  return Q;
+}
+function orderQuad(Q) {
+  const cx = Q.reduce((s, p) => s + p[0], 0) / 4, cy = Q.reduce((s, p) => s + p[1], 0) / 4;
+  Q = Q.slice().sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+  let s = 0; Q.forEach((p, i) => { if (p[0] + p[1] < Q[s][0] + Q[s][1]) s = i; });
+  return Q.slice(s).concat(Q.slice(0, s));
+}
+function detectQuad(d, w, h) {
+  const n = w * h, P = new Float32Array(n);
+  for (let i = 0, j = 0; i < n; i++, j += 4) {
+    const r = d[j], g = d[j + 1], b = d[j + 2];
+    P[i] = ((r * 77 + g * 150 + b * 29) >> 8) - .6 * (Math.max(r, g, b) - Math.min(r, g, b));
+  }
+  // 3x3 box blur
+  const B = new Float32Array(n);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let s = 0, c = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < w && yy < h) { s += P[yy * w + xx]; c++; } }
+    B[y * w + x] = s / c;
+  }
+  // Otsu
+  const hist = new Float64Array(256);
+  for (let i = 0; i < n; i++) hist[Math.max(0, Math.min(255, B[i] | 0))]++;
+  let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+  let sB = 0, wB = 0, best = 0, t = 128;
+  for (let i = 0; i < 256; i++) {
+    wB += hist[i]; if (!wB) continue; const wF = n - wB; if (!wF) break;
+    sB += i * hist[i]; const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) ** 2;
+    if (v > best) { best = v; t = i; }
+  }
+  let M = new Uint8Array(n); for (let i = 0; i < n; i++) M[i] = B[i] > t ? 1 : 0;
+  // the page is whatever class dominates the centre
+  const cx0 = Math.floor(w * .4), cx1 = Math.ceil(w * .6), cy0 = Math.floor(h * .4), cy1 = Math.ceil(h * .6);
+  let on = 0, tot = 0;
+  for (let y = cy0; y < cy1; y++) for (let x = cx0; x < cx1; x++) { on += M[y * w + x]; tot++; }
+  if (on < tot / 2) for (let i = 0; i < n; i++) M[i] ^= 1;
+  M = morph(morph(M, w, h, 2, true), w, h, 2, false);   // close (bridges text, gutter)
+  M = morph(morph(M, w, h, 1, false), w, h, 1, true);   // open (drops specks)
+  // connected components touching the centre box
+  const lab = new Int32Array(n), keep = new Set(), areas = [0], stack = [];
+  let id = 0;
+  for (let y = cy0; y < cy1; y++) for (let x = cx0; x < cx1; x++) {
+    const s = y * w + x; if (!M[s] || lab[s]) continue;
+    id++; let area = 0; lab[s] = id; stack.push(s);
+    while (stack.length) {
+      const q = stack.pop(); area++;
+      const qx = q % w, qy = (q / w) | 0;
+      if (qx > 0 && M[q - 1] && !lab[q - 1]) { lab[q - 1] = id; stack.push(q - 1); }
+      if (qx < w - 1 && M[q + 1] && !lab[q + 1]) { lab[q + 1] = id; stack.push(q + 1); }
+      if (qy > 0 && M[q - w] && !lab[q - w]) { lab[q - w] = id; stack.push(q - w); }
+      if (qy < h - 1 && M[q + w] && !lab[q + w]) { lab[q + w] = id; stack.push(q + w); }
+    }
+    areas.push(area); if (area > n * .03) keep.add(id);
+  }
+  if (!keep.size) return null;
+  const pts = [];
+  for (let y = 0; y < h; y++) {
+    let mn = -1, mx = -1;
+    for (let x = 0; x < w; x++) if (keep.has(lab[y * w + x])) { if (mn < 0) mn = x; mx = x; }
+    if (mn >= 0) { pts.push([mn, y], [mx + 1, y], [mn, y + 1], [mx + 1, y + 1]); }
+  }
+  if (pts.length < 8) return null;
+  let H = convexHull(pts);
+  if (H.length < 4) return null;
+  if (H.length > 60) { const s = H.length / 60; H = Array.from({length: 60}, (_, i) => H[Math.floor(i * s)]); }
+  const Q = maxQuad(H);
+  if (!Q) return null;
+  const qa = polyArea(Q), ha = polyArea(convexHull(pts));
+  if (qa < n * .12 || qa / ha < .82) return null;
+  return orderQuad(Q).map(([x, y]) => [Math.min(1, Math.max(0, x / w)), Math.min(1, Math.max(0, y / h))]);
+}
+const FULL_QUAD = [[0, 0], [1, 0], [1, 1], [0, 1]];
+function isFullQuad(q) { return !q || q.every((p, i) => Math.abs(p[0] - FULL_QUAD[i][0]) < .012 && Math.abs(p[1] - FULL_QUAD[i][1]) < .012); }
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+function solve8(A, b) { // Gaussian elimination
+  const n = 8;
+  for (let i = 0; i < n; i++) {
+    let m = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r;
+    [A[i], A[m]] = [A[m], A[i]]; [b[i], b[m]] = [b[m], b[i]];
+    for (let r = i + 1; r < n; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < n; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; }
+  }
+  const x = new Array(n);
+  for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < n; c++) s -= A[i][c] * x[c]; x[i] = s / A[i][i]; }
+  return x;
+}
+function homography(s, d) { // maps s -> d
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = s[i], [u, v] = d[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+  }
+  return solve8(A, b).concat(1);
+}
+// flatten the quad of an image to a W x H rectangle (bilinear)
+function warpQuad(img, quad, sc, W, H) {
+  const sw = Math.max(1, Math.round(img.width * sc)), sh = Math.max(1, Math.round(img.height * sc));
+  const s = newCanvas(sw, sh), sx = s.getContext('2d', {willReadFrequently: true});
+  sx.imageSmoothingQuality = 'high'; sx.drawImage(img, 0, 0, sw, sh);
+  const src = sx.getImageData(0, 0, sw, sh).data;
+  const P = quad.map(([x, y]) => [x * sw, y * sh]);
+  const h = homography([[0, 0], [W, 0], [W, H], [0, H]], P);
+  const out = newCanvas(W, H), ox = out.getContext('2d'), od = ox.createImageData(W, H), o = od.data;
+  const mx = sw - 1.001, my = sh - 1.001;
+  for (let Y = 0; Y < H; Y++) {
+    const yc = Y + .5;
+    let nx = h[0] * .5 + h[1] * yc + h[2], ny = h[3] * .5 + h[4] * yc + h[5], dn = h[6] * .5 + h[7] * yc + 1;
+    let k = Y * W * 4;
+    for (let X = 0; X < W; X++, k += 4, nx += h[0], ny += h[3], dn += h[6]) {
+      let x = nx / dn - .5, y = ny / dn - .5;
+      x = x < 0 ? 0 : x > mx ? mx : x; y = y < 0 ? 0 : y > my ? my : y;
+      const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = (y0 * sw + x0) * 4, j = i + sw * 4;
+      for (let c = 0; c < 3; c++) {
+        const a = src[i + c] + (src[i + 4 + c] - src[i + c]) * fx, b = src[j + c] + (src[j + 4 + c] - src[j + c]) * fx;
+        o[k + c] = a + (b - a) * fy;
+      }
+      o[k + 3] = 255;
+    }
+  }
+  ox.putImageData(od, 0, 0);
+  return out;
+}
+
 // returns array of canvases (1, or 2 if split)
-async function renderPage(src, rot, maxDim, filter, split) {
+async function renderPage(src, rot, maxDim, filter, split, quad) {
   const bmp = await decode(src);
-  const sw = bmp.width, sh = bmp.height;
+  const sw = bmp.width, sh = bmp.height, useQ = quad && !isFullQuad(quad);
+  let bw = sw, bh = sh;
+  if (useQ) {
+    const P = quad.map(([x, y]) => [x * sw, y * sh]);
+    bw = Math.max(dist(P[0], P[1]), dist(P[3], P[2])); bh = Math.max(dist(P[0], P[3]), dist(P[1], P[2]));
+  }
   rot = ((rot || 0) % 360 + 360) % 360;
-  const rw = rot % 180 ? sh : sw, rh = rot % 180 ? sw : sh;
+  const rw = rot % 180 ? bh : bw, rh = rot % 180 ? bw : bh;
   const sc = Math.min(1, maxDim / Math.max(split ? rw / 2 : rw, rh));
-  const W = Math.max(1, Math.round(rw * sc)), H = Math.max(1, Math.round(rh * sc));
-  const c = newCanvas(W, H), x = c.getContext('2d');
-  x.imageSmoothingQuality = 'high';
-  x.translate(W / 2, H / 2); x.rotate(rot * Math.PI / 180);
-  x.drawImage(bmp, -sw * sc / 2, -sh * sc / 2, sw * sc, sh * sc);
+  let base;
+  if (useQ) base = warpQuad(bmp, quad, sc, Math.max(1, Math.round(bw * sc)), Math.max(1, Math.round(bh * sc)));
+  else { base = newCanvas(Math.max(1, Math.round(sw * sc)), Math.max(1, Math.round(sh * sc))); const bx = base.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(bmp, 0, 0, base.width, base.height); }
   bmp.close?.();
+  let c = base;
+  if (rot) {
+    const W = rot % 180 ? base.height : base.width, H = rot % 180 ? base.width : base.height;
+    c = newCanvas(W, H); const x = c.getContext('2d');
+    x.translate(W / 2, H / 2); x.rotate(rot * Math.PI / 180); x.drawImage(base, -base.width / 2, -base.height / 2);
+  }
+  const W = c.width, H = c.height;
   let parts = [c];
   if (split) {
     const half = Math.floor(W / 2);
@@ -673,7 +884,7 @@ function applyFilter(c, f) {
 /* ============================ REVIEW ============================ */
 const pvCache = new Map(); // key -> canvas
 let renderQueue = Promise.resolve();
-function pvKey(p) { return `${p.id}|${p.rot}|${S.filter}`; }
+function pvKey(p) { return `${p.id}|${p.rot}|${S.filter}|${JSON.stringify(p.quad || 0)}`; }
 
 function renderGrid() {
   const grid = $('#grid'); grid.innerHTML = '';
@@ -691,7 +902,7 @@ function renderGrid() {
     if (pvCache.has(key)) pv.append(pvCache.get(key));
     else renderQueue = renderQueue.then(async () => {
       if (!tile.isConnected) return;
-      const [c] = await renderPage(p.thumb, p.rot, 360, S.filter, false);
+      const [c] = await renderPage(p.thumb, p.rot, 360, S.filter, false, p.quad);
       pvCache.set(key, c);
       if (tile.isConnected) pv.append(c);
     }).catch(console.error);
@@ -719,7 +930,7 @@ let vIdx = 0;
 async function drawViewer() {
   const p = pages[vIdx]; if (!p) return closeViewer();
   $('#vLabel').textContent = `Pagina ${vIdx + 1} din ${pages.length}`;
-  const parts = await renderPage(p.blob, p.rot, 1600, S.filter, false);
+  const parts = await renderPage(p.blob, p.rot, 1600, S.filter, false, p.quad);
   const v = $('#vCanvas'), c = parts[0];
   v.width = c.width; v.height = c.height; v.getContext('2d').drawImage(c, 0, 0);
 }
@@ -740,6 +951,54 @@ async function move(dir) {
   await persistOrder(); updateCount(); drawViewer();
 }
 $('#vLeft').onclick = () => move(-1);
+
+/* ---------- manual edge editor ---------- */
+let eQuad = null, eImg = null;
+async function openEdges() {
+  const p = pages[vIdx]; if (!p) return;
+  eImg = await decode(p.blob);
+  const v = $('#vCanvas'), sc = Math.min(1, 1600 / Math.max(eImg.width, eImg.height));
+  v.width = Math.round(eImg.width * sc); v.height = Math.round(eImg.height * sc);
+  v.getContext('2d').drawImage(eImg, 0, 0, v.width, v.height);
+  eQuad = (p.quad && !isFullQuad(p.quad) ? p.quad : FULL_QUAD).map(q => q.slice());
+  $('#vTools').hidden = true; $('#eTools').hidden = false; $('#edgeLayer').hidden = false;
+  $('#vLabel').textContent = 'Trage colțurile pe marginile paginii';
+  requestAnimationFrame(layoutEdges);
+}
+function layoutEdges() {
+  const v = $('#vCanvas'), st = v.parentElement.getBoundingClientRect(), r = v.getBoundingClientRect(), L = $('#edgeLayer');
+  Object.assign(L.style, {left: r.left - st.left + 'px', top: r.top - st.top + 'px', width: r.width + 'px', height: r.height + 'px'});
+  L.querySelectorAll('.k').forEach((k, i) => { k.style.left = eQuad[i][0] * r.width + 'px'; k.style.top = eQuad[i][1] * r.height + 'px'; });
+  L.querySelector('polygon').setAttribute('points', eQuad.map(([x, y]) => `${x * r.width},${y * r.height}`).join(' '));
+}
+$('#edgeLayer').querySelectorAll('.k').forEach((k, i) => {
+  k.addEventListener('pointerdown', e => {
+    e.preventDefault(); k.setPointerCapture(e.pointerId);
+    const mv = ev => {
+      const r = $('#vCanvas').getBoundingClientRect();
+      eQuad[i] = [Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height))];
+      layoutEdges();
+    };
+    const up = () => { k.removeEventListener('pointermove', mv); k.removeEventListener('pointerup', up); k.removeEventListener('pointercancel', up); };
+    k.addEventListener('pointermove', mv); k.addEventListener('pointerup', up); k.addEventListener('pointercancel', up);
+  });
+});
+function closeEdges() {
+  $('#vTools').hidden = false; $('#eTools').hidden = true; $('#edgeLayer').hidden = true;
+  eImg?.close?.(); eImg = null; drawViewer();
+}
+$('#vEdges').onclick = openEdges;
+$('#eCancel').onclick = closeEdges;
+$('#eFull').onclick = () => { eQuad = FULL_QUAD.map(q => q.slice()); layoutEdges(); };
+$('#eAuto').onclick = () => {
+  const q = detectQuadFrom(eImg, 0, 0, eImg.width, eImg.height, 320);
+  if (q) { eQuad = q; layoutEdges(); } else toast('Nu găsesc marginile singur. Trage colțurile manual.');
+};
+$('#eOk').onclick = async () => {
+  const p = pages[vIdx];
+  p.quad = orderQuad(eQuad); await idb.put(p); closeEdges();
+};
+addEventListener('resize', () => { if (!$('#edgeLayer').hidden) layoutEdges(); });
 $('#vRight').onclick = () => move(1);
 
 /* ============================ PDF ============================ */
@@ -787,7 +1046,7 @@ $('#btnExport').onclick = async () => {
       $('#busyTxt').textContent = `Pagina ${i + 1} din ${pages.length}`;
       $('#busyBar').style.width = (i / pages.length * 100) + '%';
       const p = pages[i];
-      const parts = await renderPage(p.blob, p.rot, q.max, S.filter, S.split);
+      const parts = await renderPage(p.blob, p.rot, q.max, S.filter, S.split, p.quad);
       for (const c of parts) imgs.push({blob: await toBlob(c, 'image/jpeg', q.q), w: c.width, h: c.height});
       await sleep(0);
     }
@@ -814,7 +1073,7 @@ $('#btnDoneClose').onclick = () => $('#done').classList.remove('open');
 function syncSettingsUI() {
   $('#inSens').value = S.sens; $('#vSens').textContent = '×' + (+S.sens).toFixed(1);
   $('#inStable').value = S.stableMs; $('#vStable').textContent = (S.stableMs / 1000).toFixed(1) + ' s';
-  $('#inDedupe').checked = S.dedupe; $('#inSound').checked = S.sound; $('#inTap').checked = S.tapCapture;
+  $('#inEdges').checked = S.edges; $('#inDedupe').checked = S.dedupe; $('#inSound').checked = S.sound; $('#inTap').checked = S.tapCapture;
 }
 $('#btnSettings').onclick = () => { syncSettingsUI(); $('#sheet').classList.add('open'); };
 $('#sheetClose').onclick = () => $('#sheet').classList.remove('open');
@@ -822,6 +1081,7 @@ $('#inSens').oninput = e => { S.sens = +e.target.value; saveS(); syncSettingsUI(
 $('#inStable').oninput = e => { S.stableMs = +e.target.value; saveS(); syncSettingsUI(); };
 $('#inDedupe').onchange = e => { S.dedupe = e.target.checked; saveS(); };
 $('#inSound').onchange = e => { S.sound = e.target.checked; saveS(); };
+$('#inEdges').onchange = e => { S.edges = e.target.checked; saveS(); };
 $('#inTap').onchange = e => { S.tapCapture = e.target.checked; saveS(); };
 $('#btnResetGuide').onclick = () => { S.guide = {x: 0, y: 0, w: 1, h: 1}; saveS(); layoutGuide(); prev = null; };
 
